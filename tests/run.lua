@@ -112,6 +112,10 @@ Kit.run{
         -- document claims about it. Declared by the pair (testing-§9): the bare name would wire a
         -- file of this repo's own, and this repo's hand-written copy was retired for this one.
         { name = "test_layout_cap", dir = "tests/_kit/" },
+        -- The TOC comment-path gate (kit revision 68, LibKa0s v1.124.0): every repo path a
+        -- PrettyChat.toc comment names must exist. Declared by the pair beside the cap gate,
+        -- because it too reads the repository rather than loading the addon.
+        { name = "test_toc_paths", dir = "tests/_kit/" },
         -- The "no blanket suppression" gate (lint.md, `M4-11`). Third of the three
         -- repository-reading gates for the same reason the other two sit here: it loads no
         -- addon and asserts nothing about behavior, it reads `.luacheckrc` and the tracked
