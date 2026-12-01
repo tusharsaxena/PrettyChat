@@ -37,6 +37,11 @@ Total.
 - layoutcap self-test: a census that states nothing is told apart from one that states none
 - layoutcap self-test: the exempt set takes folders as well as paths
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ### test_lintconfig.lua (4)
 
 - lintconfig: .luacheckrc sets no top-level ignore
@@ -867,6 +872,7 @@ Total.
 | test_harness.lua | 4 |
 | test_vendor_sync.lua | 3 |
 | test_layout_cap.lua | 13 |
+| test_toc_paths.lua | 2 |
 | test_lintconfig.lua | 4 |
 | test_prose.lua | 15 |
 | test_libka0s.lua | 35 |
@@ -912,4 +918,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **710** |
+| **Total** | **712** |

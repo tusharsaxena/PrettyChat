@@ -19,15 +19,21 @@ lua tests/run.lua --list   # print the test-case inventory (runs nothing)
 
 ```
 tests/
-  _kit/              -- VENDORED, never edited: framework.lua, asserts.lua, inventory.lua,
-                     --                          loader.lua, mock_base.lua, mock_record.lua,
-                     --                          mock_events.lua, mock_ids.lua, mock_lines.lua,
-                     --                          mock_resize.lua, secrets.lua, vendor_sync.lua,
-                     --                          test_eol.lua, test_prose.lua, prose_lists.lua,
-                     --                          prose_coverage.lua, prose_selftests.lua,
-                     --                          test_layout_cap.lua, test_diagnostics_contract.lua,
-                     --                          lizard_sighted.lua, test_lizard_sighted.lua,
-                     --                          run-automated-tests.sh, README.md
+  _kit/              -- VENDORED, never edited (kit revision 68, LibKa0s v1.124.0):
+                     --   the framework: framework.lua, asserts.lua, inventory.lua, loader.lua,
+                     --     latch.lua, secrets.lua, glyphs.lua, bindings_xml.lua;
+                     --   the mocks: mock_base.lua, mock_record.lua, mock_events.lua, mock_ids.lua,
+                     --     mock_lines.lua, mock_resize.lua, mock_ace.lua, mock_bindings.lua,
+                     --     mock_client.lua, mock_foreverdb.lua, mock_layers.lua, mock_paint.lua,
+                     --     mock_screen.lua;
+                     --   the gates and their helpers: vendor_sync.lua, test_eol.lua, test_prose.lua,
+                     --     prose_lists.lua, prose_coverage.lua, prose_selftests.lua,
+                     --     test_layout_cap.lua, test_toc_paths.lua, toc_paths.lua,
+                     --     test_diagnostics_contract.lua, test_client_globals.lua,
+                     --     client_globals.lua, client_globals_live.lua, client_globals_forever.lua,
+                     --     test_skin_values.lua, skin_values.lua, test_skin_switch.lua,
+                     --     skin_switch.lua, lizard_sighted.lua, test_lizard_sighted.lua;
+                     --   run-automated-tests.sh, README.md
   run.lua            -- the suite list, the assertion aliases, Kit.layoutCap, and Kit.run
   prose_waivers.lua  -- the per-file, per-word waivers the kit's prose gate reads
   loader.lua         -- the instance factory: both load lists derived + per-call isolation
@@ -130,7 +136,7 @@ Two kit suites, new at kit revision 50 (`skinning-§1`), declared in `tests/run.
 ## The 1500-line cap gate
 
 `tests/_kit/test_layout_cap.lua` — the kit's gate since LibKa0s v1.55.0 (kit revision 25), and still
-the gate in the vendored LibKa0s v1.113.0 (kit revision 60), declared in `tests/run.lua` as
+the gate in the vendored LibKa0s v1.124.0 (kit revision 68), declared in `tests/run.lua` as
 `{ name = "test_layout_cap", dir = "tests/_kit/" }` — compares two things: every authored
 `.lua` git tracks, and the census under *Files over the 1500-line cap* in
 [ARCHITECTURE.md](ARCHITECTURE.md). It reads them in both directions, so a file that crosses the
@@ -156,6 +162,18 @@ inventory, unchanged at revision 26, reports a local file beside the kit's as a 
 
 The line figures in the census are dated measurements and nothing asserts them, so an ordinary edit
 to a large file does not redden this gate. Membership is the invariant, not the numbers.
+
+## The TOC comment-path gate
+
+`tests/_kit/test_toc_paths.lua`, new at kit revision 68 (LibKa0s v1.124.0, `toc-file-§5`) and
+declared in `tests/run.lua` as `{ name = "test_toc_paths", dir = "tests/_kit/" }` beside the cap
+gate, because it too reads the repository rather than loading the addon. It reads every comment
+line of `PrettyChat.toc` and fails on any `core\`, `modules\` or `settings\` path one names that is
+neither a tracked file on disk nor a folder a tracked file sits in. The client skips a TOC comment
+and so do the loader-derived suites, so a renamed file would otherwise leave every comment that
+named it behind. What counts as a comment, a path and a resolution is the header of
+`tests/_kit/toc_paths.lua`. Two cases: the live check over this repo's TOC, and a self-test that
+plants a stale path and a live one. The gate is green: every path the TOC's comments name exists.
 
 ## The US-English prose gate
 
