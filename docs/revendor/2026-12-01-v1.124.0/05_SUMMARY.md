@@ -9,3 +9,9 @@ Written 2026-12-01 by RV124-PC, the copy half of the run (Ka0sAddonsCommonTasks 
 - Docs naming the vendored version (`docs/testing.md`, `docs/debug.md`, `docs/module-map.md`) still name v1.113.0; the run's sync-docs milestone (M3) moves them.
 - Gate: 712 passed, 0 failed, 1 skipped under both clients; luacheck 0/0 in 72 files; seed tests 21 passed.
 - Smoke owed (owner): a clean load on the new payload.
+
+## M2 (RV124-PC, docs only)
+
+- Candidates: one, `tooltipshowlines` (Tooltip 2 `ShowLines` / `HideFor` on the Categories list hover). Re-verified on the v1.124.0 tree and declined: it would make that hover differ in anchor and color tokens from every `O.AttachTooltip` hover on the same page, for a saving of about 8 lines. Recorded in `03_DECISIONS.md` and the run's `plan-data/declined.tsv`; no issue filed.
+- Every other v1.124.0 surface is not applicable (`02_CANDIDATES.md` section C).
+- No M2 code change, so no test, gate or smoke change. Smoke owed by this item: none.
