@@ -199,6 +199,14 @@ test("the Options stub carries the whole live surface", function()
         -- the tab's name — which is also the afterGroup hook's key — in two
         -- places, and a rename would then detach the hook silently.
         MASTER_GROUP             = true,
+        -- OptionsIconChooser 1 (LibKa0s v1.124.0) attaches the icon chooser row and its shared
+        -- lease to every instance. This addon has no icon setting (`grep -rn IconChooser core
+        -- settings modules` is empty), so nothing reaches the five on a degraded page.
+        IconChooser              = true,
+        IconChooserLease         = true,
+        IconChooserStandDown     = true,
+        IconChooserStandUp       = true,
+        IconChooserIsStoodDown   = true,
         -- `__print` USED to need an entry here, added at v1.27.0 with the library's
         -- own comment at O.__print saying a degradation stub does not mirror it
         -- because Kit.assertSurfaceParity skips the `__` prefix. That was true of
