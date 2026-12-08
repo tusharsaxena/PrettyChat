@@ -230,97 +230,13 @@ The conformance suite is `tests/test_disabled.lua` (`§7`). Every assertion is m
 
 ## Skins
 
-PrettyChat wears a skin (skinning-§3; Ka0sAddonsCommonTasks `docs/2026-10-29-SKINNING_ROLLOUT/`, items
-PC-01 to PC-04, and its library follow-ups `docs/2026-10-30-SKIN_LIBRARY_FOLLOWUPS/`, which re-vendored
-LibKa0s v1.81.0 with nothing to delete here) through `LibKa0s-Skin-1.0`, with this addon as the **owner** `PrettyChat`. It draws
-no frame of its own, so almost everything a skin changes is a library surface that follows the owner
-with no host code: the settings chrome, tab strips and composed rows, the combat cover, the debug
-console and its copy window, the Skin tab and the first-run picker. What is the host's:
-
-- **The seam.** `core/SkinSetup.lua` registers the owner at file load with its read and write seams
-  (`NS.SkinChoice`, `NS.WriteSkinChoice`, both through `NS.Schema`) and four owner tokens. `pc.note`
-  and `pc.tipNote` are the `#aaaaaa` gray the settings notes and the list tooltip's lines drew, exact
-  under Ka0s Default and following `text.muted` and `gtip.subtle` in every other skin (decisions X1,
-  X2 and X12). `pc.reportLabel` and `pc.reportHead` are the `/pc test` report's green labels and gold
-  category header in the debug console, `#40ff40` and `#ffd700` under Ka0s Default and following
-  `sem.good` and `text.heading` in every other skin (owner ruling U-25, 2026-11-20). With the library absent its facade answers every name from `NS.SKIN_FALLBACK`, which
-  `tests/test_skinsetup.lua` holds to the library's values.
-- **The choice.** Eight profile keys under `skin.*`: `source`, `skin` (a new profile's is
-  `NS.DEFAULT_SKIN`, `Skin:DefaultSkin()`: WoW Forever on the Forever client, Ka0s Default on Retail;
-  LibKa0s v1.94.0, skinning-§2), the Scope's `ignorePanel`
-  (**Ignore settings panel**, on in a new profile, so the settings pages stay the client's) and
-  `ignoreFonts`, the `font` and `texture` overrides, the **Font outline** `outline` (LibKa0s v1.82.0,
-  ruling D-06 of Ka0sAddonsCommonTasks `docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK/`: `all`, `hud`, the default since v1.83.0, or `off`,
-  stored through the same write seam as the overrides and applied with `Skin:SetOutline`), and
-  `pickerSeen`. Each is a `skipRender` schema
-  row on General's Skin tab, carrying `noReapply` so a skin write skips the format re-apply
-  ([schema.md](schema.md#row-kinds)). `NS.ApplySkinChoice()` applies the whole stored choice after
-  `AceDB:New` and first on every profile event (`core/PrettyChat.lua`).
-- **What the host paints.** The settings notes (the GLOBALNAME caption, the Categories footnote, the
-  landing page's alias row) read `NS.PanelEscape("pc.note")`: the skin's `pc.note` while the Scope
-  skins the panel, and the token's Ka0s Default copy (`#aaaaaa`) while **Ignore settings panel** is
-  ticked, so they stay in the client's look with the rest of the page. The list entry's GameTooltip
-  lines read `pc.tipNote` and the title `gtip.value` whatever the Scope says, and the tooltip frame
-  stays Blizzard's (X8). `NS.PanelEscape` is the host-side gate the library's Scope asks of a host
-  that paints a settings-page surface from tokens itself (decision D-03 of the follow-ups): it reads
-  the public `Skin:GetIgnore(owner)`. A token the facade does not resolve takes its `NS.SKIN_FALLBACK` copy, so
-  an escape is never nil. The
-  Categories `TreeGroup` and its editor widgets, and the Profiles page's AceConfigDialog tree, are
-  acquired past the Options owner proxy, so `NS.SkinPaintAceTree` paints them after every build
-  while the Scope skins the panel. Under Ka0s Default the TreeGroup keeps its colors and takes the
-  library's flat edge (X11).
-- **The `/pc test` report in the console** (owner ruling U-25 of 2026-11-20, Ka0sAddonsCommonTasks
-  `docs/2026-11-20-LIBKA0S_94_97_99_100/SD_RULE.md`). The report lives in the skinned debug console,
-  not in chat, so the chat-line ruling L13 does not hold its colors. `modules/Override.lua`'s
-  `reportPalette` reads, when the report is written, `pc.reportLabel` for the `Name:`, `Original:`
-  and `Formatted:` labels, `pc.reportHead` for the `Category:` header and `pc.note` for the gray
-  `(original not available)` and `(error: ...)` lines; the header and footer carry no escape, so they
-  draw the console's own `log.text`. Ka0s Default keeps the report's bytes apart from those two
-  lines' white. Only a degraded load with no console sends the report to chat, and that report
-  keeps `NS.Const.Color`. A line already in the console keeps the colors it was written in, as any
-  message's own escapes do there; the next report reads the new skin.
-- **The first-run picker** (owner ruling O3). `NS.MaybeShowSkinPicker` shows `O.SkinPicker` at
-  the end of `OnEnable` and after every profile event while the profile's `pickerSeen` is false,
-  the addon stands up and the player is out of combat; a login in combat skips it until the next.
-- **The picker's eye** (LibKa0s OptionsSkinPicker minor 11, `spec.preview`; the owner's answer in
-  Ka0sAddonsCommonTasks `docs/2026-11-03-SMOKE_ROUND6/`, which replaces decision X6's no-eye).
-  PrettyChat has no window, test mode or unlock mode, so its preview mode is `"console"`:
-  `NS.SkinPreview` is the debug console filled with `/pc test`'s sample lines. `isActive` and
-  `isShown` read `NS.DebugLog:IsShown()`, the state the General page's console checkbox and
-  `/pc debug` move. A fresh showing with the console hidden calls `enter`, which runs
-  `PrettyChat:TestToConsole(nil, true)` (the Test button's and `/pc test`'s act, quiet: no report
-  header and no chat pointer, AD-79-PC); the eye calls `exit`
-  (`NS.DebugLog:Hide()`) and `enter` again, and is lit while the console is up; every close (Apply,
-  Apply to all, the gear, the close control, Escape, `NS.HideSkinPicker`) puts the console back as it
-  was at the open, through the library's restore. A console the player already had open is left
-  alone, and an `enter` after the eye hid it, or the restore of one, only shows it again: one sample
-  per showing, never written into the player's own console. Nothing is stored, so a /reload with
-  the picker up leaves the console closed. The `eye` icon is declared beside the `settings` gear. The library titles it *Choose a skin*, with the owner label on its own line above the
-  dropdown (v1.81.0), and under it the Skin tab's rows (v1.83.0): Font, Texture, Font outline and the
-  Scope, which preview and are written only by Apply or the gear. Its `onClose` is the one write of
-  `pickerSeen`; `NS.HideSkinPicker` (the stand-down, a profile event) takes it down without writing it.
-  `/pc skin` (`NS.RunSkinVerb`, the library's reserved verb `O.SkinVerb`, ruling D-16) opens the same
-  window whatever `pickerSeen` says.
-- **No HUD.** Nothing here has a bar, icon, glow or HUD style row, so there is no `fromSkin`
-  companion and no one-time reset to the skin (owner ruling O2 has nothing to reset; PC-03 is a
-  recorded exception of the rollout). For the same reason v1.81.0's HUD rulings (Ignore fonts
-  reaching HUD text, a HUD face per skin) and its retired stock look under Ka0s Default reach nothing
-  of this addon's.
-- **No font setting** (checked for v1.82.0, ruling D-07 of Ka0sAddonsCommonTasks
-  `docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK/`, item PC-01). Every font setting must carry size, color
-  with a class-color option, flags with *From skin* as the default, and shadow; PrettyChat has none to
-  hold to that set. Its output is chat lines in the chat frame's own font, and the one face it names,
-  the debug console's JetBrains Mono (`NS.Const.FONT_MONO`), is the console's mono role, handed to
-  the library and never outlined. So there are no stored flags to move onto *From skin* and no HUD size
-  to scale (`S.HudFontSize`). The degraded facade still answers `FontFlags` and `HudFontSize`, so the
-  facade parity holds. The Skin tab's **Font outline** (`skin.outline`, above) is the one font choice,
-  and it reaches only the library's surfaces.
-
-Left alone on purpose: chat output, the `[PC]` tag and the slash-commands-§5 palette (X7); the
-`/pc test` report's markup when it goes to chat on a degraded load (D3; the console's report reads
-the skin, U-25, above); the shipped and player formats
-and their rendered samples (the addon's content, not chrome); the reset StaticPopups, GameTooltip's
-frame, the LibDBIcon button and its tooltip; and the brand art.
+PrettyChat wears a skin through `LibKa0s-Skin-1.0` (skinning-§3), as the **owner** `PrettyChat`. It
+draws no frame of its own, so nearly everything a skin changes is a library surface that follows the
+owner with no host code. The host's part is the seam in `core/SkinSetup.lua` (four owner tokens and a
+degraded facade over `NS.SKIN_FALLBACK`), the eight `skin.*` profile keys, the settings notes and
+list tooltip it paints from tokens, the `/pc test` report's colors in the console, and the first-run
+picker with its console-preview eye. Chat output, the `[PC]` tag and the slash palette are left alone
+on purpose. The whole account, with the rulings behind each part, is [skins.md](./skins.md).
 
 ## Taint Notes
 
@@ -349,20 +265,12 @@ Every `.md` under `docs/` appears in exactly one table below (`documentation-§3
 generated directories are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`,
 `docs/seed-research/` (one bundle per seed-validation run, [validate-seeds.md](./validate-seeds.md)).
 
-**Audit and review history.** The most recent compliance audit is [audits/2026-10-07/](./audits/2026-10-07/)
-(audited against Standard **v2.76.1**); the most recent engineering review is
-[reviews/2026-10-07/](./reviews/2026-10-07/). Earlier audit bundles are kept for history:
-[2026-09-23](./audits/2026-09-23/) (Standard **v2.64.0**), [2026-09-08](./audits/2026-09-08/) (Standard **v2.39.0**), [2026-09-07](./audits/2026-09-07/) (Standard **v2.38.0**), [2026-08-05](./audits/2026-08-05/)
-(**v2.21.0**), [2026-08-04](./audits/2026-08-04/) (**v2.17.1**), [2026-07-18](./audits/2026-07-18/)
-(**v2.7.0**, its open MUST/SHOULD items remediated in `1c0248a`) and [2026-07-12](./audits/2026-07-12/),
-which predates the modular restructure and carries the only `06_EXECUTION_OUTCOME`. Re-audit with
+Audits and reviews are the dated bundles under [audits/](./audits/) and [reviews/](./reviews/), newest
+last by name, each recording the standard version it was run against. Re-audit with
 `/dev-copilot:wow-standards-audit`.
 
-**There is no `docs/agent-context.md`, and it MUST NOT be created** (the standard deleted it in
-v2.17.0; shipping it is anti-pattern #49). The root `CLAUDE.md` stub is the repo's only agent brief.
-Older audit bundles, review bundles and plans under `docs/` predate v2.17.0 and still name the file,
-and some describe a four-file or an `agent-context.md`-based set. Those are **frozen history** —
-never a live requirement, and never a reason to "restore" the file.
+**There is no `docs/agent-context.md`, and it MUST NOT be created** (anti-pattern #49). Frozen bundles
+from before standard v2.17.0 still name it; they are history, never a reason to restore it.
 
 ### Required (documentation-§3, Tier 1)
 
@@ -409,6 +317,7 @@ never a live requirement, and never a reason to "restore" the file.
 | `global-strings.md` | The GlobalStrings sub-tree: what is overridden, how it is generated, and why the dump is exempt from the 1500-line cap (the three `layout-§1` conditions and what the gate checks) |
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: the 79 dependent keys checked against each client's `GlobalStrings` DB2, and the copy regenerated per Retail build (`tools/seeds/globalstrings.py`) |
 | `performance-sweep.md` | The committed `performance-§12` sweep behind the exemption, and the PC-R-05 load-time measurement |
+| `skins.md` | The skin in full: the `LibKa0s-Skin-1.0` seam and owner tokens, the `skin.*` keys, what the host paints, the console report's colors, the first-run picker and its eye, and what is left alone, with the ruling behind each |
 
 ## Documented deviations
 
@@ -437,30 +346,12 @@ and the expansion is stated once, so a reader who has only ever seen the short f
 | `testing-§1` | `tests/wow_mock.lua` is the thin extender over `tests/_kit/mock_base.lua` the rule asks for, but **`tests/loader.lua` survives** beside `tests/_kit/loader.lua` | The kit builds one shared environment whose `__newindex` writes through to the real `_G`. This addon's entire feature is rewriting `_G[GLOBALNAME]` and half the suite asserts on what landed there, so a shared environment would let one suite's overrides answer another suite's reads. `tests/loader.lua` is reduced to exactly that isolation need — a fresh mock per instance, `_G` pointed back at it, chunks compiled once — and takes everything else from the kit (`Loader.makeEnv`, `Loader.tocFiles`, `Loader.xmlFiles`). Reported upstream as `LIBKA0S-01` | 2026-08-02 | `tests/_kit/loader.lua` gaining an isolated-environment mode (`LIBKA0S-01`), after which `tests/loader.lua` is deleted outright |
 | `localization-§1` | **PrettyChat ships English only.** `locales/` holds `enUS.lua` and nothing else, and the category names interpolated into two routed strings (`Enable %s`, `Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say.`) are English identifiers that no locale file can translate | The routing SHOULD is **largely satisfied**, and this row now carries the part that is not. Until M4-21 this cell claimed `tests/test_locale.lua` made an unwrapped string red. It did not and could not: the scan built its candidate set from a `gmatch` of `L["…"]`, so it could only ever find strings that were **already** wrapped — `testing-§12`'s own failure mode, sitting inside the check for this rule, which is how `settings/Slash.lua`'s usage lines stayed English through four audits with nothing going red. The suite now scans the same TOC-derived sources for string LITERALS and requires every unrouted one to be **recorded, with its reason**, in the residue register at the foot of `tests/test_locale.lua`; a new bare sentence in a settings file is red, and so is a register entry that has stopped matching the tree. Ten `settings/Slash.lua` and three `modules/Override.lua` lines were routed in that pass, byte for byte — `L` falls back to the key, so nothing a player sees moved. What the register holds is three kinds of thing: the shared degraded-install stem (`core/CoreSetup.lua`, `NS.LIBKA0S_MISSING`) and the five per-site tails that five whole-sentence keys would each duplicate; the lines whose prose is split across two mandated color spans (`slash-commands-§4`/`§5`), where one key would have to carry `|c…|r` escapes inside translatable text and two keys would re-create the fragments PC-R-06 removed; and the brand name and the descriptor fields crossing to LibKa0s, which must never be handed `NS.L` (LibKa0s `README.md`, "The `L` trap"). Below the register's floor sit the **one-word labels** — `Category: `, `Name: `, `Original: ` and `Formatted: ` in the `/pc test` report, and the 79 display labels in `defaults/Defaults.lua` — which read the same as a table key to any mechanical test and are unrouted; translating those is the localization pass no translator has yet asked for. What is recorded here is the shipping decision — no second locale file — and the one residue routing cannot reach. There were **four** such strings until the eight category pages became one tabbed page: `Reset all %s strings to defaults.` lost its caller, because one Defaults button over eight tabs cannot carry a wording fixed at panel-build time. The residue shrank; the deviation did not change. A category name is a **schema path segment** (`Loot.enabled`, `/pc set Loot.enabled false`), so translating the display name would either desynchronize it from the path a user types or need a second display-name table that only a translator can populate; neither is worth building before a translator exists. `localization-§3` makes this a terminal compliant state once it is a row here, and an audit **MUST NOT** re-file the routing SHOULD against it | 2026-08-05 | **The first non-English locale file added to `locales/`.** That fires both halves: the new file gets the four `%s` sentences, and the category display-name question becomes real and needs the second table |
 
-**Retired on 2026-12-08, one row, because its re-check trigger fired.**
+**Retired rows**, each because its rule now permits or mandates what it recorded; the reasoning is in
+the cited audit bundle:
 
-- **`options-ui-§15` — `[Test] [Reset all settings]` as the Master controls tab's closing pair.**
-  Retired because `options-ui-§15` now names the home of a one-shot act: "a one-shot act is the
-  composer's `leadButton`, not an extra", and that is exactly where `Test` already sits
-  (`MASTER_SPEC` in `settings/Schema.lua`, drawn by the composer). Audit 2026-12-08 `PC-110`.
-
-**Retired on 2026-09-08, two rows, both because the collision they recorded was upstream.**
-
-- **`toc-file-§5` — `# Locales` immediately after `# Libraries`.** Retired because `layout-§1` and
-  `toc-file-§5` now state the same Libraries → Locales → Core → Defaults → Modules → Settings order
-  this TOC already follows, the trigger (WowAddonStandards#2) having fired on 2026-08-06. `PC-61`.
-- **`library-stack-§1` — AceEvent-3.0 and AceTimer-3.0 not vendored.** Retired because the table now
-  reads "mandatory" as mandatory **when used**, and this addon `LibStub`s neither, so leaving them
-  out is compliant (`library-stack-§3`). `PC-52`.
-
-**Retired and narrowed on 2026-09-24, one row and one half-row, each because what it recorded was compliant.**
-
-- **`debug-logging-§2` — monospace console font with no LibSharedMedia registration.** Retired because
-  `core/MediaSetup.lua` calls `Media.RegisterLSM(addonName)` and the font arrives as `Const.FONT_MONO`;
-  LibSharedMedia-3.0 is unvendored, and the Skin tab's pickers read it through `getLSM` when another addon brings it. `PC-88`.
-- **`toc-file-§1` — the `X-Wago-ID` half.** Narrowed out because the field is a MAY for Wago-listed
-  addons and PrettyChat is on CurseForge only; add neither it nor a placeholder (issue #7 stays
-  `state:will-not-do`). `PC-73`.
+- 2026-12-08: `options-ui-§15`, the Master controls tab's `[Test]` pair (`Test` is the composer's `leadButton`; audit 2026-12-08 `PC-110`).
+- 2026-09-24: `debug-logging-§2`, the console font's LSM registration (`PC-88`), and the `X-Wago-ID` half of `toc-file-§1` (`PC-73`).
+- 2026-09-08: `toc-file-§5`, the `# Locales` order (`PC-61`), and `library-stack-§1`, AceEvent and AceTimer unvendored (`PC-52`).
 
 ### Files over the 1500-line cap
 
@@ -497,17 +388,12 @@ reach are reasoned in [global-strings.md](./global-strings.md#the-cap-exemption)
 turns the suite red, and so does a row for a file that has fallen back under the cap or been
 deleted. The figure in that column is a measurement, not a claim about today.
 
-**The 1000-1500 band is on notice, not in breach**: no file is in it on 2026-10-31.
-`settings/Schema.lua` (1225; 1087 on 2026-09-27 and 998 at the v1.56.0 re-vendor, grown by the
-remediation items and the skin rows that followed it) left it the same day, when `FX-PC-SIZE`
-peeled the degradation stub into `settings/SchemaStub.lua` (228) and the skin rows into
-`settings/SchemaSkin.lua` (121), by pure moves, and it fell to 903. `tests/test_panel.lua` (1125; 1053 on 2026-09-23) left it on
-2026-09-27, one release run short of anti-pattern #53's limit: the Categories page's cases moved to
-`tests/test_panel_categories.lua` (653) and it fell to 480, with the helpers both call in
-`tests/panel_fixture.lua`. The
-generated chunks (every one the splitter writes; 27 on 2026-12-08) are deliberately cut by entry count to stay under 1000 (PC-49) so a regeneration
-cannot walk them into the band. The band is named here so a later reader can tell it was looked at
-rather than missed; nothing in it needs a disposition until it crosses.
+**The 1000-1500 band is on notice, not in breach.** Measured 2026-12-08, one file is in it:
+`tests/test_override.lua` (1003). Earlier occupants left by pure-move peels: `settings/Schema.lua`
+(`FX-PC-SIZE`, into `settings/SchemaStub.lua` and `settings/SchemaSkin.lua`) and `tests/test_panel.lua`
+(into `tests/test_panel_categories.lua` and `tests/panel_fixture.lua`). The generated chunks are cut
+by entry count to stay under 1000 (PC-49), so a regeneration cannot walk them into the band. Nothing
+in the band needs a disposition until it crosses.
 
 ## External dependencies
 
