@@ -380,13 +380,16 @@ never a live requirement, and never a reason to "restore" the file.
 | Doc | Status | Trigger |
 |---|---|---|
 | `slash-dispatch.md` | Present | 15 verbs in the command table |
-| `midnight-quirks.md` | Present | Always (documentation-§3): the vendored client-quirks catalog (client-quirks-§1); the addon's own section holds the two-client Interface line entry |
+| `midnight-quirks.md` | Present | Clients value `Retail · Forever` includes Retail (client-quirks-§1): the vendored client-quirks catalog (client-quirks-§1); the addon's own section holds the two-client Interface line entry |
 | `forever-quirks.md` | Present | Clients value `Retail · Forever` (forever-quirks-§1): the vendored Forever quirks catalog; the addon's own section is empty |
 | `message-bus.md` | Not applicable | The addon defines no cross-module messages |
 | `compat-layer.md` | Not applicable | Not applicable — compat's applicability condition (Standard v2.65.0): PrettyChat calls no deprecated or version-variant client API outside LibKa0s's majors, so it carries no `core/Compat.lua`. Its one former shim, `Compat.GetAddOnMetadata`, is now `LibKa0s-Env-1.0` behind `core/EnvSetup.lua` |
 | `profiles.md` | Present | The Profiles page (AceDBOptions, `settings/Profiles.lua`) makes AceDB profiles user-visible |
 | `debug.md` | Present | The diagnostics report (`/pc diagnostics`, `debug-logging-§14`) is a debug surface beyond the library console, so this trigger fires in every Ka0s addon. The page documents the report and the tags the console carries |
 | `perf-analysis/README.md` | Not applicable | No performance harness is wired — see `performance.md` |
+| `forever-probes.md` | Not applicable | Required when Clients includes Forever **and** the addon carries an unanswered WoW Forever probe. Clients is `Retail · Forever`, but PrettyChat has never carried an unanswered probe: the own section of [forever-quirks.md](./forever-quirks.md) is empty (measured 2026-12-08) |
+| `known-limitations.md` | Not applicable | Required when `## Known Limitations` above passes roughly 60 lines; it is 12 lines (measured 2026-12-08) |
+| `taint.md` | Not applicable | Required when `## Taint Notes` above passes roughly 60 lines; it is 8 lines (measured 2026-12-08) |
 
 ### Verification and record
 
