@@ -69,7 +69,7 @@ What the mocks deliberately do *not* model is layout: they answer "which widget,
 
 Every commit also runs the seed validator's own tests: `python3 -m pytest -q tools/seeds` (standard-library `unittest` cases, no network), the fourth line of the root `CLAUDE.md` gate since SF-GATE-01 and of [validate-seeds.md](./validate-seeds.md)'s `## Gate`. They are not counted in the badge.
 
-**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure now covers 72 files rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
+**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure covers 72 files as measured on 2026-12-08 (luacheck's own `in N files` total) rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
 
 ```sh
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck . --formatter plain | tail -1     # and read the file count it reports
@@ -131,7 +131,7 @@ Run **both** of each pair and read the difference between them:
 
 ## The skin gates
 
-Two kit suites, new at kit revision 50 (`skinning-§1`), declared in `tests/run.lua` by the pair. `test_skin_values` reads every color and texture a file under `core/`, `modules/` or `settings/` types and fails on any no kit category takes and no row in `Kit.skinValues.rows` names. This addon's nine rows are the `Const.Color` chat escapes, cause L13, so a typed color that reaches a settings page or a tooltip is a red: read it through a token instead. `test_skin_switch` flips a probe skin that gives every token a value of its own and fails a declared surface that draws the same. `tests/skin_surfaces.lua` declares the three page notes, the list hover's lines and the debug console, and its header says what is left out and why.
+Two kit suites, new at kit revision 50 (`skinning-§1`), declared in `tests/run.lua` by the pair. `test_skin_values` reads every color and texture a file under `core/`, `modules/` or `settings/` types and fails on any no kit category takes and no row in `Kit.skinValues.rows` names. This addon's rows are the `Const.Color` chat escapes, cause L13, so a typed color that reaches a settings page or a tooltip is a red: read it through a token instead. `test_skin_switch` flips a probe skin that gives every token a value of its own and fails a declared surface that draws the same. `tests/skin_surfaces.lua` declares the three page notes, the list hover's lines and the debug console, and its header says what is left out and why.
 
 ## The 1500-line cap gate
 

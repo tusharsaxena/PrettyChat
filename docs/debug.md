@@ -89,7 +89,7 @@ combat-boundary line itself is not steady state: each boundary is a real recompu
 ### Deliberately not traced
 
 - **Per-string work.** `ApplyStrings` returns its counts, and its callers put them on their own one
-  line. A line per global would be 79 lines a pass (debug-logging-§9).
+  line. A line per global would be one line for every overridden global, each pass (debug-logging-§9).
 - **Load-time work.** The snapshot, the latch armed from the stored path, panel registration and a
   migration step that fails. The flag is off at every load, so a line there could never land (the
   launcher's state lines are the exception: they wait in the at-enable queue). The `[Init]` tails

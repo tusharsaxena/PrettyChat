@@ -4,7 +4,7 @@ Orient-yourself map for **Ka0s Pretty Chat**. This file is the high-level index;
 
 ## Overview
 
-A WoW addon that overrides Blizzard's `GlobalStrings.lua` format strings — `LOOT_ITEM_SELF`, `COMBATLOG_XPGAIN_*`, `FACTION_STANDING_INCREASED`, etc. — to reformat system chat lines (loot, currency, money, reputation, XP, honor, tradeskill, misc) into a color-coded `Category | Context | Source | +/- value` layout. WoW's chat code reads `_G[GLOBALNAME]` lazily on every line, so overrides take effect uniformly across any chat UI (default Blizzard, ElvUI, Glass, …) without per-message hooks. Eight format-bearing categories (79 strings, 178 schema rows — 166 of them the categories', plus the four-row composed `Master controls` block and the eight `skin.*` rows) are addressed via a flat schema + `/pc` slash CLI + three Blizzard-panel sub-pages: `General`, whose two tabs are `Master controls` and the library's `Skin` tab; a `Categories` page carrying one tab per category and, inside each, a list of that category's format strings beside the editor for the one selected; and `Profiles`, AceDBOptions' own profile UI ([profiles.md](./profiles.md)).
+A WoW addon that overrides Blizzard's `GlobalStrings.lua` format strings — `LOOT_ITEM_SELF`, `COMBATLOG_XPGAIN_*`, `FACTION_STANDING_INCREASED`, etc. — to reformat system chat lines (loot, currency, money, reputation, XP, honor, tradeskill, misc) into a color-coded `Category | Context | Source | +/- value` layout. WoW's chat code reads `_G[GLOBALNAME]` lazily on every line, so overrides take effect uniformly across any chat UI (default Blizzard, ElvUI, Glass, …) without per-message hooks. Eight format-bearing categories (as measured on 2026-12-08: 79 strings, 178 schema rows — 166 of them the categories', plus the four-row composed `Master controls` block and the eight `skin.*` rows) are addressed via a flat schema + `/pc` slash CLI + three Blizzard-panel sub-pages: `General`, whose two tabs are `Master controls` and the library's `Skin` tab; a `Categories` page carrying one tab per category and, inside each, a list of that category's format strings beside the editor for the one selected; and `Profiles`, AceDBOptions' own profile UI ([profiles.md](./profiles.md)).
 
 ```
 defaults/Defaults.lua  ─▶ NS.Defaults (categories + format strings + per-cat enabled)
@@ -89,7 +89,7 @@ registration carries a `clients` declaration, and the addon never asks which cli
 thing that differs is the default skin a fresh profile wears, and that answer is the library's
 (`NS.DEFAULT_SKIN`, [Skins](#skins)).
 
-**One format-string list serves both clients, and that is measured.** The 79 GLOBALNAMEs in
+**One format-string list serves both clients, and that is measured.** The GLOBALNAMEs in
 `defaults/Defaults.lua` are the client's own UI string names, not per-client game data with differing
 ids (clients-§5's seeds). Every one of them exists in WoW Forever's enUS GlobalStrings with text and
 placeholders byte-identical to Retail's, compared on 2026-11-08 between Ketho/BlizzardInterfaceResources
@@ -251,7 +251,7 @@ on purpose. The whole account, with the rulings behind each part, is [skins.md](
 
 - **Retail and WoW Forever** (`## Interface: 120105, 16001`), one codebase and no client branching:
   every feature serves both clients ([Per-client features](#per-client-features)). No Classic flavor.
-- **Snapshot is load-time.** `OnEnable` snapshots Blizzard originals only for strings mentioned in `NS.Defaults` (79). Adding a new `globalName` needs a `/reload` for the snapshot to capture its pristine value.
+- **Snapshot is load-time.** `OnEnable` snapshots Blizzard originals only for strings mentioned in `NS.Defaults`. Adding a new `globalName` needs a `/reload` for the snapshot to capture its pristine value.
 - **A skin switch does not recolor a report already in the console.** The `/pc test` report's labels
   read the skin when the report is written (U-25, [§ Skins](#skins)), and the console keeps each
   line's own escapes when it redraws on a switch. Run the report again, or reopen the skin picker's
@@ -287,7 +287,7 @@ from before standard v2.17.0 still name it; they are history, never a reason to 
 
 | Doc | Status | Trigger |
 |---|---|---|
-| `slash-dispatch.md` | Present | 15 verbs in the command table |
+| `slash-dispatch.md` | Present | The `COMMANDS` table carries verbs beyond the reserved set (fifteen in all, measured 2026-12-08), each in the doc's command reference |
 | `midnight-quirks.md` | Present | Clients value `Retail · Forever` includes Retail (client-quirks-§1): the vendored client-quirks catalog (client-quirks-§1); the addon's own section holds the two-client Interface line entry |
 | `forever-quirks.md` | Present | Clients value `Retail · Forever` (forever-quirks-§1): the vendored Forever quirks catalog; the addon's own section is empty |
 | `message-bus.md` | Not applicable | The addon defines no cross-module messages |
@@ -315,7 +315,7 @@ from before standard v2.17.0 still name it; they are history, never a reason to 
 | Doc | Covers |
 |---|---|
 | `global-strings.md` | The GlobalStrings sub-tree: what is overridden, how it is generated, and why the dump is exempt from the 1500-line cap (the three `layout-§1` conditions and what the gate checks) |
-| `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: the 79 dependent keys checked against each client's `GlobalStrings` DB2, and the copy regenerated per Retail build (`tools/seeds/globalstrings.py`) |
+| `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: every dependent key (each GLOBALNAME `defaults/Defaults.lua` names) checked against each client's `GlobalStrings` DB2, and the copy regenerated per Retail build (`tools/seeds/globalstrings.py`) |
 | `performance-sweep.md` | The committed `performance-§12` sweep behind the exemption, and the PC-R-05 load-time measurement |
 | `skins.md` | The skin in full: the `LibKa0s-Skin-1.0` seam and owner tokens, the `skin.*` keys, what the host paints, the console report's colors, the first-run picker and its eye, and what is left alone, with the ruling behind each |
 

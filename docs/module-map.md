@@ -29,7 +29,7 @@ OnEnable snapshot ──▶ addon.originalStrings ──▶ NS.OriginalFormat(ad
 Every file captures the addon namespace with the same idiom at the top, and takes the folder name beside it only where it reads one:
 
 ```lua
-local _, NS = ...          -- the fourteen files that never read the folder name
+local _, NS = ...          -- every file that never reads the folder name
 local addonName, NS = ...  -- the eleven that do (see ARCHITECTURE.md)
 ```
 
@@ -246,7 +246,7 @@ Source `.lua` is grouped under `core/`, `defaults/`, `locales/`, `modules/`, and
 | File | Responsibility |
 |------|----------------|
 | `defaults/Profile.lua` | The one default declaration site (savedvariables-§2). Publishes `NS.ProfileDefaults` — the AceDB `profile` defaults table (`{ profile = { categories = {} } }`) — `NS.GlobalDefaults` (the AceDB `global` defaults: `schemaVersion = 0`, LibDBIcon's `minimap = { hide = false }`) and `NS.GeneralDefaults` (`enabled = true`, `visibility = "always"`, read by the Master block spec, the reader fallbacks and the visibility set arm). `core/PrettyChat.lua`'s `OnInitialize` assembles the first two before `AceDB:New`. |
-| `defaults/Defaults.lua` | The `NS.Defaults` table — canonical per-category format strings, labels, and per-category `enabled` flag. Single source of truth for what categories and strings exist. Eight categories with **79 rows over 79 unique globals** (Loot 17, Currency 4, Money 8, Reputation 14, Experience 20, Honor 6, Tradeskill 8, Misc 2). Each global is registered under exactly one category — `LOOT_ITEM_CREATED_SELF` and `LOOT_ITEM_CREATED_SELF_MULTIPLE` live under Tradeskill only (PRETTYCHAT-R-02, see [data-flow.md](./data-flow.md#one-global-one-category)). |
+| `defaults/Defaults.lua` | The `NS.Defaults` table — canonical per-category format strings, labels, and per-category `enabled` flag. Single source of truth for what categories and strings exist. Eight categories with, as measured on 2026-12-08, **79 rows over 79 unique globals** (Loot 17, Currency 4, Money 8, Reputation 14, Experience 20, Honor 6, Tradeskill 8, Misc 2). Each global is registered under exactly one category — `LOOT_ITEM_CREATED_SELF` and `LOOT_ITEM_CREATED_SELF_MULTIPLE` live under Tradeskill only (PRETTYCHAT-R-02, see [data-flow.md](./data-flow.md#one-global-one-category)). |
 | `locales/enUS.lua` | `NS.L` — English-key localization metatable (`__index` returns the key) + seeded enUS UI-string manifest. Wrap new user-facing strings in `L[…]`. |
 
 ### `modules/`, `settings/`
@@ -275,7 +275,7 @@ Source `.lua` is grouped under `core/`, `defaults/`, `locales/`, `modules/`, and
 
 | Path | Purpose |
 |------|---------|
-| `tools/seeds/globalstrings.py` | The seed validator ([validate-seeds.md](./validate-seeds.md)): checks the 79 keys `defaults/Defaults.lua` depends on against each client's `GlobalStrings` DB2 on wago.tools, freezes a bundle under `docs/seed-research/`, and regenerates `GlobalStrings/GlobalStrings.lua` per Retail build. Python 3.8+, standard library only; its tests are `tools/seeds/test_globalstrings.py`, and its rulings `tools/seeds/<flavor>_rulings.json`. |
+| `tools/seeds/globalstrings.py` | The seed validator ([validate-seeds.md](./validate-seeds.md)): checks every key `defaults/Defaults.lua` depends on against each client's `GlobalStrings` DB2 on wago.tools, freezes a bundle under `docs/seed-research/`, and regenerates `GlobalStrings/GlobalStrings.lua` per Retail build. Python 3.8+, standard library only; its tests are `tools/seeds/test_globalstrings.py`, and its rulings `tools/seeds/<flavor>_rulings.json`. |
 | `tools/split_globalstrings.py` | Splitter script (`layout-§1`, "Where an authored generator lives"; `.pkgmeta`-ignored, never loaded). Re-run after a WoW patch updates `GlobalStrings/GlobalStrings.lua`; rewrites the chunk files in `GlobalStrings/` and refuses to finish if `PrettyChat.toc` has started loading them again. |
 
 ### Shared infrastructure
