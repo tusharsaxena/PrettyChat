@@ -327,6 +327,9 @@ local RESIDUE = {
     {"settings/Schema.lua", "blank format",
      "the same `why`, for the blank-format rule (PC-R-02); the player-facing refusal is "
      .. "the routed `Not saved — %s: a format can't be blank` line beside it"},
+    {"settings/Schema.lua", "unrenderable format",
+     "the same `why`, for the render check (PCS-2); the player-facing refusal is "
+     .. "the routed `Not saved — %s: a lone %% is not a conversion` line beside it"},
     {"core/DebugLogSetup.lua", "%s v%s, schema v%s, profile '%s'",
      "the debug console's session header, which is copied INTO bug reports and is "
      .. "read by whoever receives them"},

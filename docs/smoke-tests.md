@@ -17,7 +17,7 @@ works.
 | ID range | Theme | What it covers |
 |---|---|---|
 | INSTALL-1 – 7 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move |
-| SLASH-1 – 11 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal |
+| SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
 | PANEL-1 – 25 | Settings panel | Landing page, rail, header, General, the Categories strip, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 6 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down |
@@ -167,6 +167,13 @@ Find the cause before changing anything; a fix that only makes the check pass is
   message to restore it.`, and the box snaps back to the stored format. `/pc test category Loot` → in the
   debug console, that message still prints formatted, not blank. **Fail:** the box stays empty, or the test line is
   blank; the cleared box stored `""` (PC-R-02). Result: pass (owner, 2026-10-24)
+- **SLASH-12. A lone `%` is refused.** `/pc config` → Categories → Loot → `LOOT_ITEM_SELF`, type
+  `+5% %s` into the New box and press Enter → `Not saved — Loot.LOOT_ITEM_SELF.format: a lone % is not a
+  conversion; write %% for a literal percent sign.`, and the box snaps back to the stored format. Repeat
+  with `/pc set Loot.LOOT_ITEM_SELF.format Loot 100%` → the same refusal. Then set `100%% %s`, loot an
+  item → it saves and the chat line reads `100% ` followed by the item link. `/pc reset
+  Loot.LOOT_ITEM_SELF.format`. Repeat the first step on WoW Forever. **Fail:** a format with a lone `%`
+  that saves; the matching chat line then raises inside Blizzard's chat handler (PCS-2). Result:
 
 ## PANEL
 
@@ -1282,3 +1289,5 @@ On 2026-11-24 the owner reported that both passed (run SKIN 11-20 of the owner's
 Owed from the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB-PC-01, LibKa0s v1.112.0, 2026-11-24): RV-112, new.
 
 Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, FB2-PC-01, LibKa0s v1.113.0, 2026-11-24): RV-113, new.
+
+Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, M5, 2026-12-08): SLASH-12 (PCS-2), new.

@@ -358,11 +358,20 @@ local function refusedBySignature(row, value)
     end
     local asked    = NS.ConversionSequence(value)
     local supplied = NS.ConversionSequence(row.default)
-    if NS.SequenceIsPrefix(asked, supplied) then return false end
-    NS.Print(NS.L["Not saved — %s asks for %s; %s supplies %s. A format may drop trailing conversions but must not add or retype one."]
-        :format(row.path, NS.DescribeSequence(asked),
-                row.globalName, NS.DescribeSequence(supplied)))
-    return true, "conversion signature"
+    if not NS.SequenceIsPrefix(asked, supplied) then
+        NS.Print(NS.L["Not saved — %s asks for %s; %s supplies %s. A format may drop trailing conversions but must not add or retype one."]
+            :format(row.path, NS.DescribeSequence(asked),
+                    row.globalName, NS.DescribeSequence(supplied)))
+        return true, "conversion signature"
+    end
+    -- The signature walk skips a % that starts no conversion ("100%", "%s %",
+    -- "a %! b %s"), so a prefix-clean format can still raise. Render it against the
+    -- arguments the default asks for, which are what Blizzard's caller supplies (PCS-2).
+    local args, n = NS.SampleArgs(row.default)
+    if pcall(string.format, value, unpack(args, 1, n)) then return false end
+    NS.Print(NS.L["Not saved — %s: a lone %% is not a conversion; write %%%% for a literal percent sign."]
+        :format(row.path))
+    return true, "unrenderable format"
 end
 
 -- The gate AS THE ROW'S `validate`, which the write seam runs on every entry: a
@@ -377,8 +386,8 @@ local function formatAccepted(row, value)
     local refused, why = refusedBySignature(row, value)
     if not refused then return true end
     Schema.NotifyPanelChange(row.category)
-    if why == "blank format" then
-        NS.Debug("Set", "%s refused: blank format", row.path)
+    if why == "blank format" or why == "unrenderable format" then
+        NS.Debug("Set", "%s refused: %s", row.path, why)
     else
         NS.Debug("Set", "%s refused: %s is not a prefix of %s", row.path,
             NS.DescribeSequence(NS.ConversionSequence(value)),

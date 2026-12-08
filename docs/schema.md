@@ -74,6 +74,14 @@ blank. `/pc set` never reached the gate with a blank value (the library's `Parse
 first); the rule sits in the gate so every write path is covered. `tests/test_schema.lua` and
 `tests/test_panel_categories.lua` drive it.
 
+One rule runs after the comparison: a prefix-clean format must also **render** (PCS-2). The walk skips
+a `%` that starts no conversion (`100%`, `%s %`, `a %! b %s`), and `string.format` raises on every
+one of them, so the gate calls `pcall(string.format, value, NS.SampleArgs(row.default))` (the
+arguments the default asks for, which are what Blizzard's caller supplies). A raise is refused with
+`Not saved — <path>: a lone % is not a conversion; write %% for a literal percent sign.` and a
+`[Set] <path> refused: unrenderable format` trace. `tests/test_schema.lua` checks the verdict against
+`string.format` itself, so the walk is never its own oracle.
+
 Dropping trailing conversions is allowed and deliberately so: `string.format` ignores surplus
 *arguments*, so a shorter format is safe. Asking for one more conversion than the caller passes is the
 raise this gate exists to stop, and nothing downstream can catch it — the Preview synthesizes its

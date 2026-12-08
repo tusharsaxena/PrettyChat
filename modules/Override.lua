@@ -608,6 +608,11 @@ local function buildSampleArgs(fmt)
     return args, seq.n
 end
 
+-- Published for the write gate (settings/Schema.lua's refusedBySignature), which
+-- renders a candidate format against the arguments its DEFAULT asks for: the one
+-- way to catch a lone % the conversion walk above silently skips (PCS-2).
+NS.SampleArgs = buildSampleArgs
+
 -- Render a single format string with synthesized sample args, returning
 -- the rendered line (or nil + error message on string.format failure).
 -- Shared by `PrettyChat:Test()` and the per-string sample row in the

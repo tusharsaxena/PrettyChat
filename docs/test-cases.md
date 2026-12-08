@@ -207,7 +207,7 @@ Total.
 - each format row's schema default is the defaults-table default
 - defaults are declared only in defaults/Profile.lua
 
-### test_schema.lua (47)
+### test_schema.lua (49)
 
 - resolves known setting paths and returns nil for unknown ones
 - resolves categories case-insensitively and by prefix
@@ -217,6 +217,8 @@ Total.
 - a format write with a surplus conversion is refused
 - a format whose conversions prefix the default's is stored
 - a blank or whitespace-only format write is refused (PC-R-02)
+- a format with a bare % that string.format raises on is refused (PCS-2)
+- the write gate's verdict agrees with string.format on every probe (PCS-3)
 - Set on an unknown path is a no-op returning false
 - load-time schema path validation resolved every path
 - the four row kinds are built with their documented shape
@@ -884,7 +886,7 @@ Total.
 | test_util.lua | 8 |
 | test_locale.lua | 12 |
 | test_defaults.lua | 18 |
-| test_schema.lua | 47 |
+| test_schema.lua | 49 |
 | test_render.lua | 12 |
 | test_apply.lua | 11 |
 | test_override.lua | 51 |
@@ -918,4 +920,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **712** |
+| **Total** | **714** |

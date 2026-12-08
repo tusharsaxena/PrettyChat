@@ -90,6 +90,9 @@ local enUS = {
     -- The same gate's blank-format rule (PC-R-02), checked first: a cleared New
     -- box committed with Enter. The placeholder is the schema path.
     "Not saved — %s: a format can't be blank. Use Reset message to restore it.",
+    -- The same gate's render check (PCS-2), checked last: a % that starts no
+    -- conversion, which string.format raises on. The placeholder is the schema path.
+    "Not saved — %s: a lone %% is not a conversion; write %%%% for a literal percent sign.",
     "Reset message",
     "Restore this string to its default.",
     "Preview",

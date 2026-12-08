@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/919766)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-712%2F712_passing-green)
+![Tests](https://img.shields.io/badge/Tests-714%2F714_passing-green)
 
 Supports Retail and WoW Forever. World of Warcraft tells you about loot, currency, gold, reputation, experience, honor and crafting in a stream of sentences that all look alike. PrettyChat rewrites them. The information doesn't change, but it's laid out and color-coded, so you can find the line you actually cared about while the chat window scrolls past you.
 
@@ -41,7 +41,7 @@ Everything else is on the addon's page under Settings → AddOns, which `/pc` (o
 
 World of Warcraft builds each system message from a template, which is a `%s` or a `%d` with some words around it. Those templates are global strings with names like `LOOT_ITEM_SELF`, and the game's chat code looks one up every time it prints a line. PrettyChat overwrites the templates it covers with its own wording, so the line has already changed by the time any chat window sees it. Whatever addon draws the window gets the new line without having to do anything.
 
-The placeholder rule comes from the same mechanism. Your template is handed the same arguments the game's template gets, in the same order. `string.format` ignores an argument nobody asked for, but it raises an error on a conversion with nothing behind it. So a wording that stops short is safe, and four of PrettyChat's own shipped wordings stop short of Blizzard's last placeholder on purpose. A wording that asks for one more than the game passes would blow up inside Blizzard's chat handler, on every matching message. That's why the conversions your wording does keep must match the original's in type and order, and only the tail may go missing. It's also why the check happens when you save and not in the preview. PrettyChat refuses the write, stores nothing, and prints both sets of placeholders so you can see where yours differs.
+The placeholder rule comes from the same mechanism. Your template is handed the same arguments the game's template gets, in the same order. `string.format` ignores an argument nobody asked for, but it raises an error on a conversion with nothing behind it. So a wording that stops short is safe, and four of PrettyChat's own shipped wordings stop short of Blizzard's last placeholder on purpose. A wording that asks for one more than the game passes would blow up inside Blizzard's chat handler, on every matching message. That's why the conversions your wording does keep must match the original's in type and order, and only the tail may go missing. It's also why the check happens when you save and not in the preview. PrettyChat refuses the write, stores nothing, and prints both sets of placeholders so you can see where yours differs. A lone `%` that starts no placeholder (`100%`) gets the same refusal, since `string.format` raises on it too. Write `%%` for a literal percent sign.
 
 Switching a message off doesn't throw your version away. PrettyChat stops applying it and puts the original template back, and your wording is still there when you switch the message on again. Every character starts on one shared profile, so one configuration covers every alt until you give one its own.
 
