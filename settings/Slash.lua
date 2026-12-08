@@ -451,12 +451,12 @@ function runReset(rest)
         if matched then
             NS.Debug("Cmd", "reset refused: '%s' is a category, not a path", arg)
             NS.Print(note("`") .. cmd("/pc reset " .. arg)
-                     .. note("` now takes a setting PATH, not a category."))
-            NS.Print(note("  To reset one setting: ") .. cmd("/pc reset <path>") .. note(" (try ")
+                     .. note(L["` now takes a setting PATH, not a category."]))
+            NS.Print(note(L["  To reset one setting: "]) .. cmd("/pc reset <path>") .. note(L[" (try "])
                      .. cmd("/pc list " .. matched) .. note(")"))
-            NS.Print(note("  To reset every category: the ") .. cmd("Defaults")
-                     .. note(" button on the Categories settings page, or ") .. cmd("/pc resetall")
-                     .. note(" for everything."))
+            NS.Print(note(L["  To reset every category: the "]) .. cmd("Defaults")
+                     .. note(L[" button on the Categories settings page, or "]) .. cmd("/pc resetall")
+                     .. note(L[" for everything."]))
             return
         end
     end
@@ -566,7 +566,7 @@ function runDebug(rest)
         end
         return
     end
-    NS.Print("usage: " .. cmd("/pc debug [on | off | diagnostics]"))
+    NS.Print(L["usage: "] .. cmd("/pc debug [on | off | diagnostics]"))
     NS.Debug("Cmd", "debug refused: unknown form '%s'", arg)
 end
 
@@ -602,7 +602,7 @@ function runTest(rest)
 
     if kind == "category" then
         if value == "" then
-            NS.Print("usage: " .. cmd("/pc test category <name>") .. note(". Valid: ")
+            NS.Print(L["usage: "] .. cmd("/pc test category <name>") .. note(L[". Valid: "])
                      .. testCategoryList())
             NS.Debug("Cmd", "test refused: no category named")
             return
@@ -620,8 +620,8 @@ function runTest(rest)
 
     if kind == "formatstring" then
         if value == "" then
-            NS.Print("usage: " .. cmd("/pc test formatstring <NAME>")
-                     .. note(" — try ") .. cmd("/pc list formatstring"))
+            NS.Print(L["usage: "] .. cmd("/pc test formatstring <NAME>")
+                     .. note(L[" — try "]) .. cmd("/pc list formatstring"))
             NS.Debug("Cmd", "test refused: no format string named")
             return
         end
@@ -636,9 +636,9 @@ function runTest(rest)
         return
     end
 
-    NS.Print("usage: " .. cmd("/pc test") .. note(", ")
+    NS.Print(L["usage: "] .. cmd("/pc test") .. note(", ")
              .. cmd("/pc test all") .. note(", ")
-             .. cmd("/pc test category <name>") .. note(", or ")
+             .. cmd("/pc test category <name>") .. note(L[", or "])
              .. cmd("/pc test formatstring <NAME>"))
     NS.Debug("Cmd", "test refused: unknown form '%s'", kind)
 end

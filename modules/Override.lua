@@ -687,7 +687,7 @@ end
 -- the settings panel's Test button writes the whole report into the debug console
 -- while `/pc test` keeps writing it to chat, and both must be the same report.
 local function printStringRow(emit, pal, addon, category, globalName)
-    emit(paint(pal.label, "Name: ") .. globalName)
+    emit(paint(pal.label, L["Name: "]) .. globalName)
 
     -- A nil original (the client never defined the global) reads as the same
     -- placeholder the panel's Original box shows, and is not an error: there is
@@ -695,11 +695,11 @@ local function printStringRow(emit, pal, addon, category, globalName)
     local origFmt = NS.OriginalFormat(addon, globalName)
     local origLine, origErr = paint(pal.muted, L["(original not available)"]), false
     if origFmt ~= nil then origLine, origErr = renderOrError(pal, origFmt) end
-    emit(paint(pal.label, "Original: ") .. origLine)
+    emit(paint(pal.label, L["Original: "]) .. origLine)
 
     local newFmt = addon:GetStringValue(category, globalName)
     local newLine, newErr = renderOrError(pal, newFmt)
-    emit(paint(pal.label, "Formatted: ") .. newLine)
+    emit(paint(pal.label, L["Formatted: "]) .. newLine)
 
     emit("")
 
@@ -709,7 +709,7 @@ end
 -- One category's block: the gold header, then every string row. Returns the
 -- printed / errored counts this block contributed.
 local function printCategoryBlock(emit, pal, addon, category, names)
-    emit(paint(pal.head, "Category: " .. category))
+    emit(paint(pal.head, L["Category: "] .. category))
     emit("")
 
     local printed, errored = 0, 0
@@ -724,10 +724,12 @@ local function printCategoryBlock(emit, pal, addon, category, names)
 end
 
 local function printFooter(emit, pal, printed, errored)
-    local footer = ("end of test output (%d %s shown"):format(
-        printed, printed == 1 and "string" or "strings")
+    -- One key per plural form rather than a concatenated "string"/"strings", so
+    -- a translator gets each whole phrase (PCS-18).
+    local footer = (printed == 1 and L["end of test output (%d string shown"]
+        or L["end of test output (%d strings shown"]):format(printed)
     if errored > 0 then
-        footer = footer .. (", %d errored"):format(errored)
+        footer = footer .. L[", %d errored"]:format(errored)
     end
     emit(paint(pal.note, footer .. ")"))
 end

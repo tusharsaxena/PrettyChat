@@ -141,10 +141,31 @@ local enUS = {
     "unknown format string '%s' — try ",
     "all settings reset to defaults",
     "debug console unavailable",
+    -- settings/Slash.lua's usage lines and the `/pc reset <category>` migration notice
+    -- (PCS-18). Each sits between gold command syntax the player types verbatim, so
+    -- the colored commands stay outside the keys.
+    "usage: ",
+    ". Valid: ",
+    " — try ",
+    ", or ",
+    "` now takes a setting PATH, not a category.",
+    "  To reset one setting: ",
+    " (try ",
+    "  To reset every category: the ",
+    " button on the Categories settings page, or ",
+    " for everything.",
     -- The `/pc test` report's own lines (modules/Override.lua).
     "sample of every format string (preview ignores enable toggles):",
     "(addon is currently disabled — these formats aren't being applied to live chat)",
     "(no matching strings)",
+    -- The report's row labels and footer (PCS-18): one footer key per plural form.
+    "Name: ",
+    "Original: ",
+    "Formatted: ",
+    "Category: ",
+    "end of test output (%d string shown",
+    "end of test output (%d strings shown",
+    ", %d errored",
     -- General ▸ Skin: the skin.* rows (settings/Schema.lua). The tab itself is the library's
     -- (O.AppearanceTab), which draws these rows from its own words; these are the rows' labels
     -- and tooltips as `/pc list` and the schema carry them.

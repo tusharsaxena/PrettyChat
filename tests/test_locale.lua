@@ -226,9 +226,10 @@ end
 --
 -- The floor is honest about what it cannot see: a single-word label ("Reset",
 -- "Category: ") reads the same as a table key or an event token to any
--- mechanical test, so this gate does not claim to catch one. The remaining
--- one-word labels are named in docs/ARCHITECTURE.md's `localization-§1` row,
--- which is where that half of the surface is recorded.
+-- mechanical test, so this gate does not claim to catch one. The printed
+-- labels of settings/Slash.lua and modules/Override.lua are fenced by the
+-- stricter print-statement case at the foot of this file (PCS-18); the rest
+-- are named in docs/ARCHITECTURE.md's `localization-§1` row.
 local function isProse(s)
     if s:match("^%s*/") then return false end
     return s:find("%a%a%a") ~= nil and s:find("%a+%s+%a+") ~= nil
@@ -365,28 +366,16 @@ local RESIDUE = {
      "SPLIT COLOR: the state word is green ON or red OFF, concatenated at the call site; "
      .. "one key would have to carry the escapes and an English on/off pair"},
 
-    -- SPLIT COLOR — settings/Slash.lua's `/pc reset <category>` migration notice.
-    {"settings/Slash.lua", "` now takes a setting PATH, not a category.", "SPLIT COLOR"},
-    {"settings/Slash.lua", "  To reset one setting: ", "SPLIT COLOR"},
-    {"settings/Slash.lua", "  To reset every category: the ", "SPLIT COLOR"},
-    {"settings/Slash.lua", " button on the Categories settings page, or ", "SPLIT COLOR"},
-    {"settings/Slash.lua", " for everything.", "SPLIT COLOR"},
+    -- The `/pc reset <category>` notice and the `usage:` lines were SPLIT COLOR
+    -- residue until PCS-18 routed each clause between the gold commands through L,
+    -- as `unknown category '%s'. Valid: ` already was. What stays is the button's
+    -- name, which is the library's own label.
+    {"settings/Slash.lua", "Defaults",
+     "the Categories page's header button, named in gold in the reset notice; its label is "
+     .. "LibKa0s-Options-1.0's (it left this manifest at the adoption), so a key here could "
+     .. "only drift from the button it names"},
 
-    -- SPLIT COLOR — the four `usage:` lines. Below the prose floor above (none of
-    -- them holds two adjacent words), so the scan does not report them; they are
-    -- recorded anyway because they are the sites the M4-21 plan row names, and
-    -- because a register that only lists what a heuristic happens to catch is a
-    -- register of the heuristic rather than of the addon.
-    {"settings/Slash.lua", "usage: ",
-     "SPLIT COLOR: uncolored word, then a gold command syntax the player types verbatim"},
-    {"settings/Slash.lua", ". Valid: ", "SPLIT COLOR: white clause between a gold command and a plain list"},
-    {"settings/Slash.lua", " — try ", "SPLIT COLOR: white clause between two gold commands"},
-
-    -- The `/pc test` report's footer.
-    {"modules/Override.lua", "end of test output (%d %s shown",
-     "pluralised by concatenating 'string'/'strings' at the call site, which no key "
-     .. "can express; wrapping the half-sentence would key an English plural rule"},
-    {"modules/Override.lua", ", %d errored", "the same footer's optional clause"},
+    -- The `/pc test` report.
     {"modules/Override.lua", "(empty format)",
      "the reason half of the gray `(error: %s)` line, whose wrapper is itself unrouted; "
      .. "keying one half of a two-part diagnostic is the fragment-keying PC-R-06 removed"},
@@ -466,4 +455,49 @@ test("the excluded data table holds only row labels and default format strings",
             end
         end
     end
+end)
+
+-- PCS-18: the prose floor above cannot see a one-word label ("Name: ") or a short
+-- clause between two colored commands ("usage: "), so the two files that print
+-- the `/pc test` report and the slash usage lines get a stricter fence. Every
+-- literal with two adjacent letters inside an `NS.Print(` or `emit(` statement
+-- (its first line and any `..` continuation lines) must be an `L[...]` key, slash
+-- syntax the player types verbatim, or a recorded residue entry.
+local PRINT_FENCED = { "settings/Slash.lua", "modules/Override.lua" }
+
+local function printStatementLines(body)
+    local lines, inStmt, n = {}, false, 0
+    for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+        n = n + 1
+        if line:find("NS.Print(", 1, true) or line:find("emit(", 1, true) then
+            inStmt = true
+        elseif not line:match("^%s*%.%.") then
+            inStmt = false
+        end
+        if inStmt then lines[n] = true end
+    end
+    return lines
+end
+
+test("every printed literal in the report and slash files is an L key, syntax or residue", function()
+    local seen, bad = 0, {}
+    for _, rel in ipairs(PRINT_FENCED) do
+        local body = assert(readFile(ctx.root .. "/" .. rel), rel .. " is unreadable")
+        local printLines = printStatementLines(body)
+        for _, lit in ipairs(scanLiterals(body)) do
+            if printLines[lit.line] and not lit.debugArg then
+                seen = seen + 1
+                -- An UPPER_SNAKE literal is a key into a library's own string table
+                -- (`Sl:Text("LIST_GROUP")`), not words.
+                local isWords = lit.text:find("%a%a") ~= nil and not lit.text:match("^%s*/")
+                    and not lit.text:match("^[%u_]+$")
+                if isWords and not lit.wrapped and not (recorded[rel] and recorded[rel][lit.text]) then
+                    bad[#bad + 1] = ("%s:%d: %q"):format(rel, lit.line, lit.text)
+                end
+            end
+        end
+    end
+    t.truthy(seen > 20, ("the fence read %d printed literals; a blind scan must not pass"):format(seen))
+    t.truthy(#bad == 0, "printed to the player but neither an L key nor recorded residue:\n  "
+        .. table.concat(bad, "\n  "))
 end)
