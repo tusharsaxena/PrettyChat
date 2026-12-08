@@ -54,9 +54,9 @@ modules/Override.lua:165:-- Registration goes through LibKa0s-Core's SafeRegiste
 modules/Override.lua:166:-- NS.Util.SafeRegisterEvents by core/CoreSetup.lua): the C_EventUtils.IsEventValid
 modules/Override.lua:239:        combatWatcher:SetScript("OnEvent", onCombatEdge)
 modules/Override.lua:251:    traceWatch(true, NS.Util.SafeRegisterEvents(combatWatcher, WATCH_EVENTS, nil, NS.RejectedEvents))
-settings/Panel.lua:630:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
-settings/Panel.lua:633:    if C_Timer and C_Timer.After then
-settings/Panel.lua:634:        C_Timer.After(0, function() fitTree(ctx) end)
+settings/Panel.lua:652:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
+settings/Panel.lua:655:    if C_Timer and C_Timer.After then
+settings/Panel.lua:656:        C_Timer.After(0, function() fitTree(ctx) end)
 settings/Profiles.lua:148:--- redrawn a frame later (the header above says why). Without C_Timer, which a live client
 settings/Profiles.lua:155:    if not (shown and C_Timer and C_Timer.After) then
 settings/Profiles.lua:161:    C_Timer.After(0, redrawNextFrame)
@@ -74,7 +74,7 @@ tests/test_override.lua:258:-- Both names go through NS.Util.SafeRegisterEvents 
 tests/test_override.lua:262:-- A fresh instance whose client refuses `name` at the frame's RegisterEvent and,
 tests/test_override.lua:291:test("IsEventValid rejects a name without calling RegisterEvent", function()
 tests/test_override.lua:303:    t.nilv(live.PLAYER_REGEN_ENABLED, "the gated name never reached RegisterEvent")
-tests/test_panel_categories.lua:305:-- red under: dropping the C_Timer.After, or scheduling it per render without the
+tests/test_panel_categories.lua:319:-- red under: dropping the C_Timer.After, or scheduling it per render without the
 tests/test_surface_parity.lua:111:        SafeRegisterEvent     = instance.NS.Util.SafeRegisterEvent,
 tests/test_surface_parity.lua:112:        SafeRegisterUnitEvent = instance.NS.Util.SafeRegisterUnitEvent,
 tests/test_surface_parity.lua:113:        SafeRegisterEvents    = instance.NS.Util.SafeRegisterEvents,
@@ -112,7 +112,9 @@ One thing the grep does *not* return, said out loud so nobody re-adds it: `comba
 in `PrettyChat:SyncCombatWatch` **does not match**, because the pattern spells `RegisterAllEvents` with a
 capital R and `UnregisterAllEvents` spells it lowercase. An earlier revision of this page printed that
 line inside its result block; the command above cannot produce it, and a result block holding a line
-its own command cannot return is worse than no result block at all.
+its own command cannot return is worse than no result block at all. Nor does it return the settings
+page's fit watcher (`settings/Panel.lua`, `ctx.__pcFitWatch`, PCS-11): its script is `OnSizeChanged`,
+which fires on a layout change of a panel that combat covers, never per frame and never on a game event.
 
 **Zero `SetScript("OnUpdate"`, zero ticker, zero repeating timer** anywhere in `core/`, `defaults/`,
 `locales/`, `modules/`, `settings/` or the TOC. That is the part of the old claim that survives.

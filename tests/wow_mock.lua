@@ -311,8 +311,11 @@ local function build()
     local adopt = M.__stubFrame
     local function make(name) return newFrame(name, adopt) end
     M.__stubFrame = make
-    M.CreateFrame = function(_, name)
+    M.CreateFrame = function(frameType, name, parent)
         local f = make(name)
+        -- Recorded the way the kit's own factory records them, so a suite can ask
+        -- whose child a frame is (tests/test_panel_categories.lua, the fit watcher).
+        f.__frameType, f.__parent = frameType, parent
         frames.all[#frames.all + 1] = f
         if name then frames.byName[name] = f end
         return f

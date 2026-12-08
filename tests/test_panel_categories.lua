@@ -213,19 +213,27 @@ end)
 -- until it has laid itself out, and the first page a reader opens is rendered
 -- before that happens (the library says so at its own `replaceOnResize`, and
 -- PanelMaster's page band was the same bug). So the render sets a floor and the
--- scroll's OnSizeChanged fits it to what is actually there.
+-- resize watcher fits it to what is actually there.
 --
--- red under: dropping the hook (the box stays at its floor forever); using
--- SetScript instead of HookScript (AceGUI's ScrollFrame drives its own
--- OnSizeChanged, and clobbering it breaks the scrollbar); re-fitting on every
--- event rather than on a CHANGE (SetHeight triggers a layout, which fires this).
+-- THE WATCHER IS THE ADDON'S OWN FRAME (PCS-11, options-ui-§19, anti-pattern #93).
+-- It used to be a HookScript on ctx.scroll.frame, which is an AceGUI ScrollFrame
+-- from the shared pool, and a HookScript can never be undone: released, that frame
+-- would carry this addon's fit into whoever acquires it next. The watcher is an
+-- invisible child of ctx.body, anchored over the scroll, with a SetScript of its own.
+--
+-- red under: dropping the watcher (the box stays at its floor forever); hooking the
+-- pooled scroll frame again; re-fitting on every event rather than on a CHANGE
+-- (SetHeight triggers a layout, which fires this).
 test("the tree grows to fill the page when the canvas reports its height", function()
     local pageCtx = NS.Helpers.__panelFor("Categories")
     local tree    = stringTreeOf(pageCtx.scroll)
     local scrollF = pageCtx.scroll.frame
+    local watch   = pageCtx.__pcFitWatch
 
-    t.truthy(scrollF.__scripts and scrollF.__scripts.OnSizeChanged,
-        "the scroll carries no resize hook, so the tree can never learn its height")
+    t.truthy(watch and watch.__scripts and watch.__scripts.OnSizeChanged,
+        "no resize watcher, so the tree can never learn its height")
+    t.truthy(rawequal(watch.__parent, pageCtx.body), "the watcher is a child of the panel body")
+    t.falsy(rawequal(watch, scrollF), "and is not the pooled AceGUI scroll frame")
 
     -- Geometry the client would report once the canvas is laid out: a 600px
     -- viewport whose top is 70px above the tree (the footnote, the Enable row and
@@ -241,23 +249,29 @@ test("the tree grows to fill the page when the canvas reports its height", funct
     rawset(scrollF, "GetTop",    function() return 1000 end)
     rawset(tree.frame, "GetTop", function() return 930 end)
 
+    -- The pooled frame's own OnSizeChanged is the library's alone: firing it lays the
+    -- scroll out and fits nothing, because nothing of this addon's hangs off it.
+    local before = tree.height
     scrollF:__fire("OnSizeChanged", 800, 600)
+    t.eq(tree.height, before, "the pooled scroll frame carries no fit of this addon's")
+
+    watch:__fire("OnSizeChanged", 800, 600)
     t.eq(tree.height, math.floor((600 - 70) * 0.9),
         "the tree takes 90% of what is left under the controls above it")
 
-    -- Counted on the TREE, not on the scroll: HookScript keeps AceGUI's own
-    -- OnSizeChanged handler, which lays the scroll out on every event by design.
+    -- Counted on the TREE, not on the scroll: AceGUI's own OnSizeChanged handler
+    -- lays the scroll out on every event by design.
     -- What must not repeat is OUR resize.
     local resizes = 0
     local realSetHeight = tree.SetHeight
     rawset(tree, "SetHeight", function(self, v) resizes = resizes + 1; return realSetHeight(self, v) end)
-    scrollF:__fire("OnSizeChanged", 800, 600)
+    watch:__fire("OnSizeChanged", 800, 600)
     rawset(tree, "SetHeight", realSetHeight)
     t.eq(resizes, 0, "the same geometry must be a no-op — SetHeight relayouts, which fires this hook")
 
     -- A canvas that reports nothing must not collapse the box.
     rawset(scrollF, "GetHeight", function() return 0 end)
-    scrollF:__fire("OnSizeChanged", 800, 0)
+    watch:__fire("OnSizeChanged", 800, 0)
     t.eq(tree.height, math.floor((600 - 70) * 0.9), "a zero height is not a height to fit to")
 
     rawset(scrollF, "GetHeight", realH)

@@ -23,7 +23,8 @@ local addonName, NS = ...
 -- WHAT THIS ADDON HAS TO OFFER THE MENU is one toggle, and the standard's ADDONS.md
 -- row for Ka0s Pretty Chat reads exactly that: `Enabled`. It is FRAMELESS
 -- (settings/Schema.lua's MASTER_SPEC says so): `grep -rn CreateFrame core/ modules/
--- settings/` finds one combat watcher and nothing a player ever sees, so there is
+-- settings/` finds one combat watcher, the settings page's invisible fit watcher
+-- and nothing a player ever sees, so there is
 -- no frame to lock and no primary window to show, and `/pc test` is a VERB that
 -- prints samples, not a switch with a state a checkbox could show. Its display IS
 -- the chat text it rewrites.

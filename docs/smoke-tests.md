@@ -18,7 +18,7 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 25 | Settings panel | Landing page, rail, header, General, the Categories strip, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass |
+| PANEL-1 – 26 | Settings panel | Landing page, rail, header, General, the Categories strip, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 7 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
@@ -321,6 +321,12 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Then the settings check: note *Enable PrettyChat*, *General visibility* and *Minimap button*, `/reload`
   → all three read the same. **Fail:** a different tooltip on the two reset controls, a blank title,
   or a value that did not survive the reload. Result: pass (owner, 2026-10-24)
+- **PANEL-26. The tree fit rides the addon's own watcher.** On a fresh login open Categories → the
+  box fills about 90% of the space under the Enable row, as PANEL-12. Drag the Settings window's edge
+  taller and shorter → the box follows each time. Then open another addon's options page that uses an
+  AceGUI scroll frame, drag its window edge, and come back → no Lua error, and PrettyChat's box still
+  follows a resize. **Fail:** the box stops following the window edge (the watcher is not sized with
+  the scroll), or an error naming `fitTree` (PCS-11). Result:
 
 ## PROFILE
 
