@@ -72,7 +72,7 @@ All panel layout dimensions live in **`LibKa0s-Options-1.0`'s `LAYOUT` table**, 
 | **Test** button | — | Runs `PrettyChat:Test(nil, sink)` with the debug console's writer, and opens the console. See [The Test preview](#the-test-preview). |
 | **Reset all settings** button | — | The composer's own closing button, drawn by `Schema.masterAfterGroup`. Calls `PrettyChat:ConfirmResetAll()`, which raises the `PRETTYCHAT_RESET_ALL` StaticPopup; on confirm, `PrettyChat:ResetAll()` resets the active profile (options-ui-§12). |
 
-`Test` sits **between** the composed rows and the canonical closing button, which is the one deviation this tab carries — recorded as the `options-ui-§15` row in [ARCHITECTURE.md](./ARCHITECTURE.md#documented-deviations).
+`Test` sits **between** the composed rows and the canonical closing button as the composer's `leadButton`, which is the home `options-ui-§15` names for a one-shot act. It was a deviation until 2026-12-08; the row is retired in [ARCHITECTURE.md](./ARCHITECTURE.md#documented-deviations) (`PC-110`).
 
 **What moved here, and what was deleted to make room.** `Enable PrettyChat` was a hand-written row in `settings/Schema.lua`; it is composed now, at the same stored path. The `Debug console` checkbox was a bespoke `H.SessionCheckbox` drawn through `buildGeneralBody`'s `pairWith` seam and wired to `NS.DebugLog:ConsoleCheckbox()`; that declaration is **deleted**, and the console toggle is an ordinary schema row with exactly one declaration. `Reset all to defaults` was a hand-written half of an `H.InlineButtonPair`; it is the composer's `Reset all settings` now. Four locale keys left `locales/enUS.lua` with them.
 
