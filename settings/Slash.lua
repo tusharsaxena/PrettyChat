@@ -119,9 +119,10 @@ NS.COMMANDS = COMMANDS
 -- copy would be the thing that went stale the next time it moved. `liveVerbs` below
 -- is BUILT from it, with this addon's one addition appended.
 --
--- SO THE GATE REFUSES EXACTLY ONE VERB HERE: `test`, the preview no other Ka0s
--- addon has. §2 keeps the refusal a SHOULD partly because an addon with a single
--- feature verb may reasonably read the line as noise — here it is not noise,
+-- SO THE GATE REFUSES TWO VERBS HERE: `test`, this addon's feature verb, the preview
+-- no other Ka0s addon has, and `skin`, reserved and refused per slash-commands-§2.
+-- §2 keeps the refusal a SHOULD partly because an addon with a single
+-- feature verb may reasonably read the line as noise — for `test` it is not noise,
 -- because `/pc test` renders every format string to show what LIVE CHAT will look
 -- like, and while the addon is disabled live chat is Blizzard's wording. The
 -- panel's Test button is NOT gated and must not be: it is not a verb, it sits on
@@ -135,8 +136,8 @@ NS.COMMANDS = COMMANDS
 -- set taken at file load, the standard's thirteen reserved verbs (`diagnostics`
 -- joined at Slash minor 16), with `profile` appended. `profile` is a host verb and
 -- not reserved (Slash minor 17 leaves it out of `lib.LIVE_VERBS` on purpose), so a
--- host that wants it answered while disabled has to say so here. `test`, the one
--- feature verb, is still refused as this addon wants. §7 is explicit that what a
+-- host that wants it answered while disabled has to say so here. `test` (this addon's
+-- feature verb) and `skin` (reserved, refused per slash-commands-§2) are still refused. §7 is explicit that what a
 -- host MUST NOT do is refuse something on the library's live set, and a literal array
 -- here could narrow in exactly that direction the next time the set grows.
 --
