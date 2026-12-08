@@ -286,6 +286,34 @@ test("a step after a failed one does not run", function()
     end)
 end)
 
+-- red under: RunMigrations pruning orphans whatever `reached` is (the prune dropped
+-- the Loot copy no Loot row owns any more, which the next load's retry of the failed
+-- step would have lifted onto Tradeskill)
+test("a failed walk prunes nothing, so the retry still finds its source keys (PCS-5)", function()
+    local boom = { scope = "profile", run = function() error("boom") end }
+    withSteps(Database.SCHEMA_VERSION, { [2] = boom }, function(fresh, D, pdb)
+        pdb.sv.profiles.Default.categories = {
+            Loot = { strings = { LOOT_ITEM_CREATED_SELF = "MINE %s" } },
+        }
+        pdb.global.schemaVersion = 1
+        capturePrints(fresh.NS, function() D.RunMigrations(pdb) end)
+        t.eq(pdb.global.schemaVersion, 1, "the stamp stays at the last version that completed")
+        local loot = pdb.sv.profiles.Default.categories.Loot
+        t.eq(loot and loot.strings and loot.strings.LOOT_ITEM_CREATED_SELF, "MINE %s",
+            "the step's source key survives for the next load's retry")
+    end)
+end)
+
+-- red under: `local from = db.global.schemaVersion or 0` (a non-numeric stamp
+-- reached the numeric for-loop and RunMigrations raised at load)
+test("a non-numeric stamp is read as version 0 (PCS-5)", function()
+    local fresh = ctx.loadAddon()
+    local pdb = fresh.addon.db
+    pdb.global.schemaVersion = "garbage"
+    t.truthy(pcall(fresh.NS.Database.RunMigrations, pdb), "RunMigrations does not raise")
+    t.eq(pdb.global.schemaVersion, fresh.NS.Database.SCHEMA_VERSION, "and the walk stamps the target")
+end)
+
 test("a profile step runs again safely on an already-lifted profile", function()
     -- red under: runSteps calling step(db) once and RunMigrations stamping unconditionally
     withSteps(2, { [2] = renameStep }, function(_, D, pdb)

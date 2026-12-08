@@ -6,6 +6,14 @@ local _, NS = ...
 NS.Const = NS.Const or {}
 local Const = NS.Const
 
+-- The brand, in plain text: `Ka0s <Name>` (launcher-§1). Typed once, here, because
+-- this file loads before every file that hands it to a LibKa0s descriptor (the
+-- skin owner's and the launcher's `label`, the console's and the slash library's
+-- `brandName`, the panel's `parentTitle`), so they cannot disagree. No escape
+-- sequences, ever: a broker display prints it raw. Not the folder name (`addonName`,
+-- each file's first vararg) and not the TOC's rainbow `## Title`.
+NS.BRAND_NAME = "Ka0s Pretty Chat"
+
 -- The panel layout constants that used to live here — PANEL_PADDING_X,
 -- PANEL_HEADER_TOP, PANEL_HEADER_HEIGHT, PANEL_DEFAULTS_W, BUTTON_PAIR_REL,
 -- SECTION_HEADING_H and ROW_VSPACER — are gone, and MUST NOT come back.

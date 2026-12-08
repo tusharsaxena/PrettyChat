@@ -28,7 +28,8 @@ When in doubt, treat standard conformance as a hard requirement and ask.
 Start here, then read the docs:
 
 - **`docs/ARCHITECTURE.md`** — what this addon is: module map, namespace publishing, invariants,
-  the vendored-library adoption, audit history, working environment, the documented deviations, and
+  the vendored-library adoption, a summary of the skin (in full in `docs/skins.md`), working
+  environment, the documented deviations, and
   the `## Documentation map` listing every page under `docs/`.
 - **`docs/testing.md`** — how to verify: the headless harness, lint, the green gate, the vendor-sync
   gate and the test-case inventory.
@@ -44,5 +45,5 @@ addon serves Retail and WoW Forever, so the suite runs under both kit profiles, 
 `## Gate` writes them; no network). Never
 auto-stage/commit/push and never bump the version without an explicit instruction.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.124.1 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.129.0 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, reset, settings, volume-high.

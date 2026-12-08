@@ -35,46 +35,63 @@ local LOGO_PATH = "Interface\\AddOns\\" .. addonName
                   .. "\\media\\logos\\prettychat.logo.tga"
 
 -- ---------------------------------------------------------------------
--- Reset-all popup. The OnAccept body lives in PrettyChat:ResetAll so the
--- popup, the General > "Reset all to defaults" button, and the
--- /pc resetall slash command share a single implementation.
+-- The two reset popups. The OnAccept bodies live in PrettyChat:ResetAll and
+-- PrettyChat:ResetCategoriesPage, so each popup, its button and its slash
+-- command share a single implementation.
+--
+-- REGISTERED ON FIRST USE, NEVER AT LOAD (PCS-4). A StaticPopupDialogs entry
+-- written at file load is the boot-time shape the vendored client-quirks catalog
+-- says has made the game menu's Logout raise ADDON_ACTION_FORBIDDEN in two other
+-- repos (docs/midnight-quirks.md); its Do is "create popups on first use, not at
+-- load". Never observed here; the shape is removed anyway. ensurePopups is
+-- idempotent and runs at the top of both Confirm* entries, the only callers of
+-- StaticPopup_Show for these names.
 -- ---------------------------------------------------------------------
 
-StaticPopupDialogs["PRETTYCHAT_RESET_ALL"] = {
-    -- THE COLLECTION'S ONE WORDING (options-ui-§12), verbatim. Addon-agnostic on
-    -- purpose -- no addon enumerates its own nouns -- and explicit about the
-    -- destruction. Eight phrasings of one act is how a collection reads as eight
-    -- addons.
-    text         = L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected."],
-    button1      = YES,
-    button2      = NO,
-    timeout      = 0,
-    whileDead    = true,
-    hideOnEscape = true,
-    OnAccept     = function() PrettyChat:ResetAll() end,
-}
+local function ensurePopups()
+    if not StaticPopupDialogs["PRETTYCHAT_RESET_ALL"] then
+        StaticPopupDialogs["PRETTYCHAT_RESET_ALL"] = {
+            -- THE COLLECTION'S ONE WORDING (options-ui-§12), verbatim. Addon-agnostic on
+            -- purpose -- no addon enumerates its own nouns -- and explicit about the
+            -- destruction. Eight phrasings of one act is how a collection reads as eight
+            -- addons.
+            text           = L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected."],
+            button1        = YES,
+            button2        = NO,
+            timeout        = 0,
+            whileDead      = true,
+            hideOnEscape   = true,
+            preferredIndex = 3,
+            OnAccept       = function() PrettyChat:ResetAll() end,
+        }
+    end
+    -- The Categories page's header Defaults confirmation (PC-R-03). One click
+    -- discards the edits on all eight category tabs, so the header button asks
+    -- first; Accept runs the same page-wide batch the footer path runs.
+    if not StaticPopupDialogs["PRETTYCHAT_RESET_CATEGORIES"] then
+        StaticPopupDialogs["PRETTYCHAT_RESET_CATEGORIES"] = {
+            text           = L["Reset the strings on every category tab to their defaults? Your edits in every category are discarded."],
+            button1        = YES,
+            button2        = NO,
+            timeout        = 0,
+            whileDead      = true,
+            hideOnEscape   = true,
+            preferredIndex = 3,
+            OnAccept       = function() PrettyChat:ResetCategoriesPage() end,
+        }
+    end
+end
 
 -- The one way into the destructive path, so the confirmation cannot be walked
 -- around. The composed Master controls block's `onResetAll` calls this
 -- (settings/Schema.lua) rather than naming the popup, which is registered here.
 function PrettyChat:ConfirmResetAll()
+    ensurePopups()
     StaticPopup_Show("PRETTYCHAT_RESET_ALL")
 end
 
--- The Categories page's header Defaults confirmation (PC-R-03). One click
--- discards the edits on all eight category tabs, so the header button asks
--- first; Accept runs the same page-wide batch the footer path runs.
-StaticPopupDialogs["PRETTYCHAT_RESET_CATEGORIES"] = {
-    text         = L["Reset the strings on every category tab to their defaults? Your edits in every category are discarded."],
-    button1      = YES,
-    button2      = NO,
-    timeout      = 0,
-    whileDead    = true,
-    hideOnEscape = true,
-    OnAccept     = function() PrettyChat:ResetCategoriesPage() end,
-}
-
 function PrettyChat:ConfirmResetCategories()
+    ensurePopups()
     StaticPopup_Show("PRETTYCHAT_RESET_CATEGORIES")
 end
 
@@ -486,7 +503,7 @@ end
 
 --- Fit the tree to the space left under the controls above it.
 ---
---- Reads the CURRENT tree off the ctx rather than closing over one: the hook is
+--- Reads the CURRENT tree off the ctx rather than closing over one: the watcher is
 --- installed once per panel and the ctx outlives every render, while the widget
 --- does not — a handler holding one tree would go on resizing it after the page
 --- had been redrawn around a new one. Same rule, and the same reason, as the
@@ -503,7 +520,7 @@ local function fitTree(ctx)
 
     -- Type-guarded like the two reads below it, and for the same reason: a frame
     -- the client has not positioned answers nothing useful, and this runs from a
-    -- resize hook that fires before the canvas has settled.
+    -- resize watcher that fires before the canvas has settled.
     local height = scroll.frame:GetHeight()
     if type(height) ~= "number" or height <= 0 then return end
 
@@ -514,7 +531,7 @@ local function fitTree(ctx)
     if wanted < TREE_MIN_H then wanted = TREE_MIN_H end
 
     -- Guarded on a CHANGE, because SetHeight relayouts and the relayout fires this
-    -- same hook: answering every event would be an endless resize.
+    -- same watcher: answering every event would be an endless resize.
     if ctx.__pcTreeH == wanted then return end
     ctx.__pcTreeH = wanted
     tree:SetHeight(wanted)
@@ -599,19 +616,24 @@ local function buildCategoryBody(ctx, scroll, category, catData)
     -- which paints the fresh ones.
     NS.SkinPaintAceTree(tree)
 
-    -- Parked for the fit, which runs later and on a hook that outlives this
+    -- Parked for the fit, which runs later and on a watcher that outlives this
     -- render. The remembered height is cleared with it: a new tree has not been
     -- fitted yet, whatever the last one measured.
     ctx.__pcTree, ctx.__pcTreeH = tree, nil
 
-    -- HookScript, never SetScript: AceGUI's own ScrollFrame drives its scrollbar
-    -- from this script, and replacing it would trade a fitted tree for a scroll
-    -- that no longer knows its own range. Installed once per panel, for the same
-    -- reason the handler reads the ctx -- see fitTree.
-    local frame = scroll.frame
-    if not ctx.__pcTreeHooked and frame and frame.HookScript then
-        ctx.__pcTreeHooked = true
-        frame:HookScript("OnSizeChanged", function() fitTree(ctx) end)
+    -- THE RESIZE WATCHER IS THIS ADDON'S OWN FRAME (PCS-11, options-ui-§19, anti-pattern
+    -- #93). scroll.frame is an AceGUI ScrollFrame from the shared pool: a SetScript on it
+    -- would replace the one that drives its scrollbar, and a HookScript can never be
+    -- undone, so on release the fit would ride along into whoever acquires the frame
+    -- next. So one invisible child of ctx.body, anchored over the scroll so it takes
+    -- the scroll's size whatever moves it (a body resize or a chrome-height change),
+    -- carries the script instead. No regions, so it draws nothing. Created once per
+    -- panel, for the same reason the handler reads the ctx -- see fitTree.
+    if not ctx.__pcFitWatch and scroll.frame and ctx.body and CreateFrame then
+        local watch = CreateFrame("Frame", nil, ctx.body)
+        watch:SetAllPoints(scroll.frame)
+        watch:SetScript("OnSizeChanged", function() fitTree(ctx) end)
+        ctx.__pcFitWatch = watch
     end
     -- Best effort now, for the render that arrives after the canvas already has a
     -- height -- every one but the first.
@@ -619,10 +641,10 @@ local function buildCategoryBody(ctx, scroll, category, catData)
 
     -- AND ONE PASS NEXT FRAME, which is the one that actually sizes the box.
     --
-    -- The hook above cannot cover the first render: ctx.scroll.frame is anchored
+    -- The watcher above cannot cover the first render: ctx.scroll.frame is anchored
     -- to ctx.body, so it takes its height when the page's chrome is anchored --
     -- EARLIER in this same render than this line -- and the one OnSizeChanged that
-    -- mattered has fired before the hook exists. On a panel nobody resizes, no
+    -- mattered has fired before the watcher exists. On a panel nobody resizes, no
     -- other ever arrives. The call above cannot cover it either: AceGUI has not
     -- laid this tree out yet, so its frame has no position for fitTree to measure
     -- from.
@@ -752,11 +774,12 @@ function buildCategoriesBody(ctx)
     -- nothing change in chat and has no sentence to explain it has been misled by the
     -- page. It names both gates by their on-screen labels and says where they are
     -- (item 020, PRC-L05), and it stays static: a notice that comes and goes with
-    -- state is behavior, not layout, and was left out of 020 (PRC-L06, XC-34).
+    -- state is behavior, not layout, and was left out of 020 (PRC-L06, XC-34). The row gap
+    -- under it is TextRow's own (`gapBelow`, OptionsWidgets minor 47, LibKa0s#127), where a
+    -- hand AddSpacer of ROW_VSPACER stood.
     H.TextRow(ctx, NS.PanelEscape("pc.note")
         .. L["Messages are rewritten only while Enable PrettyChat is on and General visibility allows it (General page > Master controls)."]
-        .. Color.reset)
-    H.AddSpacer(scroll, H.ROW_VSPACER)
+        .. Color.reset, { gapBelow = true })
 
     buildCategoryBody(ctx, scroll, category, NS.Defaults[category])
 end

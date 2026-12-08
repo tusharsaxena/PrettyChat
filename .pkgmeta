@@ -29,7 +29,7 @@ ignore:
   - CLAUDE.md
   - DEPENDENCIES.md
 
-  # Generated reference data — the WHOLE folder, source dump and 26 chunks
+  # Generated reference data — the WHOLE folder, source dump and every chunk
   # (the splitter that writes the chunks lives in tools/, ignored below).
   # Nothing in the addon loads it: PrettyChat.toc dropped the
   # chunk list once the settings panel started reading this client's OnEnable

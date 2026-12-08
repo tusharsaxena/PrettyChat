@@ -20,10 +20,11 @@ local addonName, NS = ...
 -- them, are retired; this file passes neither, and building a menu or routing a
 -- click here would be anti-pattern #81.
 --
--- WHAT THIS ADDON HAS TO OFFER THE MENU is one toggle, and the standard's ADDONS.md
--- row for Ka0s Pretty Chat reads exactly that: `Enabled`. It is FRAMELESS
+-- WHAT THIS ADDON HAS TO OFFER THE MENU is one toggle and the skin entry, and the
+-- standard's ADDONS.md row for Ka0s Pretty Chat reads `Enabled`. It is FRAMELESS
 -- (settings/Schema.lua's MASTER_SPEC says so): `grep -rn CreateFrame core/ modules/
--- settings/` finds one combat watcher and nothing a player ever sees, so there is
+-- settings/` finds one combat watcher, the settings page's invisible fit watcher
+-- and nothing a player ever sees, so there is
 -- no frame to lock and no primary window to show, and `/pc test` is a VERB that
 -- prints samples, not a switch with a state a checkbox could show. Its display IS
 -- the chat text it rewrites.
@@ -45,7 +46,7 @@ local addonName, NS = ...
 --
 -- ── THE TOOLTIP IS THE LIBRARY'S (launcher-§1, Launcher minor 3) ────────────
 --
--- LibKa0s-Launcher draws the same status tooltip in all eleven addons, enabled or
+-- LibKa0s-Launcher draws the same status tooltip in every Ka0s addon, enabled or
 -- disabled: `<label>  v<version>`, `Enabled: Yes|No`, then `Left-click: Open
 -- settings` and `Right-click: Options menu`. This file only answers its questions,
 -- and answers only the ones this addon has: `version` (the TOC's `## Version`,
@@ -125,11 +126,11 @@ if Launcher then
 
         -- THE BRAND NAME, IN PLAIN TEXT — `Ka0s <Name>` (launcher-§1). This is
         -- the string a broker display prints in its own row, and it prints it
-        -- BESIDE THE OTHER TEN, so it is the single field that decides whether
-        -- the collection reads as one collection in Titan Panel or as eleven
-        -- unrelated addons that happen to be installed together. A display
+        -- BESIDE THE REST OF THE COLLECTION, so it is the single field that decides whether
+        -- the collection reads as one collection in Titan Panel or as a
+        -- heap of unrelated addons that happen to be installed together. A display
         -- sorting alphabetically files `Absorb Tracker` under A while the rest
-        -- sit under K; the rule exists because across eleven adoptions this came
+        -- sit under K; the rule exists because across the collection's adoptions this came
         -- out three ways with nothing saying what it was.
         --
         -- DELIBERATELY NOT THE TOC'S `## Title`, and this addon is the case that
@@ -145,7 +146,7 @@ if Launcher then
         -- LibDBIcon keys the saved position by, which a player reads nowhere as
         -- prose. Two fields, two jobs; without this one the library would fall
         -- back to "PrettyChat", which is the folder, not the product.
-        label = "Ka0s Pretty Chat",
+        label = NS.BRAND_NAME,
 
         icon = ICON_PATH,
 
@@ -183,8 +184,11 @@ if Launcher then
         -- General page's Enable row reads (settings/Schema.lua) and the Slash
         -- dispatcher gates on (settings/Slash.lua). Since Launcher minor 4 it
         -- gates no click.
-        openSkinPicker = function() if NS.RunSkinVerb then NS.RunSkinVerb() end end,
         isEnabled = function() return NS:IsAddonEnabled() end,
+
+        -- The menu's skin entry: the same NS.RunSkinVerb `/pc skin` runs, resolved
+        -- at CALL time because settings/Slash.lua loads after this file.
+        openSkinPicker = function() if NS.RunSkinVerb then NS.RunSkinVerb() end end,
 
         -- The menu's Enabled entry: the SAME function `/pc enable` and
         -- `/pc disable` call (see the header), handed the state to move TO.

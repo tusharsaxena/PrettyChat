@@ -329,6 +329,9 @@ end
 -- on purpose: inside a settings write they belong to that write's own [Set] line
 -- (Batch above).
 function PrettyChat.StandDown()
+    -- The one timer this addon arms, the skin notice's combat retry, goes first: a retry that
+    -- fired on a disabled addon would record the notice in db.global.skinNotice (PCS-1).
+    if NS.CancelSkinNoticeRetry then NS.CancelSkinNoticeRetry() end
     PrettyChat.Reapply()
     -- The first-run skin picker is a frame this addon shows: it goes down unmarked, so it comes
     -- back on the next login the addon stands up for (core/SkinSetup.lua).
@@ -431,7 +434,9 @@ end
 ---
 --- `Reset all to defaults` and AceDBOptions' own `Reset Profile` are the same act
 --- across the whole collection: `db:ResetProfile()` on the ACTIVE profile, never a
---- second walk of the schema, and never a touch on another profile.
+--- second walk of the schema, and never a touch on another profile. Returns true
+--- when the reset ran, false when there is no db to reset, so `/pc resetall`
+--- confirms only a reset that happened (PCS-21).
 ---
 --- It used to clear two keys by hand -- `enabled` and `categories` -- which was the
 --- whole profile as this addon knew it in the moment the line was written, and is
@@ -469,7 +474,7 @@ end
 --- less the rows that still differ. Then the error is raised again (NS.Util.RunAct).
 function PrettyChat:ResetAll()
     local db = self.db
-    if not (db and db.ResetProfile) then return end
+    if not (db and db.ResetProfile) then return false end
     local Schema = NS.Schema
     local pending = { rows = Schema.CountChangedRows(), logged = false }
     self.pendingReset = pending
@@ -482,6 +487,7 @@ function PrettyChat:ResetAll()
                  tostring(db.GetCurrentProfile and db:GetCurrentProfile() or "?"), n, NS.Util.STOPPED)
     end)
     self.pendingReset = nil
+    return true
 end
 
 -- Restore ONE string to its untouched default. A per-string reset must
@@ -608,6 +614,11 @@ local function buildSampleArgs(fmt)
     return args, seq.n
 end
 
+-- Published for the write gate (settings/Schema.lua's refusedBySignature), which
+-- renders a candidate format against the arguments its DEFAULT asks for: the one
+-- way to catch a lone % the conversion walk above silently skips (PCS-2).
+NS.SampleArgs = buildSampleArgs
+
 -- Render a single format string with synthesized sample args, returning
 -- the rendered line (or nil + error message on string.format failure).
 -- Shared by `PrettyChat:Test()` and the per-string sample row in the
@@ -679,7 +690,7 @@ end
 -- the settings panel's Test button writes the whole report into the debug console
 -- while `/pc test` keeps writing it to chat, and both must be the same report.
 local function printStringRow(emit, pal, addon, category, globalName)
-    emit(paint(pal.label, "Name: ") .. globalName)
+    emit(paint(pal.label, L["Name: "]) .. globalName)
 
     -- A nil original (the client never defined the global) reads as the same
     -- placeholder the panel's Original box shows, and is not an error: there is
@@ -687,11 +698,11 @@ local function printStringRow(emit, pal, addon, category, globalName)
     local origFmt = NS.OriginalFormat(addon, globalName)
     local origLine, origErr = paint(pal.muted, L["(original not available)"]), false
     if origFmt ~= nil then origLine, origErr = renderOrError(pal, origFmt) end
-    emit(paint(pal.label, "Original: ") .. origLine)
+    emit(paint(pal.label, L["Original: "]) .. origLine)
 
     local newFmt = addon:GetStringValue(category, globalName)
     local newLine, newErr = renderOrError(pal, newFmt)
-    emit(paint(pal.label, "Formatted: ") .. newLine)
+    emit(paint(pal.label, L["Formatted: "]) .. newLine)
 
     emit("")
 
@@ -701,7 +712,7 @@ end
 -- One category's block: the gold header, then every string row. Returns the
 -- printed / errored counts this block contributed.
 local function printCategoryBlock(emit, pal, addon, category, names)
-    emit(paint(pal.head, "Category: " .. category))
+    emit(paint(pal.head, L["Category: "] .. category))
     emit("")
 
     local printed, errored = 0, 0
@@ -716,10 +727,12 @@ local function printCategoryBlock(emit, pal, addon, category, names)
 end
 
 local function printFooter(emit, pal, printed, errored)
-    local footer = ("end of test output (%d %s shown"):format(
-        printed, printed == 1 and "string" or "strings")
+    -- One key per plural form rather than a concatenated "string"/"strings", so
+    -- a translator gets each whole phrase (PCS-18).
+    local footer = (printed == 1 and L["end of test output (%d string shown"]
+        or L["end of test output (%d strings shown"]):format(printed)
     if errored > 0 then
-        footer = footer .. (", %d errored"):format(errored)
+        footer = footer .. L[", %d errored"]:format(errored)
     end
     emit(paint(pal.note, footer .. ")"))
 end

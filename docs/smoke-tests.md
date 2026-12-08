@@ -16,11 +16,11 @@ works.
 
 | ID range | Theme | What it covers |
 |---|---|---|
-| INSTALL-1 – 7 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move |
-| SLASH-1 – 11 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal |
-| PANEL-1 – 25 | Settings panel | Landing page, rail, header, General, the Categories strip, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass |
+| INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
+| SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
+| PANEL-1 – 26 | Settings panel | Landing page, rail, header, General, the Categories strip, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
-| STATE-1 – 6 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down |
+| STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 10 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string |
 | TEST-1 – 7 | Test preview | `/pc test` and the Test button, the filters, the report's one chat pointer |
@@ -28,7 +28,7 @@ works.
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 28 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
-| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load |
+| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories footnote's gap |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
 | FOREVER-1 – 14 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
@@ -62,14 +62,14 @@ Which checks to run. Every row after the first also runs the routine row's four 
 |---|---|
 | Routine (one format string, a doc edit, a small panel tweak) | INSTALL-2, TEST-1, OVR-10 for the changed string, PANEL-16 on its row |
 | `OnEnable`, `ApplyStrings` or `settings/Schema.lua` | INSTALL, STATE, OVR, SLASH-1 |
-| `settings/Panel.lua` | PANEL, RESET, DIAG-9 – 18, INSTALL-6, LAUNCH-6, OVR-8 |
+| `settings/Panel.lua` | PANEL, RESET, DIAG-9 – 18, INSTALL-6, INSTALL-8, LAUNCH-6, OVR-8 |
 | The slash surface in `settings/Slash.lua` | SLASH, STATE-3 – 4, PANEL-19 – 21, INSTALL-6, RESET-5, RESET-10, COMBAT-1, COMBAT-4, DIAG-1 – 8 |
 | `modules/Diagnostics.lua`, the `diagnostics` row or the `debug` word | DIAG-1 – 8, DIAG-11 – 15, COMBAT-4 |
 | A reset path (`ResetString` / `ResetCategoriesPage` / `ResetAll`) or a Reset / Defaults button | RESET |
 | `core/DebugLogSetup.lua`, `media/`, or panel chrome (fonts, textures, borders) | DEGRADED, DIAG-9 – 21, PANEL-1 – 9, PANEL-14, RESET-3 – 7, RESET-10, COMBAT-1 – 2, INSTALL-2, OVR-8 |
 | `core/LauncherSetup.lua`, the minimap row, `media/logos/` or the TOC's `## IconTexture` | LAUNCH, STATE, COMBAT-3 |
 | The Profiles page or `/pc profile` | PROFILE, LAUNCH-6, SKIN-9 |
-| `core/SkinSetup.lua`, a `skin.*` row, the Skin tab or picker wiring, a skin token at a call site, or `NS.SkinPaintAceTree` in `settings/Panel.lua` / `settings/Profiles.lua` | SKIN, PANEL-7, SLASH-3, DIAG-16 – 18 |
+| `core/SkinSetup.lua`, a `skin.*` row, the Skin tab or picker wiring, a skin token at a call site, or `NS.SkinPaintAceTree` in `settings/Panel.lua` / `settings/Profiles.lua` | SKIN, PANEL-7, SLASH-3, DIAG-16 – 18, STATE-7 – 8 |
 | A re-vendor of `libs/LibKa0s/`, or a `core/*Setup.lua` seam file | DEGRADED, DIAG-16 – 21, PANEL-1 – 9, PANEL-14, RESET-3 – 7, RESET-10, COMBAT-1 – 2, INSTALL-2 |
 | `ApplyStrings`, the combat watcher or `General.visibility`, or a sibling addon that parses loot or currency chat | OVR-4 – 6, OVR-9, STATE-5 – 6 |
 | Before a tag, or after a client patch | Everything; after a patch also regenerate `GlobalStrings/` per [global-strings.md](./global-strings.md#regenerating-chunks-after-a-wow-patch) |
@@ -107,6 +107,12 @@ Find the cause before changing anything; a fix that only makes the check pass is
   `PrettyChatDB.lua` whose Loot category holds an override for `LOOT_ITEM_CREATED_SELF` and has nothing
   under Tradeskill, log in → the override shows on the Tradeskill tab, and
   `/pc get Tradeskill.LOOT_ITEM_CREATED_SELF.format` returns it. Result: pass (owner-marked 2026-10-10)
+- **INSTALL-8. The game menu's Logout is not tainted.** Retail. `/console taintLog 1`, then `/reload`
+  with only PrettyChat and its libraries enabled. Without opening PrettyChat's settings, open the game
+  menu and click Logout (cancel the countdown), then Settings and Macros → no `ADDON_ACTION_FORBIDDEN`
+  dialog, and `Logs/taint.log` holds no line naming PrettyChat. Then `/pc config` → General → *Reset
+  all settings* → the confirmation shows; click No. **Fail:** a forbidden-action dialog naming
+  PrettyChat; a reset popup is being written at load again (PCS-4). `/console taintLog 0`. Result:
 
 ## SLASH
 
@@ -167,6 +173,13 @@ Find the cause before changing anything; a fix that only makes the check pass is
   message to restore it.`, and the box snaps back to the stored format. `/pc test category Loot` → in the
   debug console, that message still prints formatted, not blank. **Fail:** the box stays empty, or the test line is
   blank; the cleared box stored `""` (PC-R-02). Result: pass (owner, 2026-10-24)
+- **SLASH-12. A lone `%` is refused.** `/pc config` → Categories → Loot → `LOOT_ITEM_SELF`, type
+  `+5% %s` into the New box and press Enter → `Not saved — Loot.LOOT_ITEM_SELF.format: a lone % is not a
+  conversion; write %% for a literal percent sign.`, and the box snaps back to the stored format. Repeat
+  with `/pc set Loot.LOOT_ITEM_SELF.format Loot 100%` → the same refusal. Then set `100%% %s`, loot an
+  item → it saves and the chat line reads `100% ` followed by the item link. `/pc reset
+  Loot.LOOT_ITEM_SELF.format`. Repeat the first step on WoW Forever. **Fail:** a format with a lone `%`
+  that saves; the matching chat line then raises inside Blizzard's chat handler (PCS-2). Result:
 
 ## PANEL
 
@@ -308,6 +321,12 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Then the settings check: note *Enable PrettyChat*, *General visibility* and *Minimap button*, `/reload`
   → all three read the same. **Fail:** a different tooltip on the two reset controls, a blank title,
   or a value that did not survive the reload. Result: pass (owner, 2026-10-24)
+- **PANEL-26. The tree fit rides the addon's own watcher.** On a fresh login open Categories → the
+  box fills about 90% of the space under the Enable row, as PANEL-12. Drag the Settings window's edge
+  taller and shorter → the box follows each time. Then open another addon's options page that uses an
+  AceGUI scroll frame, drag its window edge, and come back → no Lua error, and PrettyChat's box still
+  follows a resize. **Fail:** the box stops following the window edge (the watcher is not sized with
+  the scroll), or an error naming `fitTree` (PCS-11). Result:
 
 ## PROFILE
 
@@ -381,6 +400,20 @@ Find the cause before changing anything; a fix that only makes the check pass is
   in combat*, `/pc enable` → out of combat loot is Blizzard's wording, in combat it is PrettyChat's.
   **Fail:** the watcher armed for the mode you left (the stand-up replayed a snapshot). Set it back to
   *Always*. Result: pass (owner-marked 2026-10-10)
+- **STATE-7. A stand-down cancels the skin notice's combat retry.** Retail. With the account's skin
+  notice pending (`/run PrettyChatDB.global.skinNotice = nil`, then `/reload` while in combat on a
+  training dummy, with no other Ka0s addon enabled), stay in combat, `/pc disable`, then leave combat
+  and wait ten seconds → no skin picker shows, no Lua error, and `/dump PrettyChatDB.global.skinNotice`
+  still prints `nil`. `/pc enable`. **Fail:** the picker shows, or the dump prints a number; the retry
+  outlived the stand-down and recorded the notice on a disabled addon (PCS-1; since PCS-25 the retry
+  is the library's `O.SkinNoticeArm`). Result:
+- **STATE-8. The skin notice waits out combat and shows once (PCS-25).** Retail. With the account's skin
+  notice pending (`/run PrettyChatDB.global.skinNotice = nil`, then `/reload` while in combat on a
+  training dummy, with no other Ka0s addon enabled), stay in combat about fifteen seconds → no picker
+  shows and no Lua error. Leave combat → within about five seconds the skin picker shows, once, and
+  `/dump PrettyChatDB.global.skinNotice` prints a number. Close it and wait another ten seconds → it
+  does not come back. **Fail:** the picker shows in combat, never shows after combat, or shows twice;
+  the library's retry (LibKa0s v1.129.0) is not asking as the hand-rolled one did. Result:
 
 ## COMBAT
 
@@ -530,8 +563,9 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   settings* reads: "Reset the current profile to its defaults — the same thing Profiles -> Reset
   Profile does. Your other profiles are not affected." **Fail:** no popup. Result: pass (owner, 2026-10-24)
 - **RESET-10. `/pc resetall`.** Scatter changes across categories and `/pc disable`, then
-  `/pc resetall` → `all settings reset to defaults`, `/pc get General.enabled` → `true`, and
-  `/pc list` reads all defaults. Result: pass (owner-marked 2026-10-10)
+  `/pc resetall` → `profile reset to defaults` (the active profile's scope, as the popup says; it
+  read `all settings reset to defaults` before PCS-21), `/pc get General.enabled` → `true`, and
+  `/pc list` reads all defaults. Result:
 - **RESET-11. Nothing lingers after a reset.** Untick `LOOT_ITEM_SELF` and edit its format, clear both
   with the row's **Reset message**, and `/reload`. Repeat three times, clearing them with the Categories Defaults
   button, with `/pc reset Loot.LOOT_ITEM_SELF.enabled` followed by
@@ -829,6 +863,12 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   Sim minor 5 (every sim start shows the step panel, and the sample crowd) and WidgetsDropdown minor 4 (a selected row
   stands off a plain row). PrettyChat has no simulation, draws no sample person and builds no library dropdown (its
   dropdowns are AceGUI's, which keep their check mark), so nothing it draws should change. **Fail:** a Lua error, or a blank control where a mark should be.
+  Result:
+- **RV-129. A clean load on LibKa0s v1.129.0 (RV-PrettyChat).** `/reload` with PrettyChat enabled → no Lua error
+  naming a file under `libs/LibKa0s/`. Open `/pc config` and its Skin tab → every mark draws, as in RV-85, and the
+  skin note stands a small gap above its radio group (the library's own `gapBelow`). Open Categories → the footnote
+  stands one row gap off *Enable Loot*, as before (now `TextRow`'s `gapBelow`). `/pc test` and `/pc debug` behave as
+  before. **Fail:** a Lua error, a blank control where a mark should be, or the footnote sitting flush on the checkbox.
   Result:
 
 ## SKIN
@@ -1282,3 +1322,7 @@ On 2026-11-24 the owner reported that both passed (run SKIN 11-20 of the owner's
 Owed from the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB-PC-01, LibKa0s v1.112.0, 2026-11-24): RV-112, new.
 
 Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, FB2-PC-01, LibKa0s v1.113.0, 2026-11-24): RV-113, new.
+
+Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, M5, 2026-12-08): SLASH-12 (PCS-2), new; STATE-7 (PCS-1), new; INSTALL-8 (PCS-4), new.
+
+Owed from the collection sweep's re-vendor (M6, LibKa0s v1.129.0, 2026-12-08): RV-129, new; STATE-8 (PCS-25), new; STATE-7 again, since its retry is now the library's.

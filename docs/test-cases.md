@@ -171,7 +171,7 @@ Total.
 - note and cmd wrap text in the documented slash colors
 - RunAct calls onRaise once, then re-raises with the original stack
 
-### test_locale.lua (12)
+### test_locale.lua (14)
 
 - NS.L is published as a table
 - an unknown key falls back to itself verbatim
@@ -185,6 +185,8 @@ Total.
 - every user-facing literal is routed through L or recorded as residue
 - every recorded residue literal is still unrouted in the file that names it
 - the excluded data table holds only row labels and default format strings
+- every printed literal in the report and slash files is an L key, syntax or residue
+- the brand name is one literal in shipped source, and no addonName is hand-typed
 
 ### test_defaults.lua (18)
 
@@ -207,7 +209,7 @@ Total.
 - each format row's schema default is the defaults-table default
 - defaults are declared only in defaults/Profile.lua
 
-### test_schema.lua (47)
+### test_schema.lua (49)
 
 - resolves known setting paths and returns nil for unknown ones
 - resolves categories case-insensitively and by prefix
@@ -217,6 +219,8 @@ Total.
 - a format write with a surplus conversion is refused
 - a format whose conversions prefix the default's is stored
 - a blank or whitespace-only format write is refused (PC-R-02)
+- a format with a bare % that string.format raises on is refused (PCS-2)
+- the write gate's verdict agrees with string.format on every probe (PCS-3)
 - Set on an unknown path is a no-op returning false
 - load-time schema path validation resolved every path
 - the four row kinds are built with their documented shape
@@ -286,7 +290,7 @@ Total.
 - ResetString clears both the custom format and the per-string disable
 - the Tradeskill format is the one that reaches _G for LOOT_ITEM_CREATED_SELF
 
-### test_override.lua (51)
+### test_override.lua (31)
 
 - GetStringValue falls back to the defaults table until overridden
 - IsAddonEnabled treats an absent flag as default-true
@@ -319,6 +323,9 @@ Total.
 - a reset list with no eligible row logs nothing and returns 0
 - a reset counts a row by read-back: General.enabled stored false counts 1
 - a visibility equal to the default stores nothing at all
+
+### test_override_report.lua (20)
+
 - Test prints a header, a per-category block, and a counted footer
 - Test writes every line to the sink it is given, and nothing to chat
 - Test previews the Blizzard original from the OnEnable snapshot
@@ -340,7 +347,7 @@ Total.
 - the console report's placeholder follows the skin through pc.note
 - the chat report keeps the chat escapes under every skin (L13)
 
-### test_database.lua (28)
+### test_database.lua (30)
 
 - NS.Database and the db.global namespace exist
 - a fresh DB is stamped at the current schema version
@@ -362,6 +369,8 @@ Total.
 - a profile-scoped step lifts every stored profile, not only the active one
 - a raising step leaves the stamp where it was
 - a step after a failed one does not run
+- a failed walk prunes nothing, so the retry still finds its source keys (PCS-5)
+- a non-numeric stamp is read as version 0 (PCS-5)
 - a profile step runs again safely on an already-lifted profile
 - migration v2 moves a Loot-only override onto Tradeskill
 - migration v2 keeps an existing Tradeskill override and drops Loot's copy
@@ -465,11 +474,12 @@ Total.
 - Launcher: DEGRADED — LibDataBroker present, LibDBIcon absent: the plugin, no button
 - Launcher: DEGRADED — no LibKa0s at all: no launcher, and the row survives
 
-### test_launcher_skin_entry.lua (1)
+### test_launcher_skin_entry.lua (2)
 
-- launcher descriptor passes openSkinPicker, which runs the skin verb
+- Launcher: the menu's Open skin selector entry runs NS.RunSkinVerb once
+- Launcher: Open skin selector is grayed while disabled and runs nothing
 
-### test_slash.lua (54)
+### test_slash.lua (55)
 
 - Schema.FormatValue formats bools and doubles pipes in strings
 - NS.Print emits the cyan [PC] tag (reclaimed after the AceConsole embed)
@@ -511,6 +521,7 @@ Total.
 - /pc reset with no argument prints the library's usage line
 - /pc reset on a name that is neither path nor category reports not found
 - /pc resetall clears every override and confirms
+- /pc resetall prints no confirmation when ResetAll did nothing (no db)
 - /pc test writes to the debug console and leaves the chat frame alone
 - /pc test and /pc test all preview the whole surface
 - /pc test category resolves the name and narrows the report
@@ -526,15 +537,19 @@ Total.
 - disabled: the gate LIFTS the moment the addon is enabled again
 - disabled: the panel's Test button is NOT gated -- the refusal is the dispatcher's
 
-### test_disabled.lua (14)
+### test_disabled.lua (18)
 
 - disabled/1: the enabled baseline registers something for the stand-down to remove
 - disabled/3: every registration is UNREGISTERED, not gated
 - disabled/4: no timer, ticker or OnUpdate is left armed
+- disabled/4b: the skin notice's combat retry is canceled at stand-down (PCS-1)
 - disabled/5: nothing is drawn — and for THIS addon that is the globals
 - disabled/6: firing the baseline events anyway writes nothing and says nothing
 - disabled/7: every reserved verb answers normally, and the bare /pc opens the panel
 - disabled/7: the addon's own FEATURE verb refuses on one line and reaches no write seam
+- disabled/7: under the perf hold alone a feature verb prints the perf line and reaches no write seam
+- disabled/7: with both holds taken the disabled line wins over the perf line
+- disabled/7: the reserved skin verb refuses on one line, shows no picker, reaches no write seam
 - disabled/7: both diagnostics forms write the whole report while disabled, and stand nothing up
 - disabled/8: the launcher works while disabled — panel on LEFT, menu on RIGHT, no writes
 - disabled/9: re-enabling rebuilds the same registration set
@@ -564,7 +579,7 @@ Total.
 - diagnostics: a secret value in the store or in a global does not raise
 - diagnostics: the report writes nothing, anywhere, and clears nothing
 
-### test_panel.lua (28)
+### test_panel.lua (29)
 
 - registration builds the parent category and three sub-pages
 - the strip carries one tab per message category, in CATEGORY_ORDER
@@ -586,6 +601,7 @@ Total.
 - the Test button writes the report to the console, with one pointer line in chat
 - /pc test writes the same report to the same place the button does
 - /pc test's refusals stay in chat and write no report
+- the two reset popups are registered on first use, never at load (PCS-4)
 - Reset all asks for confirmation instead of resetting immediately
 - the Defaults button is deferred to first show, not built at registration
 - the General page declares a Defaults button whose click opens the reset-all popup
@@ -595,7 +611,7 @@ Total.
 - the landing logo is hidden when its group goes back to AceGUI's pool
 - the parent page shows the TOC tagline
 
-### test_panel_categories.lua (28)
+### test_panel_categories.lua (29)
 
 - a category tab builds a toggle, a secondary strip, and ONE string block
 - the category Enable stays ABOVE the tree
@@ -621,6 +637,7 @@ Total.
 - a slash-command write re-syncs the open panel
 - no per-string enable tooltip carries a second-category note
 - the page says its controls are read only while the master switch is on
+- the footnote stands one row gap off the controls under it, and no note sits flush
 - the editor's controls say what they do, and their tooltip titles match
 - the category toggle's tooltip says what off means
 - every category tab carries a tooltip naming what it covers
@@ -674,7 +691,7 @@ Total.
 - /pc profile refuses to switch in combat, and still lists
 - /pc profile answers while the addon is disabled, and can bring it back up
 
-### test_skinsetup.lua (21)
+### test_skinsetup.lua (25)
 
 - Skin seam: the owner is the folder name, and NS.Skin is its facade
 - Skin seam: the read answers the client's default skin before the profile store exists
@@ -690,8 +707,12 @@ Total.
 - Skin seam: a profile switch, copy and reset each apply the incoming profile's skin
 - Skin seam: a profile's stored exceptions and overrides are applied with its skin
 - Skin seam: a skin write still lands while the addon is stood down
+- Skin notice: in combat repeated asks arm one retry, and the retry asks again once combat ends
+- Skin notice: stood down it shows nothing, and records a notice another addon claimed
+- Skin notice: without the library it answers unavailable
 - Skin seam: the library-absent load has no Skin major and falls back to the host facade
 - Skin seam: the degraded facade answers every name the live facade carries
+- Skin seam: the degraded Escape wraps text as the live facade does
 - Skin seam: the degraded HudFont draws and MarkText answers a string
 - Skin seam: the degraded BarBorder answers the stored three it is handed
 - Skin seam: the degraded FontFlags and HudFontSize answer real values, never nil
@@ -882,25 +903,26 @@ Total.
 | test_layers.lua | 4 |
 | test_mediasetup.lua | 11 |
 | test_util.lua | 8 |
-| test_locale.lua | 12 |
+| test_locale.lua | 14 |
 | test_defaults.lua | 18 |
-| test_schema.lua | 47 |
+| test_schema.lua | 49 |
 | test_render.lua | 12 |
 | test_apply.lua | 11 |
-| test_override.lua | 51 |
-| test_database.lua | 28 |
+| test_override.lua | 31 |
+| test_override_report.lua | 20 |
+| test_database.lua | 30 |
 | test_lifecycle.lua | 12 |
 | test_debuglog.lua | 33 |
 | test_launcher.lua | 40 |
-| test_launcher_skin_entry.lua | 1 |
-| test_slash.lua | 54 |
-| test_disabled.lua | 14 |
+| test_launcher_skin_entry.lua | 2 |
+| test_slash.lua | 55 |
+| test_disabled.lua | 18 |
 | test_diagnostics.lua | 18 |
-| test_panel.lua | 28 |
-| test_panel_categories.lua | 28 |
+| test_panel.lua | 29 |
+| test_panel_categories.lua | 29 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
-| test_skinsetup.lua | 21 |
+| test_skinsetup.lua | 25 |
 | test_skin_outline.lua | 11 |
 | test_skin_surfaces.lua | 11 |
 | test_skin_picker.lua | 17 |
@@ -918,4 +940,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **712** |
+| **Total** | **730** |

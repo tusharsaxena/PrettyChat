@@ -87,7 +87,7 @@ local DEFAULT = "ka0s"
 -- The client's default skin (LibKa0s v1.94.0, Skin minor 18; skinning-§2): WoW Forever on the Forever
 -- client, Ka0s Default on Retail. defaults/Profile.lua stores it, and a profile with no skin reads it.
 NS.DEFAULT_SKIN = (Skin and type(Skin.DefaultSkin) == "function") and Skin:DefaultSkin() or DEFAULT
-local LABEL = "Ka0s Pretty Chat"
+local LABEL = NS.BRAND_NAME
 
 -- This addon's owner tokens (skinning-§1; Ka0sAddonsCommonTasks docs/2026-10-29-SKINNING_ROLLOUT/
 -- gap PC-G2, decisions X1, X2 and X12). The settings pages and the tooltip lines PrettyChat writes
@@ -253,8 +253,9 @@ end
 -- the addon stands down, and never in combat.
 --
 -- WHY NOT DEFERRED. LootHistory lights a two-second fuse at login and holds a start in combat for
--- PLAYER_REGEN_ENABLED on an AceEvent target. PrettyChat arms no timer and registers no event of
--- its own while running (core/LifecycleSetup.lua; tests/test_disabled.lua pins both), and it has
+-- PLAYER_REGEN_ENABLED on an AceEvent target. PrettyChat registers no event of its own while
+-- running and arms one timer only, the one-time skin notice's combat retry below, which the
+-- stand-down cancels (core/LifecycleSetup.lua; tests/test_disabled.lua pins both), and it has
 -- no AceEvent to embed. So it shows at OnEnable, the way the frameless LibKa0sSkinTester does, and
 -- a login in combat (a /reload mid-fight) simply skips: `pickerSeen` is still false, so the next
 -- login or profile event out of combat shows it.
@@ -376,12 +377,22 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
-local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+-- switch never shows it twice. In combat nothing is claimed; it asks again every 5 seconds until combat ends.
+-- THE ONE TIMER THIS ADDON ARMS, and since LibKa0s v1.129.0 the library arms it: O.SkinNoticeArm
+-- (OptionsSkinPickerQueue minor 2, PCS-25) owns the cancelable combat retry this file used to
+-- hand-roll (PCS-1's C_Timer.NewTimer). A stand-down must leave nothing armed (slash-commands-§7):
+-- PrettyChat.StandDown calls NS.CancelSkinNoticeRetry first, which is the handle's Cancel, and a
+-- retry that fires stood down does nothing at all. The handle is built on the first ask, when the
+-- library is known to be present; without it the ask answers nil, "unavailable".
+local notice = nil
+
+--- Cancel the pending combat retry, if one is armed. Called by the stand-down.
+function NS.CancelSkinNoticeRetry()
+    if notice then notice.Cancel() end
+end
 
 local function noticeGlobal()
-    local d = NS.db or (NS.addon and NS.addon.db)
+    local d = NS.db
     return d and d.global or nil
 end
 
@@ -390,24 +401,15 @@ local noticeStore = {
     set = function(v) local g = noticeGlobal(); if g then g.skinNotice = v end end,
 }
 
+--- Ask for the notice. A stood-down addon shows nothing, but a seen record still silences the rest
+--- (SG-L3): the library records a notice another addon claimed and answers nil, "standdown".
 function NS.MaybeShowSkinNotice()
     local O = NS.Helpers
-    if not (O and type(O.SkinNotice) == "function" and noticeGlobal()) then return nil, "unavailable" end
-    if NS.IsStoodDown and NS.IsStoodDown() then
-        -- A stood-down addon shows nothing, but a seen record still silences the rest (SG-L3).
-        O.SkinNotice(nil, noticeStore, true)
-        return nil, "standdown"
-    end
-    local spec = NS.SkinPickerSpec()
-    local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
-            NS.MaybeShowSkinNotice()
-        end)
-    end
-    return frame, why
+    if not (O and type(O.SkinNoticeArm) == "function" and noticeGlobal()) then return nil, "unavailable" end
+    notice = notice or O.SkinNoticeArm(function() return NS.SkinPickerSpec() end, noticeStore, {
+        isStoodDown = function() return (NS.IsStoodDown and NS.IsStoodDown()) and true or false end,
+    })
+    return notice.Ask()
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker
@@ -504,6 +506,14 @@ if not Skin then
 
     S.Token = function(name) return NS.SKIN_FALLBACK[name] end
     S.Color = color
+    -- LibKa0s v1.129.0 (Skin minor 19, LIB-TC-35): `text` wrapped in the token's escape, the
+    -- library's `|cffRRGGBB<text>|r` from the Ka0s Default copy, and tostring(text) alone for a
+    -- token with no copy, as the live facade answers a token the skin leaves alone.
+    S.Escape = function(token, text)
+        local r, g, b = color(token)
+        if r == nil then return tostring(text) end
+        return escape(r, g, b) .. tostring(text) .. "|r"
+    end
     S.Resolve = function(kind, value, fromSkin)
         if fromSkin or value == S.FROM_SKIN then return S.Token(kind) end
         return value

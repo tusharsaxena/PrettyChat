@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 
 -- settings/Schema.lua — NS.Schema, the settings schema: the category order, one row per
 -- setting, and the helpers the panel, /pc and the reset paths drive those rows through.
@@ -124,7 +124,7 @@ end
 local MASTER_SPEC = {
     prefix    = "",
     page      = "General",
-    addonName = "PrettyChat",
+    addonName = addonName,
     frameless = true,
     -- The stored paths this addon already ships, kept verbatim. A composer must
     -- change what is DECLARED and how it is laid out, never what is stored — so
@@ -358,11 +358,20 @@ local function refusedBySignature(row, value)
     end
     local asked    = NS.ConversionSequence(value)
     local supplied = NS.ConversionSequence(row.default)
-    if NS.SequenceIsPrefix(asked, supplied) then return false end
-    NS.Print(NS.L["Not saved — %s asks for %s; %s supplies %s. A format may drop trailing conversions but must not add or retype one."]
-        :format(row.path, NS.DescribeSequence(asked),
-                row.globalName, NS.DescribeSequence(supplied)))
-    return true, "conversion signature"
+    if not NS.SequenceIsPrefix(asked, supplied) then
+        NS.Print(NS.L["Not saved — %s asks for %s; %s supplies %s. A format may drop trailing conversions but must not add or retype one."]
+            :format(row.path, NS.DescribeSequence(asked),
+                    row.globalName, NS.DescribeSequence(supplied)))
+        return true, "conversion signature"
+    end
+    -- The signature walk skips a % that starts no conversion ("100%", "%s %",
+    -- "a %! b %s"), so a prefix-clean format can still raise. Render it against the
+    -- arguments the default asks for, which are what Blizzard's caller supplies (PCS-2).
+    local args, n = NS.SampleArgs(row.default)
+    if pcall(string.format, value, unpack(args, 1, n)) then return false end
+    NS.Print(NS.L["Not saved — %s: a lone %% is not a conversion; write %%%% for a literal percent sign."]
+        :format(row.path))
+    return true, "unrenderable format"
 end
 
 -- The gate AS THE ROW'S `validate`, which the write seam runs on every entry: a
@@ -377,8 +386,8 @@ local function formatAccepted(row, value)
     local refused, why = refusedBySignature(row, value)
     if not refused then return true end
     Schema.NotifyPanelChange(row.category)
-    if why == "blank format" then
-        NS.Debug("Set", "%s refused: blank format", row.path)
+    if why == "blank format" or why == "unrenderable format" then
+        NS.Debug("Set", "%s refused: %s", row.path, why)
     else
         NS.Debug("Set", "%s refused: %s is not a prefix of %s", row.path,
             NS.DescribeSequence(NS.ConversionSequence(value)),
@@ -784,7 +793,7 @@ end
 --
 -- Deliberately NOT the implementation behind the Categories page's Defaults button
 -- or `/pc resetall`. Both of those are bulk: driving them row by row through it
--- would run ApplyStrings once per row (170 passes over 79 globals) and emit one
+-- would run ApplyStrings once per row (a pass over every global for each row) and emit one
 -- [Set] line per row into a 3000-line console buffer, where debug-logging-§10 asks
 -- a bulk reset for ONE [Set] line. The page-wide, per-category and per-string
 -- resets take Schema.ResetRows below; `/pc resetall` is the profile reset (options-ui-§12).

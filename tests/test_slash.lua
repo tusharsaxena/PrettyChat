@@ -439,7 +439,19 @@ test("/pc resetall clears every override and confirms", function()
     local text = joined("resetall")
     t.nilv(addon.db.profile.enabled, "the master override is cleared")
     t.truthy(next(addon.db.profile.categories) == nil, "every category table is cleared")
-    t.truthy(text:find("all settings reset to defaults", 1, true), "and the reset is confirmed")
+    -- The reset is AceDB's ResetProfile: the ACTIVE profile only, which is what the panel's
+    -- popup says too. The line names that scope rather than claiming "all settings" (PCS-21).
+    t.truthy(text:find("profile reset to defaults", 1, true), "and the profile reset is confirmed")
+    t.falsy(text:find("all settings reset", 1, true), "never the old all-settings wording")
+end)
+
+test("/pc resetall prints no confirmation when ResetAll did nothing (no db)", function()
+    local db = addon.db
+    addon.db = nil
+    local ok, text = pcall(joined, "resetall")
+    addon.db = db
+    t.truthy(ok, tostring(text))
+    t.falsy(text:find("reset to defaults", 1, true), "no reset happened, so none is claimed")
 end)
 
 -- ---- test -----------------------------------------------------------

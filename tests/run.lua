@@ -106,7 +106,7 @@ Kit.run{
     suites = {
         "test_harness",
         "test_vendor_sync",
-        -- The 1500-line cap gate (layout-§1), the kit's since revision 25 (vendored: 31). Beside
+        -- The 1500-line cap gate (layout-§1), the kit's since revision 25 (vendored: 68). Beside
         -- test_vendor_sync because it is the same kind of case: it loads no addon and asserts
         -- nothing about behavior, it reads the repository itself and compares it against what a
         -- document claims about it. Declared by the pair (testing-§9): the bare name would wire a
@@ -116,8 +116,8 @@ Kit.run{
         -- PrettyChat.toc comment names must exist. Declared by the pair beside the cap gate,
         -- because it too reads the repository rather than loading the addon.
         { name = "test_toc_paths", dir = "tests/_kit/" },
-        -- The "no blanket suppression" gate (lint.md, `M4-11`). Third of the three
-        -- repository-reading gates for the same reason the other two sit here: it loads no
+        -- The "no blanket suppression" gate (lint.md, `M4-11`). Fourth of the four
+        -- repository-reading gates for the same reason the other three sit here: it loads no
         -- addon and asserts nothing about behavior, it reads `.luacheckrc` and the tracked
         -- set and compares them against a rule. It is what keeps the top-level `ignore`
         -- `M4c-06` removed from being one line for anyone to re-add.
@@ -143,6 +143,9 @@ Kit.run{
         "test_render",
         "test_apply",
         "test_override",
+        -- The Test preview engine's report, peeled out of test_override by PCS-22 to keep
+        -- both files out of layout-§1's 1000-1500 band. Straight after it, the same seam.
+        "test_override_report",
         "test_database",
         "test_lifecycle",
         "test_debuglog",

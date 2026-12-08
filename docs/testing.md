@@ -19,13 +19,13 @@ lua tests/run.lua --list   # print the test-case inventory (runs nothing)
 
 ```
 tests/
-  _kit/              -- VENDORED, never edited (kit revision 68, LibKa0s v1.124.1):
+  _kit/              -- VENDORED, never edited (kit revision 72, LibKa0s v1.129.0):
                      --   the framework: framework.lua, asserts.lua, inventory.lua, loader.lua,
-                     --     latch.lua, secrets.lua, glyphs.lua, bindings_xml.lua;
+                     --     latch.lua, secrets.lua, glyphs.lua, bindings_xml.lua, flush_notes.lua;
                      --   the mocks: mock_base.lua, mock_record.lua, mock_events.lua, mock_ids.lua,
                      --     mock_lines.lua, mock_resize.lua, mock_ace.lua, mock_bindings.lua,
                      --     mock_client.lua, mock_foreverdb.lua, mock_layers.lua, mock_paint.lua,
-                     --     mock_screen.lua;
+                     --     mock_screen.lua, mock_recipes.lua;
                      --   the gates and their helpers: vendor_sync.lua, test_eol.lua, test_prose.lua,
                      --     prose_lists.lua, prose_coverage.lua, prose_selftests.lua,
                      --     test_layout_cap.lua, test_toc_paths.lua, toc_paths.lua,
@@ -38,7 +38,7 @@ tests/
   prose_waivers.lua  -- the per-file, per-word waivers the kit's prose gate reads
   loader.lua         -- the instance factory: both load lists derived + per-call isolation
   wow_mock.lua       -- a thin EXTENDER over tests/_kit/mock_base.lua
-  mock_menu.lua      -- a fake MenuUtil for the launcher's right-click menu, modeled on LibKa0s's own
+  mock_menu.lua      -- a fake MenuUtil for the launcher's right-click menu, modeled on LibKa0s's own; checkboxes and action buttons
   panel_fixture.lua  -- the panel helpers test_panel.lua and test_panel_categories.lua both call
   skin_surfaces.lua  -- the painted surfaces the kit's skin-switch test flips (Kit.skinSwitch)
   settings_snapshot.lua -- every stored setting path and its default, pinned (test_schema.lua reads it)
@@ -69,7 +69,7 @@ What the mocks deliberately do *not* model is layout: they answer "which widget,
 
 Every commit also runs the seed validator's own tests: `python3 -m pytest -q tools/seeds` (standard-library `unittest` cases, no network), the fourth line of the root `CLAUDE.md` gate since SF-GATE-01 and of [validate-seeds.md](./validate-seeds.md)'s `## Gate`. They are not counted in the badge.
 
-**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure now covers 72 files rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
+**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure covers 72 files as measured on 2026-12-08 (luacheck's own `in N files` total) rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
 
 ```sh
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck . --formatter plain | tail -1     # and read the file count it reports
@@ -131,12 +131,12 @@ Run **both** of each pair and read the difference between them:
 
 ## The skin gates
 
-Two kit suites, new at kit revision 50 (`skinning-§1`), declared in `tests/run.lua` by the pair. `test_skin_values` reads every color and texture a file under `core/`, `modules/` or `settings/` types and fails on any no kit category takes and no row in `Kit.skinValues.rows` names. This addon's nine rows are the `Const.Color` chat escapes, cause L13, so a typed color that reaches a settings page or a tooltip is a red: read it through a token instead. `test_skin_switch` flips a probe skin that gives every token a value of its own and fails a declared surface that draws the same. `tests/skin_surfaces.lua` declares the three page notes, the list hover's lines and the debug console, and its header says what is left out and why.
+Two kit suites, new at kit revision 50 (`skinning-§1`), declared in `tests/run.lua` by the pair. `test_skin_values` reads every color and texture a file under `core/`, `modules/` or `settings/` types and fails on any no kit category takes and no row in `Kit.skinValues.rows` names. This addon's rows are the `Const.Color` chat escapes, cause L13, so a typed color that reaches a settings page or a tooltip is a red: read it through a token instead. `test_skin_switch` flips a probe skin that gives every token a value of its own and fails a declared surface that draws the same. `tests/skin_surfaces.lua` declares the three page notes, the list hover's lines and the debug console, and its header says what is left out and why.
 
 ## The 1500-line cap gate
 
 `tests/_kit/test_layout_cap.lua` — the kit's gate since LibKa0s v1.55.0 (kit revision 25), and still
-the gate in the vendored LibKa0s v1.124.1 (kit revision 68), declared in `tests/run.lua` as
+the gate in the vendored LibKa0s v1.129.0 (kit revision 72), declared in `tests/run.lua` as
 `{ name = "test_layout_cap", dir = "tests/_kit/" }` — compares two things: every authored
 `.lua` git tracks, and the census under *Files over the 1500-line cap* in
 [ARCHITECTURE.md](ARCHITECTURE.md). It reads them in both directions, so a file that crosses the
@@ -250,7 +250,7 @@ see a hit, and fails rather than passes when `git ls-files` cannot run.
 
 `slash-commands-§7` requires every addon in the collection to carry one, and it says why: eleven addons implemented *disabled* as a **draw gate**, and a suite written against a handler's early return cannot tell a draw gate from a stand-down, because an early return is what a draw gate does. So every assertion in this suite is made against the **registration set**, through the kit's recording mock, and never against a handler's return value.
 
-Its ten steps follow the section's: a non-vacuous enabled baseline (the addon has to register something for a stand-down to remove — which is why step 1 stores a combat-scoped visibility first); the disable written through the **single write seam**, never by calling a teardown function; the registration set empty by count and by name; nothing left armed; nothing drawn; the baseline events fired at the handler **unconditionally** — the client would not fire them, so `__fireUnconditional` is what proves a survivor would have been caught — with zero SavedVariables writes, zero printed lines and zero frames shown; the slash surface; the launcher (panel on left, the Enabled menu on right, no writes); restoration from **current** state; and the latch's two holds in both orders.
+Its ten steps follow the section's: a non-vacuous enabled baseline (the addon has to register something for a stand-down to remove — which is why step 1 stores a combat-scoped visibility first); the disable written through the **single write seam**, never by calling a teardown function; the registration set empty by count and by name; nothing left armed; nothing drawn; the baseline events fired at the handler **unconditionally** — the client would not fire them, so `__fireUnconditional` is what proves a survivor would have been caught — with zero SavedVariables writes, zero printed lines and zero frames shown; the slash surface, including the perf branch (under the `perf` hold alone `/pc test` prints the library's `PERF_HELD_LINE` and writes nothing, and with both holds the disabled line wins); the launcher (panel on left, the Enabled menu on right, no writes); restoration from **current** state; and the latch's two holds in both orders.
 
 It was proved red by reverting the latch read out of `SyncCombatWatch` and `ApplyStrings`, which is the shape this repo shipped before: **eight cases fail**, including all three the section asks for a falsification comment on. Step 5 stays green under that revert, which is exactly the point — the draw gate does restore the display, and the drawing axis is the one axis on which it is invisible.
 
@@ -285,7 +285,7 @@ There are **two** checkpoints and a suite answers differently at each, so the ta
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | **yes** | **yes** |
 | `tests` | `lua tests/run.lua`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua` | **yes**, both profiles | **yes**, both profiles |
-| `perf` | `lua tests/perf.lua` | no — recorded only | **yes** |
+| `perf` | not run: ratified `performance-§12` exemption (no `tests/perf.lua`) | no — recorded only | a sanctioned skip at the tag (`automated-tests-§3`) |
 | `complexity` | `lizard -l lua -L 1500 -x "./libs/*" -x "./tests/_kit/*" .`, run by the runner over a sanitized shadow of the tree, with a function-count parity check (kit revision 35); never raw | no — recorded only | **yes** (a parity mismatch, `blindFiles` > 0, is `fail` and blocks the tag like a skip; so is a crashed or bounded lizard run since kit revision 41, listed under a separate `crashed` bucket that names the file, alongside `blindFiles`) |
 
 **`perf` and `complexity` never fail a run and never block a commit.** They are measured, recorded

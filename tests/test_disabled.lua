@@ -223,6 +223,29 @@ test("disabled/4: no timer, ticker or OnUpdate is left armed", function()
     t.eq(#regSet(i.env), 0, "nor does it re-register anything")
 end)
 
+-- red under: C_Timer.After retry (the one-time skin notice's combat retry was an
+-- uncancelable C_Timer.After: it survived the stand-down, and when it fired its
+-- stood-down branch recorded the notice in db.global.skinNotice on a disabled addon)
+test("disabled/4b: the skin notice's combat retry is canceled at stand-down (PCS-1)", function()
+    local inCombat = true
+    local i = armed({ mock = function(m) m.InCombatLockdown = function() return inCombat end end })
+    local g = i.addon.db.global
+    g.skinNotice = nil
+    -- OnEnable asked in combat; ask again so the case does not rest on boot order.
+    i.NS.MaybeShowSkinNotice()
+    t.eq(#i.env.__timers(), 1, "in combat the notice arms exactly one retry")
+
+    disable(i)
+    t.eq(#i.env.__timers(), 0, "the stand-down canceled the retry: nothing will wake up")
+
+    -- Another addon claims the notice meanwhile, so a retry that DID run would reach
+    -- the stood-down branch's record write. It must not run at all.
+    i.env.LibStub("LibKa0s-Options-1.0").__noticeClaimed = 1e9
+    inCombat = false
+    t.eq(i.env.__fireTimers(), 0, "no retry runs after the stand-down")
+    t.nilv(g.skinNotice, "and db.global.skinNotice was never written while disabled")
+end)
+
 -- ── 5. nothing is drawn ─────────────────────────────────────────────────────
 
 test("disabled/5: nothing is drawn — and for THIS addon that is the globals", function()
@@ -377,6 +400,85 @@ test("disabled/7: the addon's own FEATURE verb refuses on one line and reaches n
     t.truthy(lines[1]:find("/pc enable", 1, true), "which names the verb that turns it back on")
     t.eq(writes, 0, "and the verb reached no write seam")
     t.eq(#regSet(i.env), 0, "and registered nothing on its way through")
+end)
+
+--- The library's perf line, pinned against the live LIBRARY table (kit revision 26's
+--- assertLibraryConstant). The registered surface source maps the Slash major to an
+--- instance, which carries no lib-level constant, so the major is pointed at the library
+--- for this one call and the previous mapping is put back whether or not it passed.
+local function assertPerfLine(i, line)
+    local previous = ctx.setSurfaceSource({ ["LibKa0s-Slash-1.0"] = i.env.LibStub("LibKa0s-Slash-1.0", true) })
+    local ok, err = pcall(ctx.assertLibraryConstant, line, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    ctx.setSurfaceSource(previous)
+    if not ok then error(err, 0) end
+end
+
+test("disabled/7: under the perf hold alone a feature verb prints the perf line and reaches no write seam",
+function()
+    -- slash-commands-§7 step 7, the perf branch (Which refusal, by hold), through Slash minor
+    -- 24's isPerfHeld (LibKa0s v1.129.0, PCS-10). This addon takes no perf hold in production
+    -- (performance-§12), so the hold is taken by hand: the descriptor must still answer it.
+    -- red under: settings/Slash.lua without isPerfHeld, where /pc test runs its report.
+    local i = armed()
+    i.NS.Lifecycle:Hold(i.NS.HOLD_PERF)
+    local Schema, writes = i.NS.Schema, 0
+    local realSet = Schema.Set
+    Schema.Set = function(...) writes = writes + 1; return realSet(...) end
+
+    local lines = say(i, "test")
+    Schema.Set = realSet
+    i.NS.Lifecycle:Release(i.NS.HOLD_PERF)
+
+    t.eq(#lines, 1, "exactly one line: " .. table.concat(lines, " | "))
+    local perf = i.NS.SlashCommands:PerfHeldLine()
+    assertPerfLine(i, perf)
+    t.truthy(lines[1]:find(perf, 1, true), "and it is the collection's perf line: " .. tostring(lines[1]))
+    t.eq(lines[1]:find(i.NS.SlashCommands:DisabledLine(), 1, true), nil, "not the disabled line")
+    t.eq(writes, 0, "and the verb reached no write seam")
+end)
+
+test("disabled/7: with both holds taken the disabled line wins over the perf line", function()
+    -- red under: an isPerfHeld gate asked before isEnabled, which would point a player who
+    -- switched the addon off at a capture instead of at /pc enable.
+    local i = armed()
+    i.NS.Lifecycle:Hold(i.NS.HOLD_PERF)
+    disable(i)
+    local lines = say(i, "test")
+    i.NS.Lifecycle:Release(i.NS.HOLD_PERF)
+    enable(i)
+
+    t.eq(#lines, 1, "exactly one line")
+    t.truthy(lines[1]:find(i.NS.SlashCommands:DisabledLine(), 1, true), "the disabled line: " .. tostring(lines[1]))
+end)
+
+test("disabled/7: the reserved skin verb refuses on one line, shows no picker, reaches no write seam",
+function()
+    -- red under: `skin` on the liveVerbs set, or NS.RunSkinVerb reached while disabled.
+    -- slash-commands-§7 step 7 asks the conformance file itself for this refusal; the
+    -- skin verb's own suite (tests/test_skin_verb.lua) pins the same line from its side.
+    local i = armed()
+    -- The first-run picker closed by the player, so only the verb could bring it up.
+    i.NS.Schema.Set("skin.pickerSeen", true)
+    i.NS.MaybeShowSkinPicker()
+    local O = i.env.LibStub("LibKa0s-Options-1.0")
+    local function pickerUp()
+        local cur = O.__pickerQueue and O.__pickerQueue.current
+        return cur ~= nil and cur.frame ~= nil and cur.frame:IsShown()
+    end
+    t.falsy(pickerUp(), "no picker is up before the verb")
+    disable(i)
+
+    local Schema, writes = i.NS.Schema, 0
+    local realSet = Schema.Set
+    Schema.Set = function(...) writes = writes + 1; return realSet(...) end
+    local lines = say(i, "skin")
+    Schema.Set = realSet
+
+    t.eq(#lines, 1, "exactly one line")
+    t.truthy(lines[1] and lines[1]:find(i.NS.SlashCommands:DisabledLine(), 1, true),
+        "and it is the collection's refusal line: " .. tostring(lines[1]))
+    t.falsy(pickerUp(), "and no skin picker is shown")
+    t.eq(writes, 0, "and the verb reached no write seam")
 end)
 
 test("disabled/7: both diagnostics forms write the whole report while disabled, and stand nothing up", function()

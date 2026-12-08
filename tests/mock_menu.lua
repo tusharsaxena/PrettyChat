@@ -6,7 +6,9 @@
 -- and `root:CreateCheckbox(text, isSelected, setSelected, data)`, the second
 -- answering an element whose `SetEnabled(false)` grays the entry. Clicking an
 -- enabled checkbox calls `setSelected(data)`, and what it returns is the menu's
--- response (`MenuResponse.Close` closes).
+-- response (`MenuResponse.Close` closes). `root:CreateButton(text, onClick)` is an
+-- action row (Open settings, Open skin selector); buttons are kept apart from the
+-- checkbox entries, so `Texts()` still answers the toggles alone.
 --
 -- MODELED ON THE LIBRARY'S OWN, NOT COPIED FROM THE KIT. LibKa0s keeps its fake at
 -- tests/mock_menu.lua in its own repo (v1.58.0), repo-local rather than in
@@ -32,7 +34,7 @@ return function(mocks)
 
     --- One opened menu: its owner, its titles and its entries in creation order.
     local function newRoot(owner)
-        local menu = { owner = owner, titles = {}, entries = {} }
+        local menu = { owner = owner, titles = {}, entries = {}, buttons = {} }
         local root = {}
         function root.CreateTitle(_, text)
             menu.titles[#menu.titles + 1] = text
@@ -46,6 +48,33 @@ return function(mocks)
             function element.IsEnabled() return entry.enabled end
             menu.entries[#menu.entries + 1] = entry
             return element
+        end
+        function root.CreateButton(_, text, onClick)
+            local button = { text = text, onClick = onClick, enabled = true }
+            local element = {}
+            function element.SetEnabled(_, on) button.enabled = on and true or false end
+            function element.IsEnabled() return button.enabled end
+            menu.buttons[#menu.buttons + 1] = button
+            return element
+        end
+
+        --- The action buttons' texts, in order.
+        function menu:ButtonTexts()
+            local out = {}
+            for i, b in ipairs(self.buttons) do out[i] = b.text end
+            return out
+        end
+        --- The button whose text starts with `prefix`, or nil.
+        function menu:FindButton(prefix)
+            for _, b in ipairs(self.buttons) do
+                if b.text:sub(1, #prefix) == prefix then return b end
+            end
+        end
+        --- Press a button as a player can: a grayed one does nothing and answers nil.
+        function menu:Press(prefix)
+            local b = assert(self:FindButton(prefix), "no menu button " .. prefix)
+            if not b.enabled then return nil end
+            return b.onClick()
         end
 
         --- The entries' texts, in order.

@@ -7,7 +7,7 @@ command reads, so keep their names.
 
 **What Pretty Chat seeds.** No game ids. What it takes from the client is UI strings, in two places:
 
-- **The keys the code depends on.** The 79 GLOBALNAMEs in `defaults/Defaults.lua`, each a Blizzard
+- **The keys the code depends on.** Every GLOBALNAME in `defaults/Defaults.lua` (79 as measured on 2026-12-08), each a Blizzard
   format string the addon rewrites in `_G`. A key the build no longer has is a dead settings row; a
   key whose conversions changed can make a default ask for an argument the game does not pass,
   which raises on every chat line of that kind. This is the check that matters.

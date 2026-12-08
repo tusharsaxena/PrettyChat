@@ -74,6 +74,14 @@ blank. `/pc set` never reached the gate with a blank value (the library's `Parse
 first); the rule sits in the gate so every write path is covered. `tests/test_schema.lua` and
 `tests/test_panel_categories.lua` drive it.
 
+One rule runs after the comparison: a prefix-clean format must also **render** (PCS-2). The walk skips
+a `%` that starts no conversion (`100%`, `%s %`, `a %! b %s`), and `string.format` raises on every
+one of them, so the gate calls `pcall(string.format, value, NS.SampleArgs(row.default))` (the
+arguments the default asks for, which are what Blizzard's caller supplies). A raise is refused with
+`Not saved — <path>: a lone % is not a conversion; write %% for a literal percent sign.` and a
+`[Set] <path> refused: unrenderable format` trace. `tests/test_schema.lua` checks the verdict against
+`string.format` itself, so the walk is never its own oracle.
+
 Dropping trailing conversions is allowed and deliberately so: `string.format` ignores surplus
 *arguments*, so a shorter format is safe. Asking for one more conversion than the caller passes is the
 raise this gate exists to stop, and nothing downstream can catch it — the Preview synthesizes its
@@ -112,7 +120,7 @@ function Schema.ResetRows(list, label)
 end
 ```
 
-It restores a list of rows to their defaults through the same `set()` step and the same gates `Schema.Set` uses, then pays the side effects once: one `ApplyStrings` pass, one panel refresh and one `[Set] reset <label>: N rows` line in place of a `[Set]` line per row (debug-logging-§10: a bulk reset is one `[Set]` line). N is the rows the reset actually changed. A row already at its default is still written, a no-op, but is not counted, and a reset with nothing to change still logs its one line as `: 0 rows`. Driving 170 rows through `Set` one at a time would cost 170 passes over 79 globals and 170 console lines. Returns N.
+It restores a list of rows to their defaults through the same `set()` step and the same gates `Schema.Set` uses, then pays the side effects once: one `ApplyStrings` pass, one panel refresh and one `[Set] reset <label>: N rows` line in place of a `[Set]` line per row (debug-logging-§10: a bulk reset is one `[Set]` line). N is the rows the reset actually changed. A row already at its default is still written, a no-op, but is not counted, and a reset with nothing to change still logs its one line as `: 0 rows`. Driving every row through `Set` one at a time would cost a pass over every global and a console line for each row. Returns N.
 
 A reset that raises partway (a row's `set()`, the pass or the refresh) still writes its one line, counting the rows changed before the raise and ending in ` (stopped by an error)`, for example `[Set] reset Loot: 2 rows (stopped by an error)`. The error is then raised again. Both are the schema runtime's bulk bracket (`LibKa0s-Schema-1.0`'s `BulkRun` / `BulkAdd`, issue #18): the walk runs under a plain `pcall`, the bracket's close writes the marked line, and `BulkRun` re-raises the same error value unchanged. With LibKa0s absent the host's stub brackets and re-raises the same way and logs nothing, as the degraded `NS.Debug` does.
 
@@ -163,7 +171,7 @@ Three reset verbs on `PrettyChat`. `ResetString` and `ResetCategoriesPage` write
 
 - **`PrettyChat:ResetString(category, globalName)`** resets **both** per-string rows for one string, `<Cat>.<NAME>.enabled` and `<Cat>.<NAME>.format`, so the custom format (`strings[NAME]`) and the disable flag (`disabledStrings[NAME]`) both clear. That matches the full-reset semantics of the two below. Resetting only the format would leave a previously-disabled string half-reset. One `ApplyStrings` pass, one `Schema.NotifyPanelChange(category)`, one `[Set] reset <Cat>.<NAME>: N rows` line.
 - **`PrettyChat:ResetAll()`** is a **profile reset** (`options-ui-§12`): one `db:ResetProfile()` on the active profile, never a second walk of the schema and never a touch on another profile. It clears nothing by hand — AceDB empties the profile in place, merges the defaults back and fires `OnProfileReset`, and it is `core/PrettyChat.lua`'s handler for that callback that re-runs the migrations, calls `SyncCombatWatch`, re-applies every string, calls `Schema.NotifyPanelChange()` (nil → every category) and emits the one `[Set] reset profile '<name>' to defaults (N rows)` line (debug-logging-§10). `ResetAll` counts N with `Schema.CountChangedRows()` before the wipe and parks it on `pendingReset` for the handler. A reset AceDB starts on its own logs the same line without the count. A profile copy is one `[Set] copied profile 'A' → 'B'` line from the `OnProfileCopied` handler. A reset or copy that raises still writes its one line, ending in ` (stopped by an error)`, and the error goes on up. The handler writes it when its reload raises, and marks `pendingReset` so `ResetAll` adds no second line. `ResetAll` writes it only when the raise comes from inside AceDB before the callback fires, counting what the wipe had changed by then. A stored key a later version adds beside `enabled` / `categories` is therefore reset too, which the old two-key hand-clear did not do.
-- **`PrettyChat:ResetCategoriesPage()`** is the Categories page's **Defaults** button (and the footer control forwarded to it). It is page-wide (`options-ui-§13`): the rows of every category in `CATEGORY_ORDER` except the virtual `General`, handed to `Schema.ResetRows` as one batch under the label `Schema.CATEGORY_PAGE`. A reset writes rows, so on its own it would leave behind any stored key no row owns, for example an override for a global string a later version removed. The load pass removes those keys first. `Database.RunMigrations` (`core/Database.lua`) runs `Database.PruneOrphans` at `OnInitialize` and on every profile change, copy and reset. It drops every `strings[NAME]` with no `<Cat>.<NAME>.format` row and every `disabledStrings[NAME]` with no `<Cat>.<NAME>.enabled` row, then prunes the tables that empties (savedvariables-§1). So the reset leaves no `db.profile.categories[Cat]` table behind. One `ApplyStrings` pass, one `Schema.NotifyPanelChange()` (the rows span categories, so every page), one `[Set] reset Categories: N rows` line.
+- **`PrettyChat:ResetCategoriesPage()`** is the Categories page's **Defaults** button (and the footer control forwarded to it). It is page-wide (`options-ui-§13`): the rows of every category in `CATEGORY_ORDER` except the virtual `General`, handed to `Schema.ResetRows` as one batch under the label `Schema.CATEGORY_PAGE`. A reset writes rows, so on its own it would leave behind any stored key no row owns, for example an override for a global string a later version removed. The load pass removes those keys first. `Database.RunMigrations` (`core/Database.lua`) runs `Database.PruneOrphans` at `OnInitialize` and on every profile change, copy and reset. It drops every `strings[NAME]` with no `<Cat>.<NAME>.format` row and every `disabledStrings[NAME]` with no `<Cat>.<NAME>.enabled` row, then prunes the tables that empties (savedvariables-§1). It runs only after a migration walk that reached `SCHEMA_VERSION`: a walk a raising step stopped prunes nothing, so the next load's retry still finds the keys it has to move (PCS-5). So the reset leaves no `db.profile.categories[Cat]` table behind. One `ApplyStrings` pass, one `Schema.NotifyPanelChange()` (the rows span categories, so every page), one `[Set] reset Categories: N rows` line.
 
 They are reachable from:
 
@@ -178,6 +186,9 @@ PrettyChatDB.profile.categories[catName].enabled                     -- bool (ni
 PrettyChatDB.profile.categories[catName].strings[globalName]         -- string override (nil = use PrettyChat default)
 PrettyChatDB.profile.categories[catName].disabledStrings[globalName] -- true = disabled (absent / nil = enabled)
 PrettyChatDB.profile.skin.{source,skin,ignorePanel,ignoreFonts,font,texture,pickerSeen} -- the skin (defaults in NS.ProfileDefaults)
+PrettyChatDB.global.schemaVersion                                    -- number, the load pass's migration stamp (core/Database.lua)
+PrettyChatDB.global.minimap.{hide,minimapPos}                        -- LibDBIcon's own table, the global.minimap.shown row
+PrettyChatDB.global.skinNotice                                       -- number, the one-time skin notice's record; no row (named non-setting state)
 ```
 
 **`enabled` defaults follow the `nil → true` contract.** Neither the addon-wide master toggle nor per-category `enabled` flags appear in the `defaults` table — they're created on first user write and read via `IsAddonEnabled` / `IsCategoryEnabled` which return `true` when the value is `nil`. This keeps SavedVariables empty until the user disables something, and it makes a category reset (`ResetCategoriesPage`) coherent: writing the default clears the flag (`= nil`), which genuinely returns it to default-true rather than relying on AceDB to re-merge a populated default.
@@ -196,7 +207,7 @@ self.db = LibStub("AceDB-3.0"):New("PrettyChatDB", defaults, true)
 
 The third arg (`true`) selects the `Default` profile name for every character. All characters on the account see the same configuration out of the box.
 
-The **Profiles** sub-page (`settings/Profiles.lua`) is AceDBOptions' own UI: create, switch, copy, reset and delete, plus per-character / per-class / per-realm / per-faction scoping. Everything above lives in the profile; `db.global` holds only the migration stamp and LibDBIcon's `minimap` table. What a profile holds, what stays account-wide, and what a switch re-runs: [profiles.md](./profiles.md).
+The **Profiles** sub-page (`settings/Profiles.lua`) is AceDBOptions' own UI: create, switch, copy, reset and delete, plus per-character / per-class / per-realm / per-faction scoping. Everything above lives in the profile; `db.global` holds only the migration stamp, LibDBIcon's `minimap` table and `skinNotice`, the one-time skin notice's record (named non-setting state, written by LibKa0s's `O.SkinNotice` through `core/SkinSetup.lua`'s `noticeStore`; [ARCHITECTURE.md](./ARCHITECTURE.md)). What a profile holds, what stays account-wide, and what a switch re-runs: [profiles.md](./profiles.md).
 
 ## Build sequence
 

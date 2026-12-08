@@ -119,6 +119,41 @@ test("a blank or whitespace-only format write is refused (PC-R-02)", function()
     Schema.Set(sigRow.path, sigRow.default)
 end)
 
+-- red under: refusedBySignature without the render check (ConversionSequence's
+-- walk silently skips a % that starts no conversion, so each of these passed the
+-- prefix test and was stored, and string.format raised on it in the chat handler)
+test("a format with a bare % that string.format raises on is refused (PCS-2)", function()
+    local stored = Schema.Get(sigRow.path)
+    for _, probe in ipairs({ "100%", "%s %", "a %! b %s", "%s gets 100%" }) do
+        local at = #env.DEFAULT_CHAT_FRAME.messages
+        t.falsy(Schema.Set(sigRow.path, probe), ("%q is refused"):format(probe))
+        t.eq(Schema.Get(sigRow.path), stored, ("%q stored nothing"):format(probe))
+        t.eq(env[sigRow.globalName], stored, ("%q never reached _G"):format(probe))
+        t.truthy(saidSince(at, "write %% for a literal percent sign"),
+            ("%q prints the lone-percent refusal"):format(probe))
+    end
+    -- Non-vacuity: an escaped percent renders, so it is stored.
+    t.truthy(Schema.Set(sigRow.path, "100%% %s"), "an escaped %% is accepted")
+    t.eq(Schema.Get(sigRow.path), "100%% %s", "and stored")
+    Schema.Set(sigRow.path, sigRow.default)
+end)
+
+-- red under: refusedBySignature without the render check. The oracle is
+-- string.format itself, never the gate's own ConversionSequence walk (PCS-3):
+-- the reference default asks for one string, so a single string argument is what
+-- Blizzard's caller supplies.
+test("the write gate's verdict agrees with string.format on every probe (PCS-3)", function()
+    t.eq(inst.NS.DescribeSequence(inst.NS.ConversionSequence(sigRow.default)), "[string]",
+        "precondition: the reference default asks for exactly one string")
+    local probes = { "100%", "%s %", "a %! b %s", "%s gets 100%", "100%% %s", "Loot | %s" }
+    for _, probe in ipairs(probes) do
+        local renders = pcall(string.format, probe, "[Hearthstone]")
+        local accepted = Schema.Set(sigRow.path, probe) and true or false
+        t.eq(accepted, renders, ("%q: the gate's verdict matches string.format"):format(probe))
+        Schema.Set(sigRow.path, sigRow.default)
+    end
+end)
+
 test("Set on an unknown path is a no-op returning false", function()
     t.falsy(Schema.Set("Nope.nope", true), "Set unknown path returns false")
 end)

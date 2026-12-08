@@ -36,7 +36,7 @@ return function(NS)
 
     -- The category's global names in the order the list offers them: the curated
     -- (order, GLOBALNAME) order NS.SortedStringNames decides (PRETTYCHAT-R-09), which
-    -- tests/test_override.lua pins name by name. A copy, so a case cannot mutate the
+    -- tests/test_override_report.lua pins name by name. A copy, so a case cannot mutate the
     -- shared cache.
     local function sortedNames(category)
         local out = {}

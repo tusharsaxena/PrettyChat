@@ -226,9 +226,10 @@ end
 --
 -- The floor is honest about what it cannot see: a single-word label ("Reset",
 -- "Category: ") reads the same as a table key or an event token to any
--- mechanical test, so this gate does not claim to catch one. The remaining
--- one-word labels are named in docs/ARCHITECTURE.md's `localization-§1` row,
--- which is where that half of the surface is recorded.
+-- mechanical test, so this gate does not claim to catch one. The printed
+-- labels of settings/Slash.lua and modules/Override.lua are fenced by the
+-- stricter print-statement case at the foot of this file (PCS-18); the rest
+-- are named in docs/ARCHITECTURE.md's `localization-§1` row.
 local function isProse(s)
     if s:match("^%s*/") then return false end
     return s:find("%a%a%a") ~= nil and s:find("%a+%s+%a+") ~= nil
@@ -258,19 +259,14 @@ local RESIDUE = {
      "a font FACE name: the v3 migration's successor key for the deleted Ka0s Friz Quadrata TT (R3-FRIZ)"},
     {"core/Constants.lua", "JetBrains Mono",
      "a font FACE name — an identifier LibSharedMedia and the console descriptor match on"},
-    {"settings/OptionsSetup.lua", "Ka0s Pretty Chat",
-     "the addon's brand name, and a LibKa0s descriptor field besides (see below)"},
-    {"core/LauncherSetup.lua", "Ka0s Pretty Chat",
-     "the same brand name, handed to LibKa0s-Launcher-1.0 as the broker object's "
-     .. "`label` — what a broker display prints beside the icon"},
-    {"settings/Slash.lua", "Ka0s Pretty Chat",
-     "the same brand name again, handed to LibKa0s-Slash-1.0 as `brandName` — the "
-     .. "subject of slash-commands-§7's one refusal line. Deliberately the SAME "
-     .. "string as the launcher's `label`, which is why it is a literal in both "
-     .. "places rather than a key: launcher-§1 forbids escape sequences in that "
-     .. "field, and that is what makes it safe to drop into a colored line. The "
-     .. "sentence around it is the COLLECTION'S and never this addon's, so it is "
-     .. "the library's `lib.DISABLED_LINE_FORMAT` and reaches no locale table"},
+    {"core/Constants.lua", "Ka0s Pretty Chat",
+     "the addon's brand name, NS.BRAND_NAME, typed once (PCS-19) and handed to LibKa0s "
+     .. "descriptors: the panel's `parentTitle`, the launcher's and the skin owner's "
+     .. "`label`, and `brandName` for LibKa0s-Slash-1.0 (the subject of slash-commands-§7's "
+     .. "one refusal line) and LibKa0s-DebugLog-1.0 (both diagnostics report markers, "
+     .. "debug-logging-§14). launcher-§1 forbids escape sequences in it, which is what makes "
+     .. "it safe to drop into a colored line; the sentence around it is the COLLECTION'S "
+     .. "`lib.DISABLED_LINE_FORMAT` and reaches no locale table"},
     {"settings/Slash.lua", "%s is disabled \\226\\128\\148 enable it with |cFFFFFF00%s|r",
      "the degraded Slash stub's verbatim copy of LibKa0s-Slash-1.0's "
      .. "`lib.DISABLED_LINE_FORMAT`, the ONE library string slash-commands-§1 lets a "
@@ -290,17 +286,10 @@ local RESIDUE = {
      .. "addon answers a verb it cannot run without the library in one sentence"},
     {"core/DebugLogSetup.lua", "Pretty Chat",
      "the same brand name, handed to LibKa0s-DebugLog-1.0 as its window title"},
-    {"core/SkinSetup.lua", "Ka0s Pretty Chat",
-     "the same brand name, handed to LibKa0s-Skin-1.0 as the owner's `label`, which the "
-     .. "Skin tab's copy confirmation and the EllesmereUI provider name the addon by"},
     {"core/SkinSetup.lua", "Ka0s Default",
      "the name of LibKa0s-Skin-1.0's first skin, a proper name the library registers and "
      .. "draws itself; this copy is only the degraded skin row's one value, read when the "
      .. "library is absent and no Skin tab is drawn"},
-    {"core/DebugLogSetup.lua", "Ka0s Pretty Chat",
-     "the plain-text brand again, handed to LibKa0s-DebugLog-1.0 as `brandName`, which "
-     .. "both diagnostics report markers carry (debug-logging-§14). The same string as "
-     .. "Slash's `brandName` and the launcher's `label`, for the same reason"},
     {"core/DebugLogSetup.lua", "Debug console",
      "a descriptor field crossing to LibKa0s. NS.L must never be handed to a library "
      .. "descriptor as its `L` (LibKa0s README.md, 'The L trap'); a translator restores these "
@@ -327,6 +316,9 @@ local RESIDUE = {
     {"settings/Schema.lua", "blank format",
      "the same `why`, for the blank-format rule (PC-R-02); the player-facing refusal is "
      .. "the routed `Not saved — %s: a format can't be blank` line beside it"},
+    {"settings/Schema.lua", "unrenderable format",
+     "the same `why`, for the render check (PCS-2); the player-facing refusal is "
+     .. "the routed `Not saved — %s: a lone %% is not a conversion` line beside it"},
     {"core/DebugLogSetup.lua", "%s v%s, schema v%s, profile '%s'",
      "the debug console's session header, which is copied INTO bug reports and is "
      .. "read by whoever receives them"},
@@ -362,28 +354,16 @@ local RESIDUE = {
      "SPLIT COLOR: the state word is green ON or red OFF, concatenated at the call site; "
      .. "one key would have to carry the escapes and an English on/off pair"},
 
-    -- SPLIT COLOR — settings/Slash.lua's `/pc reset <category>` migration notice.
-    {"settings/Slash.lua", "` now takes a setting PATH, not a category.", "SPLIT COLOR"},
-    {"settings/Slash.lua", "  To reset one setting: ", "SPLIT COLOR"},
-    {"settings/Slash.lua", "  To reset every category: the ", "SPLIT COLOR"},
-    {"settings/Slash.lua", " button on the Categories settings page, or ", "SPLIT COLOR"},
-    {"settings/Slash.lua", " for everything.", "SPLIT COLOR"},
+    -- The `/pc reset <category>` notice and the `usage:` lines were SPLIT COLOR
+    -- residue until PCS-18 routed each clause between the gold commands through L,
+    -- as `unknown category '%s'. Valid: ` already was. What stays is the button's
+    -- name, which is the library's own label.
+    {"settings/Slash.lua", "Defaults",
+     "the Categories page's header button, named in gold in the reset notice; its label is "
+     .. "LibKa0s-Options-1.0's (it left this manifest at the adoption), so a key here could "
+     .. "only drift from the button it names"},
 
-    -- SPLIT COLOR — the four `usage:` lines. Below the prose floor above (none of
-    -- them holds two adjacent words), so the scan does not report them; they are
-    -- recorded anyway because they are the sites the M4-21 plan row names, and
-    -- because a register that only lists what a heuristic happens to catch is a
-    -- register of the heuristic rather than of the addon.
-    {"settings/Slash.lua", "usage: ",
-     "SPLIT COLOR: uncolored word, then a gold command syntax the player types verbatim"},
-    {"settings/Slash.lua", ". Valid: ", "SPLIT COLOR: white clause between a gold command and a plain list"},
-    {"settings/Slash.lua", " — try ", "SPLIT COLOR: white clause between two gold commands"},
-
-    -- The `/pc test` report's footer.
-    {"modules/Override.lua", "end of test output (%d %s shown",
-     "pluralised by concatenating 'string'/'strings' at the call site, which no key "
-     .. "can express; wrapping the half-sentence would key an English plural rule"},
-    {"modules/Override.lua", ", %d errored", "the same footer's optional clause"},
+    -- The `/pc test` report.
     {"modules/Override.lua", "(empty format)",
      "the reason half of the gray `(error: %s)` line, whose wrapper is itself unrouted; "
      .. "keying one half of a two-part diagnostic is the fragment-keying PC-R-06 removed"},
@@ -463,4 +443,72 @@ test("the excluded data table holds only row labels and default format strings",
             end
         end
     end
+end)
+
+-- PCS-18: the prose floor above cannot see a one-word label ("Name: ") or a short
+-- clause between two colored commands ("usage: "), so the two files that print
+-- the `/pc test` report and the slash usage lines get a stricter fence. Every
+-- literal with two adjacent letters inside an `NS.Print(` or `emit(` statement
+-- (its first line and any `..` continuation lines) must be an `L[...]` key, slash
+-- syntax the player types verbatim, or a recorded residue entry.
+local PRINT_FENCED = { "settings/Slash.lua", "modules/Override.lua" }
+
+local function printStatementLines(body)
+    local lines, inStmt, n = {}, false, 0
+    for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+        n = n + 1
+        if line:find("NS.Print(", 1, true) or line:find("emit(", 1, true) then
+            inStmt = true
+        elseif not line:match("^%s*%.%.") then
+            inStmt = false
+        end
+        if inStmt then lines[n] = true end
+    end
+    return lines
+end
+
+test("every printed literal in the report and slash files is an L key, syntax or residue", function()
+    local seen, bad = 0, {}
+    for _, rel in ipairs(PRINT_FENCED) do
+        local body = assert(readFile(ctx.root .. "/" .. rel), rel .. " is unreadable")
+        local printLines = printStatementLines(body)
+        for _, lit in ipairs(scanLiterals(body)) do
+            if printLines[lit.line] and not lit.debugArg then
+                seen = seen + 1
+                -- An UPPER_SNAKE literal is a key into a library's own string table
+                -- (`Sl:Text("LIST_GROUP")`), not words.
+                local isWords = lit.text:find("%a%a") ~= nil and not lit.text:match("^%s*/")
+                    and not lit.text:match("^[%u_]+$")
+                if isWords and not lit.wrapped and not (recorded[rel] and recorded[rel][lit.text]) then
+                    bad[#bad + 1] = ("%s:%d: %q"):format(rel, lit.line, lit.text)
+                end
+            end
+        end
+    end
+    t.truthy(seen > 20, ("the fence read %d printed literals; a blind scan must not pass"):format(seen))
+    t.truthy(#bad == 0, "printed to the player but neither an L key nor recorded residue:\n  "
+        .. table.concat(bad, "\n  "))
+end)
+
+-- PCS-19: the brand is typed once. `NS.BRAND_NAME` (core/Constants.lua, which loads
+-- before every file that hands the brand to a LibKa0s descriptor) is the one
+-- literal; the launcher's label, the skin owner's label, the console's and the
+-- slash library's brandName and the panel's parentTitle all read it. And no
+-- shipped file hands a library a hand-typed folder name: `addonName` is the
+-- file's first vararg (core/EnvSetup.lua, "Why the library has to be told our name").
+test("the brand name is one literal in shipped source, and no addonName is hand-typed", function()
+    local hits, typedNames = {}, {}
+    for _, rel in ipairs(L_CONSUMERS) do
+        local body = assert(readFile(ctx.root .. "/" .. rel), rel .. " is unreadable")
+        for _, lit in ipairs(scanLiterals(body)) do
+            if lit.text == "Ka0s Pretty Chat" then hits[#hits + 1] = ("%s:%d"):format(rel, lit.line) end
+            if lit.text == "PrettyChat" and lit.statement:match("addonName%s*=%s*$") then
+                typedNames[#typedNames + 1] = ("%s:%d"):format(rel, lit.line)
+            end
+        end
+    end
+    t.eq(#hits, 1, "one brand literal, not " .. #hits .. ": " .. table.concat(hits, ", "))
+    t.truthy(hits[1] and hits[1]:find("^core/Constants%.lua:"), "and it is core/Constants.lua's")
+    t.eq(NS.BRAND_NAME, "Ka0s Pretty Chat", "published as NS.BRAND_NAME")
+    t.eq(#typedNames, 0, "a hand-typed addonName: " .. table.concat(typedNames, ", "))
 end)

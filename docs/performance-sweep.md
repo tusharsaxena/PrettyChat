@@ -5,8 +5,12 @@ summarizes and the `performance-§12` row of
 [`## Documented deviations`](./ARCHITECTURE.md#documented-deviations) ratifies: the committed
 whole-repo sweep that proves criterion (a), and the one load-time cost that was measured and removed.
 Moved here from `performance.md` so that page fits one screen (`documentation-§3`); the prose moved
-verbatim. The result block below was last re-taken on 2026-11-06, on the LibKa0s v1.85.0 tree, by running
-the command, in that day's sync-docs commit.
+verbatim. The result block below was last re-taken on 2026-12-08, on the LibKa0s v1.129.0 tree, by running
+the command, in the commit that moved the skin notice's combat retry into the library's
+`O.SkinNoticeArm` (PCS-25), which takes its two call-site lines out of the block. It was taken
+earlier the same day on the v1.124.1 tree in the commit that made the retry cancelable (PCS-1), and
+again when PCS-22 peeled `tests/test_override.lua`'s report cases into
+`tests/test_override_report.lua`, which matches nothing.
 
 ## The sweep — criterion (a), proven rather than asserted
 
@@ -29,7 +33,7 @@ under `docs/` and are covered by it. The rest are the vendored payloads (`libs/`
 the generated data (`GlobalStrings/`). **Nothing that ships is excluded**, and `tests/` is deliberately
 still in scope.
 
-Result, verbatim, as re-taken on 2026-11-06 — **forty-five lines across thirteen files**, sorted
+Result, verbatim, as re-taken on 2026-12-08 — **forty-seven lines across thirteen files**, sorted
 by file and line:
 
 ```
@@ -45,20 +49,22 @@ core/CoreSetup.lua:127:            if Util.SafeRegisterEvent(target, event, hand
 core/CoreSetup.lua:140:Util.SafeRegisterEvent     = lib.SafeRegisterEvent
 core/CoreSetup.lua:141:Util.SafeRegisterUnitEvent = lib.SafeRegisterUnitEvent
 core/CoreSetup.lua:142:Util.SafeRegisterEvents    = lib.SafeRegisterEvents
-core/LifecycleSetup.lua:41:-- no AceTimer, no C_Timer ticker and no OnUpdate, it registers no message and no
-core/SkinSetup.lua:387:    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-core/SkinSetup.lua:389:        _G.C_Timer.After(NOTICE_RETRY, function()
-modules/Override.lua:145:-- Registration goes through LibKa0s-Core's SafeRegisterEvents (bound as
-modules/Override.lua:146:-- NS.Util.SafeRegisterEvents by core/CoreSetup.lua): the C_EventUtils.IsEventValid
-modules/Override.lua:219:        combatWatcher:SetScript("OnEvent", onCombatEdge)
-modules/Override.lua:231:    traceWatch(true, NS.Util.SafeRegisterEvents(combatWatcher, WATCH_EVENTS, nil, NS.RejectedEvents))
-settings/Panel.lua:609:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
-settings/Panel.lua:612:    if C_Timer and C_Timer.After then
-settings/Panel.lua:613:        C_Timer.After(0, function() fitTree(ctx) end)
+core/LifecycleSetup.lua:41:-- notice's combat retry (the C_Timer.NewTimer O.SkinNoticeArm arms), canceled (NS.CancelSkinNoticeRetry). There is
+core/LifecycleSetup.lua:42:-- nothing else — this addon arms no AceTimer, no C_Timer ticker and no OnUpdate, it registers no message and no
+core/SkinSetup.lua:383:-- hand-roll (PCS-1's C_Timer.NewTimer). A stand-down must leave nothing armed (slash-commands-§7):
+modules/Override.lua:165:-- Registration goes through LibKa0s-Core's SafeRegisterEvents (bound as
+modules/Override.lua:166:-- NS.Util.SafeRegisterEvents by core/CoreSetup.lua): the C_EventUtils.IsEventValid
+modules/Override.lua:239:        combatWatcher:SetScript("OnEvent", onCombatEdge)
+modules/Override.lua:251:    traceWatch(true, NS.Util.SafeRegisterEvents(combatWatcher, WATCH_EVENTS, nil, NS.RejectedEvents))
+settings/Panel.lua:652:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
+settings/Panel.lua:655:    if C_Timer and C_Timer.After then
+settings/Panel.lua:656:        C_Timer.After(0, function() fitTree(ctx) end)
 settings/Profiles.lua:148:--- redrawn a frame later (the header above says why). Without C_Timer, which a live client
 settings/Profiles.lua:155:    if not (shown and C_Timer and C_Timer.After) then
 settings/Profiles.lua:161:    C_Timer.After(0, redrawNextFrame)
 tests/test_disabled.lua:28:-- arms no AceTimer, no C_Timer ticker and no OnUpdate, registers no message and no
+tests/test_disabled.lua:226:-- red under: C_Timer.After retry (the one-time skin notice's combat retry was an
+tests/test_disabled.lua:227:-- uncancelable C_Timer.After: it survived the stand-down, and when it fired its
 tests/test_libka0s.lua:850:test("degraded SafeRegisterEvents records a rejected name and registers the rest", function()
 tests/test_libka0s.lua:852:    -- (the call raises on nil), call target:RegisterEvent without the pcall (the bad
 tests/test_libka0s.lua:863:    local ok, n = pcall(Util.SafeRegisterEvents, frame, events, nil, rejected)
@@ -66,11 +72,11 @@ tests/test_libka0s.lua:875:    t.eq(Util.SafeRegisterEvents(frame, events, nil, 
 tests/test_libka0s.lua:877:    t.falsy(Util.SafeRegisterEvent(frame, "PLAYER_REGEN_DISABLED"), "one name answers false with no list")
 tests/test_libka0s.lua:878:    t.truthy(Util.SafeRegisterUnitEvent(frame, "UNIT_HEALTH", rejected, "player"), "the unit form registers")
 tests/test_libka0s.lua:879:    t.falsy(Util.SafeRegisterUnitEvent(frame, "PLAYER_REGEN_DISABLED", rejected, "player"),
-tests/test_override.lua:258:-- Both names go through NS.Util.SafeRegisterEvents (LibKa0s-Core), so a name the
-tests/test_override.lua:262:-- A fresh instance whose client refuses `name` at the frame's RegisterEvent and,
-tests/test_override.lua:291:test("IsEventValid rejects a name without calling RegisterEvent", function()
-tests/test_override.lua:303:    t.nilv(live.PLAYER_REGEN_ENABLED, "the gated name never reached RegisterEvent")
-tests/test_panel_categories.lua:299:-- red under: dropping the C_Timer.After, or scheduling it per render without the
+tests/test_override.lua:231:-- Both names go through NS.Util.SafeRegisterEvents (LibKa0s-Core), so a name the
+tests/test_override.lua:235:-- A fresh instance whose client refuses `name` at the frame's RegisterEvent and,
+tests/test_override.lua:264:test("IsEventValid rejects a name without calling RegisterEvent", function()
+tests/test_override.lua:276:    t.nilv(live.PLAYER_REGEN_ENABLED, "the gated name never reached RegisterEvent")
+tests/test_panel_categories.lua:319:-- red under: dropping the C_Timer.After, or scheduling it per render without the
 tests/test_surface_parity.lua:111:        SafeRegisterEvent     = instance.NS.Util.SafeRegisterEvent,
 tests/test_surface_parity.lua:112:        SafeRegisterUnitEvent = instance.NS.Util.SafeRegisterUnitEvent,
 tests/test_surface_parity.lua:113:        SafeRegisterEvents    = instance.NS.Util.SafeRegisterEvents,
@@ -82,11 +88,12 @@ tests/wow_mock.lua:142:-- `UnregisterEvent`, `IsEventRegistered`, `RegisterUnitE
 
 Reconciled, so a future drift is visible rather than arguable. Each group is named by file and symbol,
 not by line, because the lines move between re-takes and the block above already prints them. One is a
-lint declaration (`C_Timer` in `.luacheckrc`'s `read_globals`). Fifteen are the pattern names appearing
+lint declaration (`C_Timer` in `.luacheckrc`'s `read_globals`). Nineteen are the pattern names appearing
 **inside comments** — `core/CoreSetup.lua`'s two above the degraded `Util.SafeRegister*` arm, the
-header of `core/LifecycleSetup.lua`, the two above `modules/Override.lua`'s `WATCH_EVENTS`
+two in the header of `core/LifecycleSetup.lua`, the one above `core/SkinSetup.lua`'s notice handle, the two above `modules/Override.lua`'s `WATCH_EVENTS`
 registration, the comment above `fitTree`'s hop in `settings/Panel.lua`, the doc comment above the
-redraw in `settings/Profiles.lua`, the header of `tests/test_disabled.lua`, the comment in
+redraw in `settings/Profiles.lua`, the header of `tests/test_disabled.lua` and the two `red under:`
+lines of its *disabled/4b: the skin notice's combat retry is canceled at stand-down*, the comment in
 `tests/test_libka0s.lua`'s *degraded SafeRegisterEvents records a rejected name and registers the
 rest*, the two above `tests/test_override.lua`'s *IsEventValid rejects a name without calling
 RegisterEvent*, the `red under:` line of `tests/test_panel_categories.lua`'s *the render schedules a
@@ -99,15 +106,19 @@ them a frame, and the only caller is the combat watcher. Twelve are suite code t
 wrappers or pins the watcher (`tests/test_libka0s.lua`, `tests/test_override.lua`,
 `tests/test_surface_parity.lua`); the `tests/test_libka0s.lua` lines are all the one test *degraded
 SafeRegisterEvents records a rejected name and registers the rest*, so find it by that name. The
-remaining **eight are call sites in shipped code**, and they are the four sections below: the combat
-watcher, one next-frame layout fit in the settings panel, the Profiles page's next-frame redraw, and
-the skin notice's combat retry.
+remaining **six are call sites in shipped code**, and they are the first three of the four sections
+below: the combat watcher, one next-frame layout fit in the settings panel and the Profiles page's
+next-frame redraw. The fourth, the skin notice's combat retry, is armed by the library on this addon's
+behalf (`O.SkinNoticeArm`, LibKa0s v1.129.0), so its timer sits under `libs/`, which the grep excludes;
+it is listed so the timer is still accounted for.
 
 One thing the grep does *not* return, said out loud so nobody re-adds it: `combatWatcher:UnregisterAllEvents`
 in `PrettyChat:SyncCombatWatch` **does not match**, because the pattern spells `RegisterAllEvents` with a
 capital R and `UnregisterAllEvents` spells it lowercase. An earlier revision of this page printed that
 line inside its result block; the command above cannot produce it, and a result block holding a line
-its own command cannot return is worse than no result block at all.
+its own command cannot return is worse than no result block at all. Nor does it return the settings
+page's fit watcher (`settings/Panel.lua`, `ctx.__pcFitWatch`, PCS-11): its script is `OnSizeChanged`,
+which fires on a layout change of a panel that combat covers, never per frame and never on a game event.
 
 **Zero `SetScript("OnUpdate"`, zero ticker, zero repeating timer** anywhere in `core/`, `defaults/`,
 `locales/`, `modules/`, `settings/` or the TOC. That is the part of the old claim that survives.
@@ -193,25 +204,37 @@ red if the redraw becomes synchronous or if the one-pass guard is dropped.
 
 ### The skin notice's combat retry — `core/SkinSetup.lua`, `NS.MaybeShowSkinNotice`
 
-**A guarded one-shot `C_Timer.After(NOTICE_RETRY, …)`, queued only while `LibKa0s`'s skin notice
-answers `combat`.** It arrived with the skinning rollout (the library's `O.SkinNotice`), after this
-page's sweep was last taken on 2026-10-09. What the code does:
+**A guarded one-shot, queued only while `LibKa0s`'s skin notice answers `combat`, and canceled at
+stand-down, armed by the library's `O.SkinNoticeArm` (OptionsSkinPickerQueue minor 2, LibKa0s
+v1.129.0).** It arrived with the skinning rollout (the library's `O.SkinNotice`) as a `C_Timer.After`;
+PCS-1 (2026-12-08) made it a `C_Timer.NewTimer` handle, because a stand-down must leave nothing armed
+(`slash-commands-§7`) and an `After` cannot be canceled; PCS-25 (the same day) handed the handle to the
+library, which owns the same retry for every addon that copied it. What the code does:
 
 - **Where it is reached from.** `NS.MaybeShowSkinNotice` only, which the first-run skin picker path
-  (`NS.MaybeShowSkinPicker`) calls, and the retry's own callback. A stood-down addon returns before
-  the timer, so nothing is queued while it is stood down.
+  (`NS.MaybeShowSkinPicker`) calls; it builds the handle on its first ask and answers `notice.Ask()`.
+  A stood-down addon arms nothing (the handle's `isStoodDown` reads `NS.IsStoodDown`), and
+  `PrettyChat.StandDown` (`modules/Override.lua`) calls `NS.CancelSkinNoticeRetry` first, the handle's
+  `Cancel`, so a retry armed before the stand-down never fires after it; one that fires stood down does
+  nothing at all.
 - **What it is for.** The notice is a window, and it is not shown in combat. When the library answers
-  `combat`, the retry asks again `NOTICE_RETRY` (5) seconds later instead of dropping the notice.
+  `combat`, the retry asks again 5 seconds later (the library's default `retry`) instead of dropping
+  the notice.
 - **What it costs.** One callback per 5 s while the notice waits on combat, and never more than one
-  queued at a time (`noticeWaiting`). Each retry is one `O.SkinNotice` call; once combat ends the
-  library stops answering `combat` and no further retry is armed. It is guarded on `C_Timer.After`.
+  queued at a time (the handle holds one). Each retry is one `O.SkinNotice` call; once combat ends the
+  library stops answering `combat` and no further retry is armed. The library guards it on
+  `C_Timer.NewTimer`.
 - **Why it does not touch criterion (a)** (the owner's ruling, 2026-11-06: not a combat path, and the
   exemption stands). It is not an `OnUpdate` handler and not a game-event handler. It does re-arm
   while combat lasts, one 5 s one-shot at a time, but only in the session in which the account's
   skin notice is still pending, and each tick is one library call that shows nothing in combat; once
   the notice is shown or recorded it never runs again.
 
-No suite pins the retry by name today.
+`tests/test_disabled.lua`'s *disabled/4b: the skin notice's combat retry is canceled at stand-down*
+pins it: one retry armed in combat, none live after the stand-down, and no write to
+`db.global.skinNotice` when the queue is fired. `tests/test_skinsetup.lua`'s *Skin notice* cases pin
+the rest: one retry for repeated asks, the retry asking again in combat and arming nothing after it,
+and a stood-down ask that records a claimed notice and arms nothing.
 
 The addon's other lifecycle hooks are the two AceAddon callbacks in [performance.md](./performance.md)'s runtime table. Both run at login, neither
 repeats, and neither can be reached while the player is in combat.

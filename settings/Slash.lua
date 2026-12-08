@@ -119,9 +119,10 @@ NS.COMMANDS = COMMANDS
 -- copy would be the thing that went stale the next time it moved. `liveVerbs` below
 -- is BUILT from it, with this addon's one addition appended.
 --
--- SO THE GATE REFUSES EXACTLY ONE VERB HERE: `test`, the preview no other Ka0s
--- addon has. §2 keeps the refusal a SHOULD partly because an addon with a single
--- feature verb may reasonably read the line as noise — here it is not noise,
+-- SO THE GATE REFUSES TWO VERBS HERE: `test`, this addon's feature verb, the preview
+-- no other Ka0s addon has, and `skin`, reserved and refused per slash-commands-§2.
+-- §2 keeps the refusal a SHOULD partly because an addon with a single
+-- feature verb may reasonably read the line as noise — for `test` it is not noise,
 -- because `/pc test` renders every format string to show what LIVE CHAT will look
 -- like, and while the addon is disabled live chat is Blizzard's wording. The
 -- panel's Test button is NOT gated and must not be: it is not a verb, it sits on
@@ -135,8 +136,8 @@ NS.COMMANDS = COMMANDS
 -- set taken at file load, the standard's thirteen reserved verbs (`diagnostics`
 -- joined at Slash minor 16), with `profile` appended. `profile` is a host verb and
 -- not reserved (Slash minor 17 leaves it out of `lib.LIVE_VERBS` on purpose), so a
--- host that wants it answered while disabled has to say so here. `test`, the one
--- feature verb, is still refused as this addon wants. §7 is explicit that what a
+-- host that wants it answered while disabled has to say so here. `test` (this addon's
+-- feature verb) and `skin` (reserved, refused per slash-commands-§2) are still refused. §7 is explicit that what a
 -- host MUST NOT do is refuse something on the library's live set, and a literal array
 -- here could narrow in exactly that direction the next time the set grows.
 --
@@ -165,7 +166,7 @@ local lib = LibStub and LibStub("LibKa0s-Slash-1.0", true)
 -- The plain-text `Ka0s <Name>` both arms name the addon by: the live descriptor's
 -- `brandName` and the degraded DisabledLine's subject. One local, so the two lines
 -- cannot disagree about whose addon is disabled.
-local BRAND_NAME = "Ka0s Pretty Chat"
+local BRAND_NAME = NS.BRAND_NAME
 
 -- The verbatim bytes of LibKa0s-Slash-1.0's `lib.DISABLED_LINE_FORMAT` (the em dash
 -- is \226\128\148). The ONE library string the degraded stub may carry
@@ -310,7 +311,7 @@ Sl = lib:New({
     -- category, test, debug).
     debug   = function(tag, message) NS.Debug(tag, "%s", message) end,
 
-    -- THE GATE'S THREE FIELDS (Slash minor 12, live set restored at 13).
+    -- THE GATE'S FOUR FIELDS (Slash minor 12, live set restored at 13, isPerfHeld at 24).
     --
     -- `isEnabled` is asked at DISPATCH time and never cached, so the command after
     -- an `/pc enable` acts rather than refusing. It reads the STORED path and not
@@ -327,6 +328,13 @@ Sl = lib:New({
     -- which is this addon's rainbow brand mark and a ratified toc-file-§1 deviation.
     isEnabled = function() return PrettyChat:IsAddonEnabled() end,
     brandName = BRAND_NAME,
+    -- `isPerfHeld` (Slash minor 24, LibKa0s v1.129.0; PCS-10) is the other question: while the
+    -- latch's `perf` hold is taken, a verb outside `liveVerbs` prints the collection's one perf
+    -- line and reaches no handler, and with both holds taken the disabled line above wins
+    -- (slash-commands-§7, Which refusal, by hold). Read off the latch, never cached. Nothing in
+    -- production takes the hold here (performance-§12), so this answers false until a harness
+    -- does; tests/test_disabled.lua takes it by hand for step 7.
+    isPerfHeld = function() return NS.Lifecycle:IsHeld(NS.HOLD_PERF) end,
     -- The library's live set plus `profile` (the gate's header says why).
     liveVerbs = liveVerbs,
 
@@ -450,12 +458,12 @@ function runReset(rest)
         if matched then
             NS.Debug("Cmd", "reset refused: '%s' is a category, not a path", arg)
             NS.Print(note("`") .. cmd("/pc reset " .. arg)
-                     .. note("` now takes a setting PATH, not a category."))
-            NS.Print(note("  To reset one setting: ") .. cmd("/pc reset <path>") .. note(" (try ")
+                     .. note(L["` now takes a setting PATH, not a category."]))
+            NS.Print(note(L["  To reset one setting: "]) .. cmd("/pc reset <path>") .. note(L[" (try "])
                      .. cmd("/pc list " .. matched) .. note(")"))
-            NS.Print(note("  To reset every category: the ") .. cmd("Defaults")
-                     .. note(" button on the Categories settings page, or ") .. cmd("/pc resetall")
-                     .. note(" for everything."))
+            NS.Print(note(L["  To reset every category: the "]) .. cmd("Defaults")
+                     .. note(L[" button on the Categories settings page, or "]) .. cmd("/pc resetall")
+                     .. note(L[" for everything."]))
             return
         end
     end
@@ -522,10 +530,14 @@ NS.SetAddonEnabled = setEnabled
 -- Categories page's Defaults button is: PrettyChat:ResetAll wipes the profile and
 -- re-applies in ONE pass, and its OnProfileReset handler logs the ONE
 -- `[Set] reset profile '<name>' to defaults (N rows)` line (debug-logging-§10),
--- where the library's row-by-row form would run ApplyStrings 170 times.
+-- where the library's row-by-row form would run ApplyStrings once per row.
+-- The confirmation names the scope ResetProfile has, the ACTIVE profile (the panel's
+-- popup says the same), and prints only when ResetAll reports it ran: with no db it
+-- returns false and nothing was reset, so nothing is claimed (PCS-21).
 function runResetAll()
-    PrettyChat:ResetAll()
-    NS.Print(note(L["all settings reset to defaults"]))
+    if PrettyChat:ResetAll() then
+        NS.Print(note(L["profile reset to defaults"]))
+    end
 end
 
 -- `/pc diagnostics` and `/pc debug diagnostics`: the library writes the report, appended
@@ -565,7 +577,7 @@ function runDebug(rest)
         end
         return
     end
-    NS.Print("usage: " .. cmd("/pc debug [on | off | diagnostics]"))
+    NS.Print(L["usage: "] .. cmd("/pc debug [on | off | diagnostics]"))
     NS.Debug("Cmd", "debug refused: unknown form '%s'", arg)
 end
 
@@ -601,7 +613,7 @@ function runTest(rest)
 
     if kind == "category" then
         if value == "" then
-            NS.Print("usage: " .. cmd("/pc test category <name>") .. note(". Valid: ")
+            NS.Print(L["usage: "] .. cmd("/pc test category <name>") .. note(L[". Valid: "])
                      .. testCategoryList())
             NS.Debug("Cmd", "test refused: no category named")
             return
@@ -619,8 +631,8 @@ function runTest(rest)
 
     if kind == "formatstring" then
         if value == "" then
-            NS.Print("usage: " .. cmd("/pc test formatstring <NAME>")
-                     .. note(" — try ") .. cmd("/pc list formatstring"))
+            NS.Print(L["usage: "] .. cmd("/pc test formatstring <NAME>")
+                     .. note(L[" — try "]) .. cmd("/pc list formatstring"))
             NS.Debug("Cmd", "test refused: no format string named")
             return
         end
@@ -635,9 +647,9 @@ function runTest(rest)
         return
     end
 
-    NS.Print("usage: " .. cmd("/pc test") .. note(", ")
+    NS.Print(L["usage: "] .. cmd("/pc test") .. note(", ")
              .. cmd("/pc test all") .. note(", ")
-             .. cmd("/pc test category <name>") .. note(", or ")
+             .. cmd("/pc test category <name>") .. note(L[", or "])
              .. cmd("/pc test formatstring <NAME>"))
     NS.Debug("Cmd", "test refused: unknown form '%s'", kind)
 end

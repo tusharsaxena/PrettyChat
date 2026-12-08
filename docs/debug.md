@@ -11,7 +11,7 @@ PrettyChat has two debug surfaces, and both write into the same window:
 
 The console itself is the library's, and its contract lives in LibKa0s's
 [`docs/api/DebugLog/version-23.15.1.5-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-23.15.1.5-docs.md)
-(DebugLog 23 with DebugLogDiagnostics 15, DebugLogGates 1 and DebugLogWindow 5 is the vendored set, from LibKa0s v1.124.1). This page covers
+(DebugLog 24 with DebugLogDiagnostics 17, DebugLogGates 2 and DebugLogWindow 5 is the vendored set, from LibKa0s v1.129.0). This page covers
 only what PrettyChat adds on top.
 
 ## The console
@@ -61,7 +61,7 @@ Launcher descriptors, and `NS.Debug` itself to the Options one. The `Emitted by`
 | `Debug` | the library | `logging enabled` / `logging disabled`, at each flip of the flag, including the enable a diagnostics run makes when logging was off. The disable line is written ungated. |
 | `Init` | the library, from `core/DebugLogSetup.lua`'s summary | Once, right after `logging enabled`: version, schema, profile, then `, rejected events: <names>`, `, stood down: <holds>` and `, chat addons: <names>` when each applies. The last two carry what happened at load, while the flag was off. |
 | `Cmd` | `settings/Slash.lua`, and the library (`LibKa0s-Slash-1.0`) | **Host:** every `/pc` command, as typed (pipes doubled), with `(stood down: <holds>)` appended while any hold is taken; then a `<verb> refused: <guard>` line for each refusal of a verb the host owns: schema not ready, an unknown category, a category given to `reset`, an unknown format string, an unknown `test` or `debug` form. **Library** (Slash minor 18): one `refused <verb>[ <arg>]: <guard>` line after the command line for each refusal the dispatcher decides itself: a feature verb on a stood-down addon (`refused test: disabled`), an unknown verb, `get` / `set` / `reset` usage and not-found, a value that does not parse, a write the seam refused, a reset with no default, and the `profile` verb's unavailable, already-current, in-combat and unknown-profile refusals. |
-| `Set` | the schema write seam (`LibKa0s-Schema-1.0` through `settings/Schema.lua`), `core/PrettyChat.lua`, `modules/Override.lua` | Every setting write as `<path> = <value>`; a format string the signature gate refused, with both sequences; one line per bulk reset (`reset <scope>: N rows`), per profile copy and per profile reset (debug-logging-§10). |
+| `Set` | the schema write seam (`LibKa0s-Schema-1.0` through `settings/Schema.lua`), `core/PrettyChat.lua`, `modules/Override.lua` | Every setting write as `<path> = <value>`; a format string the signature gate refused, with both sequences (or the rule that refused it: `blank format`, `unrenderable format`); one line per bulk reset (`reset <scope>: N rows`), per profile copy and per profile reset (debug-logging-§10). |
 | `Profile` | `core/PrettyChat.lua` | A profile switch, with the strings it applied and restored. |
 | `Migrate` | `core/Database.lua` | The migration steps that ran, and stored keys pruned for having no schema row, once per pass. Silent when nothing ran or nothing was pruned. |
 | `Lifecycle` | the library (`LibKa0s-Lifecycle-1.0`), through `core/LifecycleSetup.lua` | One line per edge of the latch, before the arm runs: `stood down: added <key> (holds: <set>)` and `stood up: released <key> (holds: none)` (Lifecycle minor 3). A call that fires no edge writes nothing. `modules/Override.lua`'s arms write no line of their own. |
@@ -89,7 +89,7 @@ combat-boundary line itself is not steady state: each boundary is a real recompu
 ### Deliberately not traced
 
 - **Per-string work.** `ApplyStrings` returns its counts, and its callers put them on their own one
-  line. A line per global would be 79 lines a pass (debug-logging-§9).
+  line. A line per global would be one line for every overridden global, each pass (debug-logging-§9).
 - **Load-time work.** The snapshot, the latch armed from the stored path, panel registration and a
   migration step that fails. The flag is off at every load, so a line there could never land (the
   launcher's state lines are the exception: they wait in the at-enable queue). The `[Init]` tails

@@ -292,6 +292,68 @@ test("Skin seam: a skin write still lands while the addon is stood down", functi
     inst.NS.Schema.Set("General.enabled", true)
 end)
 
+-- ── the one-time skin notice ─────────────────────────────────────────────────────────────────
+--
+-- Characterization of NS.MaybeShowSkinNotice's answers, written before its combat retry moved to
+-- the library's O.SkinNoticeArm (LibKa0s v1.129.0, PCS-25), and held through the move. The
+-- stand-down cancel is tests/test_disabled.lua's disabled/4b.
+
+--- A live instance whose InCombatLockdown answers `state.combat`, with the notice unseen and
+--- unclaimed this session and no retry pending.
+local function noticeInstance(state)
+    local inst = ctx.loadAddon({ mock = function(m) m.InCombatLockdown = function() return state.combat end end })
+    inst.addon.db.global.skinNotice = nil
+    inst.env.LibStub("LibKa0s-Options-1.0").__noticeClaimed = nil
+    -- OnEnable may have asked in combat and armed a retry: cancel it through the host seam the
+    -- stand-down uses, so each case counts only what it arms itself.
+    inst.NS.CancelSkinNoticeRetry()
+    return inst
+end
+
+test("Skin notice: in combat repeated asks arm one retry, and the retry asks again once combat ends",
+function()
+    -- red under: a retry armed per ask (two timers), or a retry that re-arms out of combat.
+    local state = { combat = true }
+    local inst = noticeInstance(state)
+    local _, why = inst.NS.MaybeShowSkinNotice()
+    t.eq(why, "combat", "in combat the notice waits")
+    local _, again = inst.NS.MaybeShowSkinNotice()
+    t.eq(again, "combat")
+    t.eq(#inst.env.__timers(), 1, "two asks in combat arm exactly one retry")
+
+    t.eq(inst.env.__fireTimers(), 1, "a retry still in combat asks again")
+    t.eq(#inst.env.__timers(), 1, "and arms the next one")
+
+    state.combat = false
+    t.eq(inst.env.__fireTimers(), 1, "the retry after combat runs once")
+    t.eq(#inst.env.__timers(), 0, "and arms nothing more out of combat")
+    t.eq(inst.addon.db.global.skinNotice, inst.env.LibStub("LibKa0s-Options-1.0").SKIN_NOTICE_VERSION,
+        "the notice this addon claimed is recorded")
+end)
+
+test("Skin notice: stood down it shows nothing, and records a notice another addon claimed", function()
+    -- SG-L3: a seen record still silences the rest. red under: a stood-down ask that shows the
+    -- picker, arms a retry, or drops the record.
+    local state = { combat = false }
+    local inst = noticeInstance(state)
+    inst.NS.Schema.Set("General.enabled", false)
+    local Opt = inst.env.LibStub("LibKa0s-Options-1.0")
+    Opt.__noticeClaimed = Opt.SKIN_NOTICE_VERSION
+    local frame, why = inst.NS.MaybeShowSkinNotice()
+    t.nilv(frame, "no picker")
+    t.eq(why, "standdown")
+    t.eq(inst.addon.db.global.skinNotice, Opt.SKIN_NOTICE_VERSION, "the claimed notice is recorded")
+    t.eq(#inst.env.__timers(), 0, "and nothing is armed")
+    inst.NS.Schema.Set("General.enabled", true)
+end)
+
+test("Skin notice: without the library it answers unavailable", function()
+    local b = ctx.loadAddon({ skip = { "libs/LibKa0s/Core.lua" } })
+    local frame, why = b.NS.MaybeShowSkinNotice()
+    t.nilv(frame)
+    t.eq(why, "unavailable")
+end)
+
 -- ── the degraded arm ─────────────────────────────────────────────────────────────────────────
 
 local bare = ctx.loadAddon({ skip = { "libs/LibKa0s/Core.lua" } })
@@ -308,6 +370,17 @@ test("Skin seam: the degraded facade answers every name the live facade carries"
     -- nothing ignored: a vocabulary name the library adds fails here until the stub answers it.
     local inst = live()
     ctx.assertSurfaceParity(inst.NS.Skin, bare.NS.Skin, "Skin facade vs host stub", {})
+end)
+
+test("Skin seam: the degraded Escape wraps text as the live facade does", function()
+    -- Skin minor 19 (LibKa0s v1.129.0) added S.Escape to the facade. Parity sees the name only, so
+    -- this pins the bytes: the token's escape, the text, the reset, and the bare text for a token
+    -- with no copy. red under: a no-op stub, a missing |r, or nil for an unknown token.
+    local inst = live()
+    t.eq(bare.NS.Skin.Escape("pc.note", "x"), "|cffaaaaaax|r", "the degraded facade's Ka0s Default")
+    t.eq(inst.NS.Skin.Escape("pc.note", "x"), inst.NS.SkinEscape("pc.note") .. "x|r",
+        "the live facade: the client's default skin, as NS.SkinEscape reads it")
+    t.eq(bare.NS.Skin.Escape("pc.unknown", 7), "7", "no copy: the text alone")
 end)
 
 test("Skin seam: the degraded HudFont draws and MarkText answers a string", function()

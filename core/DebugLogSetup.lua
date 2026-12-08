@@ -235,7 +235,7 @@ NS.DebugLog = lib:New({
     -- bare window caption. `diagnostics` answers the host's sections at RUN time, because
     -- modules/Diagnostics.lua loads after this file; an install where it failed to load
     -- still writes the library's markers and identity header around no sections.
-    brandName   = "Ka0s Pretty Chat",
+    brandName   = NS.BRAND_NAME,
     diagnostics = function()
         return NS.Diagnostics and NS.Diagnostics.Sections and NS.Diagnostics.Sections() or {}
     end,
