@@ -30,7 +30,7 @@ Every file captures the addon namespace with the same idiom at the top, and take
 
 ```lua
 local _, NS = ...          -- every file that never reads the folder name
-local addonName, NS = ...  -- the eleven that do (see ARCHITECTURE.md)
+local addonName, NS = ...  -- every file that does (listed in ARCHITECTURE.md)
 ```
 
 Public surfaces are exposed on `NS`:
