@@ -774,11 +774,12 @@ function buildCategoriesBody(ctx)
     -- nothing change in chat and has no sentence to explain it has been misled by the
     -- page. It names both gates by their on-screen labels and says where they are
     -- (item 020, PRC-L05), and it stays static: a notice that comes and goes with
-    -- state is behavior, not layout, and was left out of 020 (PRC-L06, XC-34).
+    -- state is behavior, not layout, and was left out of 020 (PRC-L06, XC-34). The row gap
+    -- under it is TextRow's own (`gapBelow`, OptionsWidgets minor 47, LibKa0s#127), where a
+    -- hand AddSpacer of ROW_VSPACER stood.
     H.TextRow(ctx, NS.PanelEscape("pc.note")
         .. L["Messages are rewritten only while Enable PrettyChat is on and General visibility allows it (General page > Master controls)."]
-        .. Color.reset)
-    H.AddSpacer(scroll, H.ROW_VSPACER)
+        .. Color.reset, { gapBelow = true })
 
     buildCategoryBody(ctx, scroll, category, NS.Defaults[category])
 end

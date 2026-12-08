@@ -672,6 +672,24 @@ test("the page says its controls are read only while the master switch is on", f
     t.truthy(labels[1]:find(NS.Const.Color.gray, 1, true), "and it is still gray")
 end)
 
+test("the footnote stands one row gap off the controls under it, and no note sits flush", function()
+    -- LibKa0s#127 (kit revision 72's flushNotes): a note on a host-drawn control gets ROW_VSPACER
+    -- under it, once. The library records the spacers it makes; this mock's LibStub is a builder
+    -- the kit cannot read, so the predicate is handed over. red under: the gap dropped (a flush
+    -- note), or a hand AddSpacer kept beside TextRow's gapBelow (two spacers, 16 px).
+    local Opt = env.LibStub("LibKa0s-Options-1.0")
+    local isSpacer = Opt.__isSpacer
+    t.eq(#ctx.flushNotes(lootScroll, nil, isSpacer), 0, "no note sits flush on the control below it")
+    local kids, at = lootScroll.children, nil
+    for i, child in ipairs(kids) do
+        if child.type == "Label" and child.text and child.text:find("Master controls", 1, true) then at = i break end
+    end
+    t.truthy(at, "the footnote is on the page")
+    t.truthy(isSpacer(kids[at + 1]), "a library spacer follows it")
+    t.eq(kids[at + 1].height, NS.Helpers.ROW_VSPACER, "one row gap tall")
+    t.falsy(isSpacer(kids[at + 2]), "and only one")
+end)
+
 -- ---- item 020's words on this page (PRC-L07/L08/L09/L13/L14) --------------------
 --
 -- Wording and widths only: no row moved, and no key, default or behavior changed (the
