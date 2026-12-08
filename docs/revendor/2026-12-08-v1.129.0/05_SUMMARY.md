@@ -12,3 +12,4 @@ Written 2026-12-08 by RV-PrettyChat (Ka0sAddonsCommonTasks `docs/2026-12-08-COLL
 - Skipped or unreached: none.
 - Gates: after the re-vendor 724 passed, 0 failed, 1 skipped (both clients); after the last adoption 730 passed, 0 failed, 1 skipped under both clients; luacheck 0/0 in 73 files throughout; seed tests 21 passed. `docs/test-cases.md` and the README badge track each count.
 - Smoke owed (owner): RV-129 (a clean load on v1.129.0), STATE-8 (new), STATE-7 (again).
+- Record notes: PCS-25 is settled by `6135eea`, whose subject carried the ID in parentheses; this note's commit records it under its own ID. 01_DELTA's moved-file count was corrected from 41 to 40 in `63f61a0`, inside the run that wrote the bundle; any later correction goes in this file and leaves 01_DELTA as committed.
