@@ -59,12 +59,12 @@ sidebar stays *General · Categories · Profiles*. Only words change:
 
 | Step | What | Status | Commit |
 |---|---|---|---|
-| 1 | Plan (this file) | done | SR: settings rework P1-P4 (code, tests) |
+| 1 | Plan (this file) | done | ed6e0fa |
 | 2 | Rows: none move | done (no change) | n/a |
 | 3 | Hooks: none move | done (no change) | n/a |
 | 4 | Duplicates: none | done (no change) | n/a |
-| 5 | Words: P1, P2, P3, P4 in `locales/enUS.lua`, `settings/Schema.lua`, `settings/Panel.lua`; old keys removed; "General page >" grep clean | done | SR: settings rework P1-P4 (code, tests) |
-| 6 | Tests: assertions for P1-P4, the strip-order pin, `docs/test-cases.md` and the badge (731) | done | SR: settings rework P1-P4 (code, tests) |
-| 7 | Docs: settings-panel, smoke rows, README, ARCHITECTURE register row, debug, module-map, slash-dispatch | pending | |
-| 8 | Gate: luacheck 0/0, `lua tests/run.lua` and the forever profile 731/0/1, `pytest tools/seeds` 21 | done for step 5-6 | |
-| 9 | Finish: report | pending | |
+| 5 | Words: P1, P2, P3, P4 in `locales/enUS.lua`, `settings/Schema.lua`, `settings/Panel.lua`; old keys removed; "General page >" grep clean | done | ed6e0fa |
+| 6 | Tests: assertions for P1-P4, the strip-order pin, `docs/test-cases.md` and the badge (731) | done | ed6e0fa |
+| 7 | Docs: settings-panel, smoke rows (PANEL-7, PANEL-10, RESET-3 rewritten and pending; TEST-2, TEST-3, LOC-4 step paths), README, ARCHITECTURE (register row, slash paragraph), debug, module-map, scope, skins, slash-dispatch | done | SR: settings rework P1-P4 (docs, smoke rows) |
+| 8 | Gate: luacheck 0/0, `lua tests/run.lua` and the forever profile 731/0/1, `pytest tools/seeds` 21 | done, before each commit | ed6e0fa, SR: settings rework P1-P4 (docs, smoke rows) |
+| 9 | Finish: report | done | n/a |

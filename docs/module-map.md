@@ -113,7 +113,7 @@ PrettyChat:ResetString(category, globalName)  -- resets BOTH per-string rows (fo
 PrettyChat:ResetCategoriesPage()       -- the Categories page's Defaults: every message category's rows in ONE Schema.ResetRows batch ([Set] reset Categories: N rows)
 PrettyChat:ResetAll()                  -- counts the rows it will change (Schema.CountChangedRows), then db:ResetProfile() -- a PROFILE reset (options-ui-§12). OnProfileReset re-runs the migrations, re-applies every string, notifies the panel and logs the one [Set] reset profile line
 PrettyChat.CombatWatchState()         -- the combat watcher frame (nil until a combat-scoped mode is stored), its event list and whether the current state wants it armed; a read for the diagnostics report
-PrettyChat:Test(filter, sink)          -- prints a per-category Original-vs-Formatted block per string (ignores enable toggles); filter is nil | {kind="category", value=…} | {kind="formatstring", value=…}; sink defaults to NS.Print, and the General page's Test button passes the debug console's writer instead
+PrettyChat:Test(filter, sink)          -- prints a per-category Original-vs-Formatted block per string (ignores enable toggles); filter is nil | {kind="category", value=…} | {kind="formatstring", value=…}; sink defaults to NS.Print, and the General page's Test messages button passes the debug console's writer instead
 PrettyChat:ConfirmResetAll()           -- the ONE way into ResetAll: registers (first use only) and raises the PRETTYCHAT_RESET_ALL StaticPopup (settings/Panel.lua)
 PrettyChat:ConfirmResetCategories()    -- the Categories header Defaults: raises PRETTYCHAT_RESET_CATEGORIES, whose Accept runs ResetCategoriesPage (settings/Panel.lua)
 

@@ -23,7 +23,7 @@ works.
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 10 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string |
-| TEST-1 – 7 | Test preview | `/pc test` and the Test button, the filters, the report's one chat pointer |
+| TEST-1 – 7 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer |
 | RESET-1 – 13 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 28 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers |
@@ -215,10 +215,11 @@ Find the cause before changing anything; a fix that only makes the check pass is
   every addon). Result: pass (owner-marked 2026-10-10)
 - **PANEL-7. The General page.** Open General → two tabs, **Master controls** and then **Skin** (SKIN-2
   covers the second), in the same band and art as the Categories strip, and on Master controls: *Enable PrettyChat · General visibility*, then *Debug
-  console · Minimap button* on one line (the frameless packing, LibKa0s v1.77.0), then **Test** · **Reset all settings** on one row with Test on the
+  console · Minimap button* on one line (the frameless packing, LibKa0s v1.77.0), then **Test messages** · **Reset all settings** on one row with Test messages on the
   left. The paired controls sit at a true 50/50, and nothing but the strip is above them. **Fail:** no
-  strip; a tab named `General`; Test or Reset missing; Test and Reset on separate rows; the Skin tab
-  missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab.) Result: pass (owner-marked 2026-10-30)
+  strip; a tab named `General`; Test messages or Reset missing; the button reading a bare **Test**; Test messages and Reset on separate rows; the Skin tab
+  missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab.) Result: pending (amended
+  2026-12-09 by the settings rework, P1: the button reads *Test messages*; passed as first written, owner-marked 2026-10-30)
 - **PANEL-8. The Categories tab strip.** Open Categories → eight tabs in the order Loot, Currency,
   Money, Reputation, Experience, Honor, Tradeskill, Misc (the order `/pc list` and `/pc test` print).
   The selected tab reads as attached to the page and does not highlight on hover; the others do. Click
@@ -233,8 +234,11 @@ Find the cause before changing anything; a fix that only makes the check pass is
   height; each is the library's pool handing back a frame it did not finish dressing. Result: pass (owner-marked 2026-10-10)
 - **PANEL-10. The Categories footnote.** Open Categories → the first thing on every tab, above the
   *Enable <Category>* checkbox, is a gray line: "Messages are rewritten only while Enable PrettyChat is
-  on and General visibility allows it (General page > Master controls)." It is there on every tab
-  whatever the two switches say. Result: pass (owner, 2026-10-24)
+  on and General visibility allows it (General > Master controls)." It is there on every tab
+  whatever the two switches say. Hover *Enable Loot* → its tooltip ends "Needs Enable PrettyChat (General >
+  Master controls)."; hover the editor's *Rewrite this message* → "Needs Enable Loot."; hover *New* → "Needs
+  Rewrite this message.". Result: pending (amended 2026-12-09 by the settings rework, P2 and P4: the
+  location string and the dependent-row tails; passed as first written, owner, 2026-10-24)
 - **PANEL-11. The string list.** Categories ▸ Loot → below *Enable Loot*, a bordered two-pane box
   (AceGUI's `TreeGroup`, as in any AceConfig window). The 200px left pane lists 17 entries by friendly
   name in the curated order PANEL-23 spells out, and the selected one carries a highlight bar. The right pane holds one editor
@@ -485,12 +489,12 @@ Find the cause before changing anything; a fix that only makes the check pass is
   `test: N lines written to the debug console. Use Copy to share it.` (amended at AD-79-PC, LibKa0s#79).
   **Fail:** the report in chat (the sink was dropped), or no pointer line. Result: pending (amended
   2026-11-18; passed as first written, owner-marked 2026-10-10)
-- **TEST-2. The Test button.** General ▸ **Test** → the same report in the console, with only the one
+- **TEST-2. The Test messages button.** General ▸ **Test messages** → the same report in the console, with only the one
   `test: N lines written ...` pointer in chat, and the console's copy mark gives you all of it, as plain
   text. **Fail:** the console opens empty (the report was written before the window existed). Result:
   pending (amended 2026-11-18 at AD-79-PC; passed as first written, owner-marked 2026-10-10)
 - **TEST-3. The preview ignores the toggles.** Untick *Enable Loot*, `/pc test category Loot` → the Loot
-  block still prints with its `Formatted:` lines. Tick it again. `/pc disable`, then General ▸ **Test**
+  block still prints with its `Formatted:` lines. Tick it again. `/pc disable`, then General ▸ **Test messages**
   → the report still writes, and its second line is `(addon is currently disabled — these formats
   aren't being applied to live chat)`. `/pc enable`. Result: pass (owner-marked 2026-10-10)
 - **TEST-4. The category filter.** `/pc test all` → the same as bare `/pc test`.
@@ -530,12 +534,15 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   `/pc get Loot.LOOT_ITEM_SELF.enabled` → `true`, `.format` → the default. **Fail:** the checkbox stays
   unticked; the `disabledStrings` clear regressed. Result: pass (owner, 2026-10-24)
 - **RESET-3. The Categories Defaults button asks, then covers every tab.** Edit a Loot format, untick a
-  Loot string and edit a Money format. On Loot click the header **Defaults** → a popup: *Reset the
-  strings on every category tab to their defaults? Your edits in every category are discarded.*
+  Loot string and edit a Money format. On Loot click the header **Defaults** → a popup: *Restore every
+  category tab to its defaults? Each category's Enable switch, and every message's Rewrite this message
+  tick and format, go back to how they shipped. Your edits in every category are discarded.*
   **No** → every edit stays. Click **Defaults** again, **Yes** → Loot and Money both revert;
-  `/pc list Loot` and `/pc list Money` read all defaults. Hovering Defaults reads "Reset the
-  strings on every category tab to their defaults." **Fail:** Money keeps its edit (the handler narrowed
-  to the visible tab). Result: pass (owner-marked 2026-10-10)
+  `/pc list Loot` and `/pc list Money` read all defaults. Hovering Defaults reads "Restore every
+  category tab to its defaults: each category's Enable switch, and every message's Rewrite this message
+  tick and format." **Fail:** Money keeps its edit (the handler narrowed to the visible tab). Result:
+  pending (amended 2026-12-09 by the settings rework, P3: the popup and tooltip wording; passed as first
+  written, owner-marked 2026-10-10)
 - **RESET-4. The Settings window's footer control does the same.** Set the RESET-3 edits up again and
   use the Blizzard Settings window's own footer defaults control → Blizzard's own confirmation, once,
   and accepting it gives the same result as RESET-3 with no second PrettyChat popup. **Fail:** nothing
@@ -1261,7 +1268,7 @@ an error, an artifact, or the wrong original.
   signature); a literal `%s`, `%d` or `%1$s` left in a line (a conversion nothing filled, or a
   positional form the override does not carry); a line in the client's own sentence while its category
   is enabled (see LOC-4). Result: pass (owner-marked 2026-10-10)
-- **LOC-4. Globals this client does not define.** General ▸ **Test** and scan every `Original:` line →
+- **LOC-4. Globals this client does not define.** General ▸ **Test messages** and scan every `Original:` line →
   none reads the gray `(original not available)`. **Fail:** any `Original:` line that reads
   `(original not available)`; the panel's Original box shows the same placeholder for that string. It
   does not crash: the override writes a global nothing reads, silently, while the panel shows it
