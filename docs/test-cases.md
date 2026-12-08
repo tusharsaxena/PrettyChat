@@ -171,7 +171,7 @@ Total.
 - note and cmd wrap text in the documented slash colors
 - RunAct calls onRaise once, then re-raises with the original stack
 
-### test_locale.lua (13)
+### test_locale.lua (14)
 
 - NS.L is published as a table
 - an unknown key falls back to itself verbatim
@@ -186,6 +186,7 @@ Total.
 - every recorded residue literal is still unrouted in the file that names it
 - the excluded data table holds only row labels and default format strings
 - every printed literal in the report and slash files is an L key, syntax or residue
+- the brand name is one literal in shipped source, and no addonName is hand-typed
 
 ### test_defaults.lua (18)
 
@@ -891,7 +892,7 @@ Total.
 | test_layers.lua | 4 |
 | test_mediasetup.lua | 11 |
 | test_util.lua | 8 |
-| test_locale.lua | 13 |
+| test_locale.lua | 14 |
 | test_defaults.lua | 18 |
 | test_schema.lua | 49 |
 | test_render.lua | 12 |
@@ -927,4 +928,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **721** |
+| **Total** | **722** |

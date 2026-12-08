@@ -87,7 +87,7 @@ local DEFAULT = "ka0s"
 -- The client's default skin (LibKa0s v1.94.0, Skin minor 18; skinning-§2): WoW Forever on the Forever
 -- client, Ka0s Default on Retail. defaults/Profile.lua stores it, and a profile with no skin reads it.
 NS.DEFAULT_SKIN = (Skin and type(Skin.DefaultSkin) == "function") and Skin:DefaultSkin() or DEFAULT
-local LABEL = "Ka0s Pretty Chat"
+local LABEL = NS.BRAND_NAME
 
 -- This addon's owner tokens (skinning-§1; Ka0sAddonsCommonTasks docs/2026-10-29-SKINNING_ROLLOUT/
 -- gap PC-G2, decisions X1, X2 and X12). The settings pages and the tooltip lines PrettyChat writes

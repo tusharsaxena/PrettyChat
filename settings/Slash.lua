@@ -166,7 +166,7 @@ local lib = LibStub and LibStub("LibKa0s-Slash-1.0", true)
 -- The plain-text `Ka0s <Name>` both arms name the addon by: the live descriptor's
 -- `brandName` and the degraded DisabledLine's subject. One local, so the two lines
 -- cannot disagree about whose addon is disabled.
-local BRAND_NAME = "Ka0s Pretty Chat"
+local BRAND_NAME = NS.BRAND_NAME
 
 -- The verbatim bytes of LibKa0s-Slash-1.0's `lib.DISABLED_LINE_FORMAT` (the em dash
 -- is \226\128\148). The ONE library string the degraded stub may carry

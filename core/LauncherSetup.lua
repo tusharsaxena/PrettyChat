@@ -146,7 +146,7 @@ if Launcher then
         -- LibDBIcon keys the saved position by, which a player reads nowhere as
         -- prose. Two fields, two jobs; without this one the library would fall
         -- back to "PrettyChat", which is the folder, not the product.
-        label = "Ka0s Pretty Chat",
+        label = NS.BRAND_NAME,
 
         icon = ICON_PATH,
 

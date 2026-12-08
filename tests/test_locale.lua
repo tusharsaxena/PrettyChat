@@ -259,19 +259,14 @@ local RESIDUE = {
      "a font FACE name: the v3 migration's successor key for the deleted Ka0s Friz Quadrata TT (R3-FRIZ)"},
     {"core/Constants.lua", "JetBrains Mono",
      "a font FACE name — an identifier LibSharedMedia and the console descriptor match on"},
-    {"settings/OptionsSetup.lua", "Ka0s Pretty Chat",
-     "the addon's brand name, and a LibKa0s descriptor field besides (see below)"},
-    {"core/LauncherSetup.lua", "Ka0s Pretty Chat",
-     "the same brand name, handed to LibKa0s-Launcher-1.0 as the broker object's "
-     .. "`label` — what a broker display prints beside the icon"},
-    {"settings/Slash.lua", "Ka0s Pretty Chat",
-     "the same brand name again, handed to LibKa0s-Slash-1.0 as `brandName` — the "
-     .. "subject of slash-commands-§7's one refusal line. Deliberately the SAME "
-     .. "string as the launcher's `label`, which is why it is a literal in both "
-     .. "places rather than a key: launcher-§1 forbids escape sequences in that "
-     .. "field, and that is what makes it safe to drop into a colored line. The "
-     .. "sentence around it is the COLLECTION'S and never this addon's, so it is "
-     .. "the library's `lib.DISABLED_LINE_FORMAT` and reaches no locale table"},
+    {"core/Constants.lua", "Ka0s Pretty Chat",
+     "the addon's brand name, NS.BRAND_NAME, typed once (PCS-19) and handed to LibKa0s "
+     .. "descriptors: the panel's `parentTitle`, the launcher's and the skin owner's "
+     .. "`label`, and `brandName` for LibKa0s-Slash-1.0 (the subject of slash-commands-§7's "
+     .. "one refusal line) and LibKa0s-DebugLog-1.0 (both diagnostics report markers, "
+     .. "debug-logging-§14). launcher-§1 forbids escape sequences in it, which is what makes "
+     .. "it safe to drop into a colored line; the sentence around it is the COLLECTION'S "
+     .. "`lib.DISABLED_LINE_FORMAT` and reaches no locale table"},
     {"settings/Slash.lua", "%s is disabled \\226\\128\\148 enable it with |cFFFFFF00%s|r",
      "the degraded Slash stub's verbatim copy of LibKa0s-Slash-1.0's "
      .. "`lib.DISABLED_LINE_FORMAT`, the ONE library string slash-commands-§1 lets a "
@@ -291,17 +286,10 @@ local RESIDUE = {
      .. "addon answers a verb it cannot run without the library in one sentence"},
     {"core/DebugLogSetup.lua", "Pretty Chat",
      "the same brand name, handed to LibKa0s-DebugLog-1.0 as its window title"},
-    {"core/SkinSetup.lua", "Ka0s Pretty Chat",
-     "the same brand name, handed to LibKa0s-Skin-1.0 as the owner's `label`, which the "
-     .. "Skin tab's copy confirmation and the EllesmereUI provider name the addon by"},
     {"core/SkinSetup.lua", "Ka0s Default",
      "the name of LibKa0s-Skin-1.0's first skin, a proper name the library registers and "
      .. "draws itself; this copy is only the degraded skin row's one value, read when the "
      .. "library is absent and no Skin tab is drawn"},
-    {"core/DebugLogSetup.lua", "Ka0s Pretty Chat",
-     "the plain-text brand again, handed to LibKa0s-DebugLog-1.0 as `brandName`, which "
-     .. "both diagnostics report markers carry (debug-logging-§14). The same string as "
-     .. "Slash's `brandName` and the launcher's `label`, for the same reason"},
     {"core/DebugLogSetup.lua", "Debug console",
      "a descriptor field crossing to LibKa0s. NS.L must never be handed to a library "
      .. "descriptor as its `L` (LibKa0s README.md, 'The L trap'); a translator restores these "
@@ -500,4 +488,27 @@ test("every printed literal in the report and slash files is an L key, syntax or
     t.truthy(seen > 20, ("the fence read %d printed literals; a blind scan must not pass"):format(seen))
     t.truthy(#bad == 0, "printed to the player but neither an L key nor recorded residue:\n  "
         .. table.concat(bad, "\n  "))
+end)
+
+-- PCS-19: the brand is typed once. `NS.BRAND_NAME` (core/Constants.lua, which loads
+-- before every file that hands the brand to a LibKa0s descriptor) is the one
+-- literal; the launcher's label, the skin owner's label, the console's and the
+-- slash library's brandName and the panel's parentTitle all read it. And no
+-- shipped file hands a library a hand-typed folder name: `addonName` is the
+-- file's first vararg (core/EnvSetup.lua, "Why the library has to be told our name").
+test("the brand name is one literal in shipped source, and no addonName is hand-typed", function()
+    local hits, typedNames = {}, {}
+    for _, rel in ipairs(L_CONSUMERS) do
+        local body = assert(readFile(ctx.root .. "/" .. rel), rel .. " is unreadable")
+        for _, lit in ipairs(scanLiterals(body)) do
+            if lit.text == "Ka0s Pretty Chat" then hits[#hits + 1] = ("%s:%d"):format(rel, lit.line) end
+            if lit.text == "PrettyChat" and lit.statement:match("addonName%s*=%s*$") then
+                typedNames[#typedNames + 1] = ("%s:%d"):format(rel, lit.line)
+            end
+        end
+    end
+    t.eq(#hits, 1, "one brand literal, not " .. #hits .. ": " .. table.concat(hits, ", "))
+    t.truthy(hits[1] and hits[1]:find("^core/Constants%.lua:"), "and it is core/Constants.lua's")
+    t.eq(NS.BRAND_NAME, "Ka0s Pretty Chat", "published as NS.BRAND_NAME")
+    t.eq(#typedNames, 0, "a hand-typed addonName: " .. table.concat(typedNames, ", "))
 end)

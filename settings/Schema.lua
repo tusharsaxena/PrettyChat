@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 
 -- settings/Schema.lua — NS.Schema, the settings schema: the category order, one row per
 -- setting, and the helpers the panel, /pc and the reset paths drive those rows through.
@@ -124,7 +124,7 @@ end
 local MASTER_SPEC = {
     prefix    = "",
     page      = "General",
-    addonName = "PrettyChat",
+    addonName = addonName,
     frameless = true,
     -- The stored paths this addon already ships, kept verbatim. A composer must
     -- change what is DECLARED and how it is laid out, never what is stored — so

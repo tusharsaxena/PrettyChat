@@ -292,7 +292,7 @@ end
 -- beside NS.Helpers.EnsureScroll, and a suite that swaps a member out to spy on it
 -- must be swapping the one the library's own callers see.
 NS.Helpers = lib:New({
-    parentTitle = "Ka0s Pretty Chat",
+    parentTitle = NS.BRAND_NAME,
 
     -- The main canvas gains a frame name, where settings/Panel.lua deliberately left
     -- every panel anonymous. That comment was right about sub-pages and wrong about
