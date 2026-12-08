@@ -38,7 +38,7 @@ local addonName, NS = ...
 -- SyncCombatWatch, which reads this latch), and every `_G[GLOBALNAME]` override
 -- restored to this client's pristine value, and the first-run skin picker taken down unmarked if it
 -- is up or queued (core/SkinSetup.lua's NS.HideSkinPicker), and the one timer this addon arms, the skin
--- notice's combat retry (a C_Timer.NewTimer handle), canceled (NS.CancelSkinNoticeRetry). There is
+-- notice's combat retry (the C_Timer.NewTimer O.SkinNoticeArm arms), canceled (NS.CancelSkinNoticeRetry). There is
 -- nothing else — this addon arms no AceTimer, no C_Timer ticker and no OnUpdate, it registers no message and no
 -- bucket, it draws no display frame (it is `frameless`; its display IS the chat text),
 -- and it installs no hook, secure or otherwise. It also performs NO secure or

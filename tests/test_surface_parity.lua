@@ -208,8 +208,9 @@ test("the Options stub carries the whole live surface", function()
         IconChooserStandUp       = true,
         IconChooserIsStoodDown   = true,
         -- OptionsSkinPickerQueue minor 2 (LibKa0s v1.129.0): the skin notice's combat retry.
-        -- Nothing in this addon calls it yet (`grep -rn SkinNoticeArm core settings modules` is
-        -- empty), so no degraded caller reaches it; a stub copy would be a second retry timer.
+        -- core/SkinSetup.lua's NS.MaybeShowSkinNotice asks for it only behind a type check and
+        -- answers nil, "unavailable" without it, so no degraded caller reaches it; a stub copy
+        -- would be a second retry timer the library could not cancel.
         SkinNoticeArm            = true,
         -- `__print` USED to need an entry here, added at v1.27.0 with the library's
         -- own comment at O.__print saying a degradation stub does not mirror it

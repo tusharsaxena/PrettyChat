@@ -377,19 +377,18 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
--- THE ONE TIMER THIS ADDON ARMS. The retry is a C_Timer.NewTimer handle, not a C_Timer.After,
--- because a stand-down must leave nothing armed (slash-commands-§7): PrettyChat.StandDown calls
--- NS.CancelSkinNoticeRetry first, so a retry never fires on a disabled addon (PCS-1).
-local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeTimer = nil
+-- switch never shows it twice. In combat nothing is claimed; it asks again every 5 seconds until combat ends.
+-- THE ONE TIMER THIS ADDON ARMS, and since LibKa0s v1.129.0 the library arms it: O.SkinNoticeArm
+-- (OptionsSkinPickerQueue minor 2, PCS-25) owns the cancelable combat retry this file used to
+-- hand-roll (PCS-1's C_Timer.NewTimer). A stand-down must leave nothing armed (slash-commands-§7):
+-- PrettyChat.StandDown calls NS.CancelSkinNoticeRetry first, which is the handle's Cancel, and a
+-- retry that fires stood down does nothing at all. The handle is built on the first ask, when the
+-- library is known to be present; without it the ask answers nil, "unavailable".
+local notice = nil
 
 --- Cancel the pending combat retry, if one is armed. Called by the stand-down.
 function NS.CancelSkinNoticeRetry()
-    if noticeTimer then
-        noticeTimer:Cancel()
-        noticeTimer = nil
-    end
+    if notice then notice.Cancel() end
 end
 
 local function noticeGlobal()
@@ -402,23 +401,15 @@ local noticeStore = {
     set = function(v) local g = noticeGlobal(); if g then g.skinNotice = v end end,
 }
 
+--- Ask for the notice. A stood-down addon shows nothing, but a seen record still silences the rest
+--- (SG-L3): the library records a notice another addon claimed and answers nil, "standdown".
 function NS.MaybeShowSkinNotice()
     local O = NS.Helpers
-    if not (O and type(O.SkinNotice) == "function" and noticeGlobal()) then return nil, "unavailable" end
-    if NS.IsStoodDown and NS.IsStoodDown() then
-        -- A stood-down addon shows nothing, but a seen record still silences the rest (SG-L3).
-        O.SkinNotice(nil, noticeStore, true)
-        return nil, "standdown"
-    end
-    local spec = NS.SkinPickerSpec()
-    local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeTimer and type(_G.C_Timer) == "table" and _G.C_Timer.NewTimer then
-        noticeTimer = _G.C_Timer.NewTimer(NOTICE_RETRY, function()
-            noticeTimer = nil
-            NS.MaybeShowSkinNotice()
-        end)
-    end
-    return frame, why
+    if not (O and type(O.SkinNoticeArm) == "function" and noticeGlobal()) then return nil, "unavailable" end
+    notice = notice or O.SkinNoticeArm(function() return NS.SkinPickerSpec() end, noticeStore, {
+        isStoodDown = function() return (NS.IsStoodDown and NS.IsStoodDown()) and true or false end,
+    })
+    return notice.Ask()
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker
