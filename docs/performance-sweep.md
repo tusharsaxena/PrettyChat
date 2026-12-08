@@ -6,7 +6,9 @@ summarizes and the `performance-§12` row of
 whole-repo sweep that proves criterion (a), and the one load-time cost that was measured and removed.
 Moved here from `performance.md` so that page fits one screen (`documentation-§3`); the prose moved
 verbatim. The result block below was last re-taken on 2026-12-08, on the LibKa0s v1.124.1 tree, by running
-the command, in the commit that made the skin notice's retry cancelable (PCS-1).
+the command, in the commit that made the skin notice's retry cancelable (PCS-1); the four
+`tests/test_override.lua` lines were re-taken the same day when PCS-22 peeled that file's report
+cases into `tests/test_override_report.lua`, which matches nothing.
 
 ## The sweep — criterion (a), proven rather than asserted
 
@@ -70,10 +72,10 @@ tests/test_libka0s.lua:875:    t.eq(Util.SafeRegisterEvents(frame, events, nil, 
 tests/test_libka0s.lua:877:    t.falsy(Util.SafeRegisterEvent(frame, "PLAYER_REGEN_DISABLED"), "one name answers false with no list")
 tests/test_libka0s.lua:878:    t.truthy(Util.SafeRegisterUnitEvent(frame, "UNIT_HEALTH", rejected, "player"), "the unit form registers")
 tests/test_libka0s.lua:879:    t.falsy(Util.SafeRegisterUnitEvent(frame, "PLAYER_REGEN_DISABLED", rejected, "player"),
-tests/test_override.lua:258:-- Both names go through NS.Util.SafeRegisterEvents (LibKa0s-Core), so a name the
-tests/test_override.lua:262:-- A fresh instance whose client refuses `name` at the frame's RegisterEvent and,
-tests/test_override.lua:291:test("IsEventValid rejects a name without calling RegisterEvent", function()
-tests/test_override.lua:303:    t.nilv(live.PLAYER_REGEN_ENABLED, "the gated name never reached RegisterEvent")
+tests/test_override.lua:231:-- Both names go through NS.Util.SafeRegisterEvents (LibKa0s-Core), so a name the
+tests/test_override.lua:235:-- A fresh instance whose client refuses `name` at the frame's RegisterEvent and,
+tests/test_override.lua:264:test("IsEventValid rejects a name without calling RegisterEvent", function()
+tests/test_override.lua:276:    t.nilv(live.PLAYER_REGEN_ENABLED, "the gated name never reached RegisterEvent")
 tests/test_panel_categories.lua:319:-- red under: dropping the C_Timer.After, or scheduling it per render without the
 tests/test_surface_parity.lua:111:        SafeRegisterEvent     = instance.NS.Util.SafeRegisterEvent,
 tests/test_surface_parity.lua:112:        SafeRegisterUnitEvent = instance.NS.Util.SafeRegisterUnitEvent,

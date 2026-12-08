@@ -143,6 +143,9 @@ Kit.run{
         "test_render",
         "test_apply",
         "test_override",
+        -- The Test preview engine's report, peeled out of test_override by PCS-22 to keep
+        -- both files out of layout-§1's 1000-1500 band. Straight after it, the same seam.
+        "test_override_report",
         "test_database",
         "test_lifecycle",
         "test_debuglog",

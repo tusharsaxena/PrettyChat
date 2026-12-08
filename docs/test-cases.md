@@ -290,7 +290,7 @@ Total.
 - ResetString clears both the custom format and the per-string disable
 - the Tradeskill format is the one that reaches _G for LOOT_ITEM_CREATED_SELF
 
-### test_override.lua (51)
+### test_override.lua (31)
 
 - GetStringValue falls back to the defaults table until overridden
 - IsAddonEnabled treats an absent flag as default-true
@@ -323,6 +323,9 @@ Total.
 - a reset list with no eligible row logs nothing and returns 0
 - a reset counts a row by read-back: General.enabled stored false counts 1
 - a visibility equal to the default stores nothing at all
+
+### test_override_report.lua (20)
+
 - Test prints a header, a per-category block, and a counted footer
 - Test writes every line to the sink it is given, and nothing to chat
 - Test previews the Blizzard original from the OnEnable snapshot
@@ -898,7 +901,8 @@ Total.
 | test_schema.lua | 49 |
 | test_render.lua | 12 |
 | test_apply.lua | 11 |
-| test_override.lua | 51 |
+| test_override.lua | 31 |
+| test_override_report.lua | 20 |
 | test_database.lua | 30 |
 | test_lifecycle.lua | 12 |
 | test_debuglog.lua | 33 |

@@ -103,7 +103,7 @@ is no second list and no client branch. What reopens it: a string missing or rew
 in game (LOC-4's `(original not available)` placeholder, or a `/pc test` `Original:` line that differs
 from Retail's). A string the client does not define is already tolerated: `SnapshotOriginals` records it
 as nil and `ApplyStrings` restores it to nil (PC-R-07, pinned by `tests/test_apply.lua` and
-`tests/test_override.lua`).
+`tests/test_override_report.lua`).
 
 Character names on Forever can be two words ("Traxex Silentshot"). PrettyChat only rewrites format
 strings and never parses a name, so a name flows through its `%s` unchanged on either client.
@@ -388,10 +388,11 @@ reach are reasoned in [global-strings.md](./global-strings.md#the-cap-exemption)
 turns the suite red, and so does a row for a file that has fallen back under the cap or been
 deleted. The figure in that column is a measurement, not a claim about today.
 
-**The 1000-1500 band is on notice, not in breach.** Measured 2026-12-08, one file is in it:
-`tests/test_override.lua` (1003). Earlier occupants left by pure-move peels: `settings/Schema.lua`
-(`FX-PC-SIZE`, into `settings/SchemaStub.lua` and `settings/SchemaSkin.lua`) and `tests/test_panel.lua`
-(into `tests/test_panel_categories.lua` and `tests/panel_fixture.lua`). The generated chunks are cut
+**The 1000-1500 band is on notice, not in breach.** Measured 2026-12-08, no file is in it. Every
+occupant so far left by a pure-move peel: `settings/Schema.lua` (`FX-PC-SIZE`, into
+`settings/SchemaStub.lua` and `settings/SchemaSkin.lua`), `tests/test_panel.lua` (into
+`tests/test_panel_categories.lua` and `tests/panel_fixture.lua`) and `tests/test_override.lua` (1003,
+PCS-22: its `Test` preview-engine cases into `tests/test_override_report.lua`). The generated chunks are cut
 by entry count to stay under 1000 (PC-49), so a regeneration cannot walk them into the band. Nothing
 in the band needs a disposition until it crosses.
 
