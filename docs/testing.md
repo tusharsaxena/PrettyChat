@@ -38,7 +38,7 @@ tests/
   prose_waivers.lua  -- the per-file, per-word waivers the kit's prose gate reads
   loader.lua         -- the instance factory: both load lists derived + per-call isolation
   wow_mock.lua       -- a thin EXTENDER over tests/_kit/mock_base.lua
-  mock_menu.lua      -- a fake MenuUtil for the launcher's right-click menu, modeled on LibKa0s's own
+  mock_menu.lua      -- a fake MenuUtil for the launcher's right-click menu, modeled on LibKa0s's own; checkboxes and action buttons
   panel_fixture.lua  -- the panel helpers test_panel.lua and test_panel_categories.lua both call
   skin_surfaces.lua  -- the painted surfaces the kit's skin-switch test flips (Kit.skinSwitch)
   settings_snapshot.lua -- every stored setting path and its default, pinned (test_schema.lua reads it)

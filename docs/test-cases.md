@@ -469,9 +469,10 @@ Total.
 - Launcher: DEGRADED — LibDataBroker present, LibDBIcon absent: the plugin, no button
 - Launcher: DEGRADED — no LibKa0s at all: no launcher, and the row survives
 
-### test_launcher_skin_entry.lua (1)
+### test_launcher_skin_entry.lua (2)
 
-- launcher descriptor passes openSkinPicker, which runs the skin verb
+- Launcher: the menu's Open skin selector entry runs NS.RunSkinVerb once
+- Launcher: Open skin selector is grayed while disabled and runs nothing
 
 ### test_slash.lua (54)
 
@@ -899,7 +900,7 @@ Total.
 | test_lifecycle.lua | 12 |
 | test_debuglog.lua | 33 |
 | test_launcher.lua | 40 |
-| test_launcher_skin_entry.lua | 1 |
+| test_launcher_skin_entry.lua | 2 |
 | test_slash.lua | 54 |
 | test_disabled.lua | 16 |
 | test_diagnostics.lua | 18 |
@@ -925,4 +926,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **719** |
+| **Total** | **720** |
