@@ -263,7 +263,8 @@ on purpose. The whole account, with the rulings behind each part, is [skins.md](
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`). Frozen and
 generated directories are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`,
-`docs/seed-research/` (one bundle per seed-validation run, [validate-seeds.md](./validate-seeds.md)).
+`docs/seed-research/` (one bundle per seed-validation run, [validate-seeds.md](./validate-seeds.md)),
+`docs/test-sim/` (one bundle per test and sim mode re-look: inventory, coverage, fix list and plan).
 
 Audits and reviews are the dated bundles under [audits/](./audits/) and [reviews/](./reviews/), newest
 last by name, each recording the standard version it was run against. Re-audit with

@@ -9,7 +9,7 @@
 --
 -- THIS ADDON DRAWS NO SAMPLE PERSON. `/pc test` and the Categories page's Preview render each
 -- format string with one placeholder per conversion class (modules/Override.lua, CLASS_SAMPLE:
--- the bare word "Sample" for every `%s`, 42 for an integer, 1.5 for a float). A `%s` there may be
+-- the bare word "Sample" in a link's green for every `%s`, 42 for an integer, 1.5 for a float). A `%s` there may be
 -- a player, an item or a zone, and the walk cannot tell which, so the placeholder names nobody.
 -- The guard keeps it that way: no `Sample*` or `Mock*` name literal (the convention's shape, a
 -- capitalized word starting "Sample" or "Mock" and then lower-case letters: `Samplehunter`,
@@ -94,6 +94,6 @@ test("sample names: the format preview's string placeholder is the bare word, na
     -- zones too), or a placeholder that drifts onto the convention's name shape.
     local inst = ctx.loadAddon()
     local rendered = inst.NS.RenderSample("%s receives loot: %s.")
-    t.eq(rendered, "Sample receives loot: Sample.", "every %s renders the class placeholder")
+    t.eq(rendered, "|cff1eff00Sample|r receives loot: |cff1eff00Sample|r.", "every %s renders the class placeholder")
     t.eq(#namesIn(rendered), 0, "and the placeholder is no sample person's name")
 end)

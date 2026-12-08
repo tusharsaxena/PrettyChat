@@ -261,7 +261,7 @@ Total.
 - seam, library absent: a category reset and the format gate still work
 - the stored setting paths and their defaults match the pinned snapshot
 
-### test_render.lua (12)
+### test_render.lua (13)
 
 - renders basic %s + %d and collapses %% escapes
 - positional %n$s formats degrade gracefully under stock Lua
@@ -271,6 +271,7 @@ Total.
 - upper-case conversions are typed from their lower-case form
 - flags, width and precision are parsed, not mistaken for arguments
 - multiple conversions are filled in order
+- a %s brings its own color and reset, as a live link does (TS-1)
 - a format with no conversions renders as itself
 - %% is not mistaken for a conversion next to a real one
 - a non-string format is rejected like an empty one
@@ -907,7 +908,7 @@ Total.
 | test_locale.lua | 14 |
 | test_defaults.lua | 18 |
 | test_schema.lua | 49 |
-| test_render.lua | 12 |
+| test_render.lua | 13 |
 | test_apply.lua | 11 |
 | test_override.lua | 31 |
 | test_override_report.lua | 20 |
@@ -941,4 +942,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **731** |
+| **Total** | **732** |

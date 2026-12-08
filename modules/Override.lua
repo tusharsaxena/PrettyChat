@@ -527,8 +527,16 @@ local CONVERSION_CLASS = {
 }
 
 -- One placeholder per class, for the Preview.
+--
+-- THE STRING SLOT BRINGS ITS OWN COLOR AND RESET. Live, a `%s` most often
+-- receives an item or currency link, which carries its quality color and closes
+-- it with its own `|r`; a player's color written before the slot does not run
+-- on past it. The bare word previewed the opposite, so the placeholder is the
+-- word in uncommon-quality green, closed the same way (TS-1). It is still the
+-- bare word: it claims no link shape and names nobody, so it is valid in a
+-- person slot too and on both clients.
 local CLASS_SAMPLE = {
-    string = "Sample",
+    string = "|cff1eff00Sample|r",
     int    = 42,
     float  = 1.5,
 }

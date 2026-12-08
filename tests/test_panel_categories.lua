@@ -558,7 +558,7 @@ test("the Preview box renders the live format with sample arguments", function()
     local preview = block.preview
     block.new:Fire("OnEnterPressed", "You got %s x%d")
     t.eq(preview.text, NS.RenderSample("You got %s x%d"), "preview matches the shared renderer")
-    t.eq(preview.text, "You got Sample x42", "with the documented placeholder values")
+    t.eq(preview.text, "You got |cff1eff00Sample|r x42", "with the documented placeholder values")
 
     -- Back to the first row, which is the block every case below reads.
     addon:ResetAll()

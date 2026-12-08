@@ -94,6 +94,11 @@ Kit.skinValues = {
         { file = "core/Constants.lua", substring = 'green  = "|cff40ff40"', why = CHAT_ESCAPES, cause = "L13" },
         { file = "core/Constants.lua", substring = 'listHead = "|cff33ff99"', why = CHAT_ESCAPES, cause = "L13" },
         { file = "core/Constants.lua", substring = 'azure    = "|cff3399ff"', why = CHAT_ESCAPES, cause = "L13" },
+        -- The Preview's string placeholder stands in for an item or currency link, so it wears the
+        -- game's uncommon-quality green and closes with its own reset (docs/test-sim/2026-12-09, TS-1).
+        { file = "modules/Override.lua", substring = 'string = "|cff1eff00Sample|r"',
+          why = "the Preview's stand-in for a link's own quality color, which the game owns and no skin reaches",
+          cause = "TS-1" },
     },
 }
 

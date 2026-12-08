@@ -43,5 +43,5 @@ None. Both rows are taken; nothing was dropped.
 
 | Fix | Status | Commit |
 |---|---|---|
-| TS-1 | pending | |
+| TS-1 | done | `TS: TS-1, a %s previews in a link's color with its own reset` |
 | TS-2 | pending | |
