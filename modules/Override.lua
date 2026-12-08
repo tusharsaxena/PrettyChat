@@ -329,6 +329,9 @@ end
 -- on purpose: inside a settings write they belong to that write's own [Set] line
 -- (Batch above).
 function PrettyChat.StandDown()
+    -- The one timer this addon arms, the skin notice's combat retry, goes first: a retry that
+    -- fired on a disabled addon would record the notice in db.global.skinNotice (PCS-1).
+    if NS.CancelSkinNoticeRetry then NS.CancelSkinNoticeRetry() end
     PrettyChat.Reapply()
     -- The first-run skin picker is a frame this addon shows: it goes down unmarked, so it comes
     -- back on the next login the addon stands up for (core/SkinSetup.lua).

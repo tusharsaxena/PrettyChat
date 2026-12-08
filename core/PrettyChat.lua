@@ -271,9 +271,10 @@ function PrettyChat:OnEnable()
 
     -- The first-run skin picker (owner ruling O3, core/SkinSetup.lua), on a profile that has not
     -- closed it: after the latch has its answer, so a stood-down addon shows nothing, and after
-    -- the panels are registered, so its gear can open the Skin tab. Not deferred and not held
-    -- through combat: this addon arms no timer and registers no event of its own, so a login in
-    -- combat skips it and the next one shows it.
+    -- the panels are registered, so its gear can open the Skin tab. The first-run picker is not
+    -- deferred and not held through combat: a login in combat skips it and the next one shows it.
+    -- The one-time skin notice alone retries through combat, on the one timer this addon arms,
+    -- which the stand-down cancels (core/SkinSetup.lua, PCS-1).
     if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
     -- No boot-summary debug line here: the session-only debug flag is off at load, so it
     -- would never render. The self-identifying [Init] summary rides the DebugLog:SetEnabled

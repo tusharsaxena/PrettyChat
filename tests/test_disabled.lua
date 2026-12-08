@@ -223,6 +223,29 @@ test("disabled/4: no timer, ticker or OnUpdate is left armed", function()
     t.eq(#regSet(i.env), 0, "nor does it re-register anything")
 end)
 
+-- red under: C_Timer.After retry (the one-time skin notice's combat retry was an
+-- uncancelable C_Timer.After: it survived the stand-down, and when it fired its
+-- stood-down branch recorded the notice in db.global.skinNotice on a disabled addon)
+test("disabled/4b: the skin notice's combat retry is canceled at stand-down (PCS-1)", function()
+    local inCombat = true
+    local i = armed({ mock = function(m) m.InCombatLockdown = function() return inCombat end end })
+    local g = i.addon.db.global
+    g.skinNotice = nil
+    -- OnEnable asked in combat; ask again so the case does not rest on boot order.
+    i.NS.MaybeShowSkinNotice()
+    t.eq(#i.env.__timers(), 1, "in combat the notice arms exactly one retry")
+
+    disable(i)
+    t.eq(#i.env.__timers(), 0, "the stand-down canceled the retry: nothing will wake up")
+
+    -- Another addon claims the notice meanwhile, so a retry that DID run would reach
+    -- the stood-down branch's record write. It must not run at all.
+    i.env.LibStub("LibKa0s-Options-1.0").__noticeClaimed = 1e9
+    inCombat = false
+    t.eq(i.env.__fireTimers(), 0, "no retry runs after the stand-down")
+    t.nilv(g.skinNotice, "and db.global.skinNotice was never written while disabled")
+end)
+
 -- ── 5. nothing is drawn ─────────────────────────────────────────────────────
 
 test("disabled/5: nothing is drawn — and for THIS addon that is the globals", function()

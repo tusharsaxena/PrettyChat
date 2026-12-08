@@ -253,8 +253,9 @@ end
 -- the addon stands down, and never in combat.
 --
 -- WHY NOT DEFERRED. LootHistory lights a two-second fuse at login and holds a start in combat for
--- PLAYER_REGEN_ENABLED on an AceEvent target. PrettyChat arms no timer and registers no event of
--- its own while running (core/LifecycleSetup.lua; tests/test_disabled.lua pins both), and it has
+-- PLAYER_REGEN_ENABLED on an AceEvent target. PrettyChat registers no event of its own while
+-- running and arms one timer only, the one-time skin notice's combat retry below, which the
+-- stand-down cancels (core/LifecycleSetup.lua; tests/test_disabled.lua pins both), and it has
 -- no AceEvent to embed. So it shows at OnEnable, the way the frameless LibKa0sSkinTester does, and
 -- a login in combat (a /reload mid-fight) simply skips: `pickerSeen` is still false, so the next
 -- login or profile event out of combat shows it.
@@ -377,8 +378,19 @@ end
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
 -- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
+-- THE ONE TIMER THIS ADDON ARMS. The retry is a C_Timer.NewTimer handle, not a C_Timer.After,
+-- because a stand-down must leave nothing armed (slash-commands-§7): PrettyChat.StandDown calls
+-- NS.CancelSkinNoticeRetry first, so a retry never fires on a disabled addon (PCS-1).
 local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+local noticeTimer = nil
+
+--- Cancel the pending combat retry, if one is armed. Called by the stand-down.
+function NS.CancelSkinNoticeRetry()
+    if noticeTimer then
+        noticeTimer:Cancel()
+        noticeTimer = nil
+    end
+end
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -400,10 +412,9 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
+    if why == "combat" and not noticeTimer and type(_G.C_Timer) == "table" and _G.C_Timer.NewTimer then
+        noticeTimer = _G.C_Timer.NewTimer(NOTICE_RETRY, function()
+            noticeTimer = nil
             NS.MaybeShowSkinNotice()
         end)
     end

@@ -528,11 +528,12 @@ Total.
 - disabled: the gate LIFTS the moment the addon is enabled again
 - disabled: the panel's Test button is NOT gated -- the refusal is the dispatcher's
 
-### test_disabled.lua (14)
+### test_disabled.lua (15)
 
 - disabled/1: the enabled baseline registers something for the stand-down to remove
 - disabled/3: every registration is UNREGISTERED, not gated
 - disabled/4: no timer, ticker or OnUpdate is left armed
+- disabled/4b: the skin notice's combat retry is canceled at stand-down (PCS-1)
 - disabled/5: nothing is drawn — and for THIS addon that is the globals
 - disabled/6: firing the baseline events anyway writes nothing and says nothing
 - disabled/7: every reserved verb answers normally, and the bare /pc opens the panel
@@ -896,7 +897,7 @@ Total.
 | test_launcher.lua | 40 |
 | test_launcher_skin_entry.lua | 1 |
 | test_slash.lua | 54 |
-| test_disabled.lua | 14 |
+| test_disabled.lua | 15 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 28 |
 | test_panel_categories.lua | 28 |
@@ -920,4 +921,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **714** |
+| **Total** | **715** |
