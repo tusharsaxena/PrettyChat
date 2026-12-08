@@ -311,7 +311,7 @@ Sl = lib:New({
     -- category, test, debug).
     debug   = function(tag, message) NS.Debug(tag, "%s", message) end,
 
-    -- THE GATE'S THREE FIELDS (Slash minor 12, live set restored at 13).
+    -- THE GATE'S FOUR FIELDS (Slash minor 12, live set restored at 13, isPerfHeld at 24).
     --
     -- `isEnabled` is asked at DISPATCH time and never cached, so the command after
     -- an `/pc enable` acts rather than refusing. It reads the STORED path and not
@@ -328,6 +328,13 @@ Sl = lib:New({
     -- which is this addon's rainbow brand mark and a ratified toc-file-§1 deviation.
     isEnabled = function() return PrettyChat:IsAddonEnabled() end,
     brandName = BRAND_NAME,
+    -- `isPerfHeld` (Slash minor 24, LibKa0s v1.129.0; PCS-10) is the other question: while the
+    -- latch's `perf` hold is taken, a verb outside `liveVerbs` prints the collection's one perf
+    -- line and reaches no handler, and with both holds taken the disabled line above wins
+    -- (slash-commands-§7, Which refusal, by hold). Read off the latch, never cached. Nothing in
+    -- production takes the hold here (performance-§12), so this answers false until a harness
+    -- does; tests/test_disabled.lua takes it by hand for step 7.
+    isPerfHeld = function() return NS.Lifecycle:IsHeld(NS.HOLD_PERF) end,
     -- The library's live set plus `profile` (the gate's header says why).
     liveVerbs = liveVerbs,
 

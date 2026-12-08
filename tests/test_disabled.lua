@@ -402,6 +402,55 @@ test("disabled/7: the addon's own FEATURE verb refuses on one line and reaches n
     t.eq(#regSet(i.env), 0, "and registered nothing on its way through")
 end)
 
+--- The library's perf line, pinned against the live LIBRARY table (kit revision 26's
+--- assertLibraryConstant). The registered surface source maps the Slash major to an
+--- instance, which carries no lib-level constant, so the major is pointed at the library
+--- for this one call and the previous mapping is put back whether or not it passed.
+local function assertPerfLine(i, line)
+    local previous = ctx.setSurfaceSource({ ["LibKa0s-Slash-1.0"] = i.env.LibStub("LibKa0s-Slash-1.0", true) })
+    local ok, err = pcall(ctx.assertLibraryConstant, line, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    ctx.setSurfaceSource(previous)
+    if not ok then error(err, 0) end
+end
+
+test("disabled/7: under the perf hold alone a feature verb prints the perf line and reaches no write seam",
+function()
+    -- slash-commands-§7 step 7, the perf branch (Which refusal, by hold), through Slash minor
+    -- 24's isPerfHeld (LibKa0s v1.129.0, PCS-10). This addon takes no perf hold in production
+    -- (performance-§12), so the hold is taken by hand: the descriptor must still answer it.
+    -- red under: settings/Slash.lua without isPerfHeld, where /pc test runs its report.
+    local i = armed()
+    i.NS.Lifecycle:Hold(i.NS.HOLD_PERF)
+    local Schema, writes = i.NS.Schema, 0
+    local realSet = Schema.Set
+    Schema.Set = function(...) writes = writes + 1; return realSet(...) end
+
+    local lines = say(i, "test")
+    Schema.Set = realSet
+    i.NS.Lifecycle:Release(i.NS.HOLD_PERF)
+
+    t.eq(#lines, 1, "exactly one line: " .. table.concat(lines, " | "))
+    local perf = i.NS.SlashCommands:PerfHeldLine()
+    assertPerfLine(i, perf)
+    t.truthy(lines[1]:find(perf, 1, true), "and it is the collection's perf line: " .. tostring(lines[1]))
+    t.eq(lines[1]:find(i.NS.SlashCommands:DisabledLine(), 1, true), nil, "not the disabled line")
+    t.eq(writes, 0, "and the verb reached no write seam")
+end)
+
+test("disabled/7: with both holds taken the disabled line wins over the perf line", function()
+    -- red under: an isPerfHeld gate asked before isEnabled, which would point a player who
+    -- switched the addon off at a capture instead of at /pc enable.
+    local i = armed()
+    i.NS.Lifecycle:Hold(i.NS.HOLD_PERF)
+    disable(i)
+    local lines = say(i, "test")
+    i.NS.Lifecycle:Release(i.NS.HOLD_PERF)
+    enable(i)
+
+    t.eq(#lines, 1, "exactly one line")
+    t.truthy(lines[1]:find(i.NS.SlashCommands:DisabledLine(), 1, true), "the disabled line: " .. tostring(lines[1]))
+end)
+
 test("disabled/7: the reserved skin verb refuses on one line, shows no picker, reaches no write seam",
 function()
     -- red under: `skin` on the liveVerbs set, or NS.RunSkinVerb reached while disabled.

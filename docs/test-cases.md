@@ -537,7 +537,7 @@ Total.
 - disabled: the gate LIFTS the moment the addon is enabled again
 - disabled: the panel's Test button is NOT gated -- the refusal is the dispatcher's
 
-### test_disabled.lua (16)
+### test_disabled.lua (18)
 
 - disabled/1: the enabled baseline registers something for the stand-down to remove
 - disabled/3: every registration is UNREGISTERED, not gated
@@ -547,6 +547,8 @@ Total.
 - disabled/6: firing the baseline events anyway writes nothing and says nothing
 - disabled/7: every reserved verb answers normally, and the bare /pc opens the panel
 - disabled/7: the addon's own FEATURE verb refuses on one line and reaches no write seam
+- disabled/7: under the perf hold alone a feature verb prints the perf line and reaches no write seam
+- disabled/7: with both holds taken the disabled line wins over the perf line
 - disabled/7: the reserved skin verb refuses on one line, shows no picker, reaches no write seam
 - disabled/7: both diagnostics forms write the whole report while disabled, and stand nothing up
 - disabled/8: the launcher works while disabled — panel on LEFT, menu on RIGHT, no writes
@@ -910,7 +912,7 @@ Total.
 | test_launcher.lua | 40 |
 | test_launcher_skin_entry.lua | 2 |
 | test_slash.lua | 55 |
-| test_disabled.lua | 16 |
+| test_disabled.lua | 18 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 29 |
 | test_panel_categories.lua | 28 |
@@ -934,4 +936,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **724** |
+| **Total** | **726** |
