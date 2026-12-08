@@ -16,7 +16,7 @@ works.
 
 | ID range | Theme | What it covers |
 |---|---|---|
-| INSTALL-1 – 7 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move |
+| INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
 | PANEL-1 – 25 | Settings panel | Landing page, rail, header, General, the Categories strip, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
@@ -62,7 +62,7 @@ Which checks to run. Every row after the first also runs the routine row's four 
 |---|---|
 | Routine (one format string, a doc edit, a small panel tweak) | INSTALL-2, TEST-1, OVR-10 for the changed string, PANEL-16 on its row |
 | `OnEnable`, `ApplyStrings` or `settings/Schema.lua` | INSTALL, STATE, OVR, SLASH-1 |
-| `settings/Panel.lua` | PANEL, RESET, DIAG-9 – 18, INSTALL-6, LAUNCH-6, OVR-8 |
+| `settings/Panel.lua` | PANEL, RESET, DIAG-9 – 18, INSTALL-6, INSTALL-8, LAUNCH-6, OVR-8 |
 | The slash surface in `settings/Slash.lua` | SLASH, STATE-3 – 4, PANEL-19 – 21, INSTALL-6, RESET-5, RESET-10, COMBAT-1, COMBAT-4, DIAG-1 – 8 |
 | `modules/Diagnostics.lua`, the `diagnostics` row or the `debug` word | DIAG-1 – 8, DIAG-11 – 15, COMBAT-4 |
 | A reset path (`ResetString` / `ResetCategoriesPage` / `ResetAll`) or a Reset / Defaults button | RESET |
@@ -107,6 +107,12 @@ Find the cause before changing anything; a fix that only makes the check pass is
   `PrettyChatDB.lua` whose Loot category holds an override for `LOOT_ITEM_CREATED_SELF` and has nothing
   under Tradeskill, log in → the override shows on the Tradeskill tab, and
   `/pc get Tradeskill.LOOT_ITEM_CREATED_SELF.format` returns it. Result: pass (owner-marked 2026-10-10)
+- **INSTALL-8. The game menu's Logout is not tainted.** Retail. `/console taintLog 1`, then `/reload`
+  with only PrettyChat and its libraries enabled. Without opening PrettyChat's settings, open the game
+  menu and click Logout (cancel the countdown), then Settings and Macros → no `ADDON_ACTION_FORBIDDEN`
+  dialog, and `Logs/taint.log` holds no line naming PrettyChat. Then `/pc config` → General → *Reset
+  all settings* → the confirmation shows; click No. **Fail:** a forbidden-action dialog naming
+  PrettyChat; a reset popup is being written at load again (PCS-4). `/console taintLog 0`. Result:
 
 ## SLASH
 
@@ -1296,4 +1302,4 @@ Owed from the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BA
 
 Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, FB2-PC-01, LibKa0s v1.113.0, 2026-11-24): RV-113, new.
 
-Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, M5, 2026-12-08): SLASH-12 (PCS-2), new; STATE-7 (PCS-1), new.
+Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, M5, 2026-12-08): SLASH-12 (PCS-2), new; STATE-7 (PCS-1), new; INSTALL-8 (PCS-4), new.

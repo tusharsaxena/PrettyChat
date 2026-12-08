@@ -358,6 +358,28 @@ test("/pc test's refusals stay in chat and write no report", function()
     end
 end)
 
+-- red under: StaticPopupDialogs entries written at file load (the client-quirks
+-- catalog's boot-time shape that has tainted the game menu's Logout in two repos)
+test("the two reset popups are registered on first use, never at load (PCS-4)", function()
+    local fresh = ctx.loadAddon()
+    local dialogs = fresh.env.StaticPopupDialogs
+    t.nilv(dialogs.PRETTYCHAT_RESET_ALL, "PRETTYCHAT_RESET_ALL is not written at load")
+    t.nilv(dialogs.PRETTYCHAT_RESET_CATEGORIES, "PRETTYCHAT_RESET_CATEGORIES is not written at load")
+
+    fresh.addon:ConfirmResetAll()
+    t.truthy(dialogs.PRETTYCHAT_RESET_ALL, "ConfirmResetAll registers its popup")
+    t.eq(dialogs.PRETTYCHAT_RESET_ALL.preferredIndex, 3, "on the collection's preferredIndex")
+    t.eq(fresh.env._popupsShown[#fresh.env._popupsShown], "PRETTYCHAT_RESET_ALL", "and shows it")
+    local first = dialogs.PRETTYCHAT_RESET_ALL
+    fresh.addon:ConfirmResetAll()
+    t.eq(dialogs.PRETTYCHAT_RESET_ALL, first, "a second ask reuses the same entry")
+
+    fresh.addon:ConfirmResetCategories()
+    t.truthy(dialogs.PRETTYCHAT_RESET_CATEGORIES, "ConfirmResetCategories registers its popup")
+    t.eq(dialogs.PRETTYCHAT_RESET_CATEGORIES.preferredIndex, 3, "on the same preferredIndex")
+    t.eq(fresh.env._popupsShown[#fresh.env._popupsShown], "PRETTYCHAT_RESET_CATEGORIES", "and shows it")
+end)
+
 test("Reset all asks for confirmation instead of resetting immediately", function()
     Schema.Set("Loot.enabled", false)
     byLabel(generalWidgets, "Button", "Reset all settings"):Fire("OnClick")

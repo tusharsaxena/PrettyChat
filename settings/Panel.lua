@@ -35,46 +35,63 @@ local LOGO_PATH = "Interface\\AddOns\\" .. addonName
                   .. "\\media\\logos\\prettychat.logo.tga"
 
 -- ---------------------------------------------------------------------
--- Reset-all popup. The OnAccept body lives in PrettyChat:ResetAll so the
--- popup, the General > "Reset all to defaults" button, and the
--- /pc resetall slash command share a single implementation.
+-- The two reset popups. The OnAccept bodies live in PrettyChat:ResetAll and
+-- PrettyChat:ResetCategoriesPage, so each popup, its button and its slash
+-- command share a single implementation.
+--
+-- REGISTERED ON FIRST USE, NEVER AT LOAD (PCS-4). A StaticPopupDialogs entry
+-- written at file load is the boot-time shape the vendored client-quirks catalog
+-- says has made the game menu's Logout raise ADDON_ACTION_FORBIDDEN in two other
+-- repos (docs/midnight-quirks.md); its Do is "create popups on first use, not at
+-- load". Never observed here; the shape is removed anyway. ensurePopups is
+-- idempotent and runs at the top of both Confirm* entries, the only callers of
+-- StaticPopup_Show for these names.
 -- ---------------------------------------------------------------------
 
-StaticPopupDialogs["PRETTYCHAT_RESET_ALL"] = {
-    -- THE COLLECTION'S ONE WORDING (options-ui-§12), verbatim. Addon-agnostic on
-    -- purpose -- no addon enumerates its own nouns -- and explicit about the
-    -- destruction. Eight phrasings of one act is how a collection reads as eight
-    -- addons.
-    text         = L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected."],
-    button1      = YES,
-    button2      = NO,
-    timeout      = 0,
-    whileDead    = true,
-    hideOnEscape = true,
-    OnAccept     = function() PrettyChat:ResetAll() end,
-}
+local function ensurePopups()
+    if not StaticPopupDialogs["PRETTYCHAT_RESET_ALL"] then
+        StaticPopupDialogs["PRETTYCHAT_RESET_ALL"] = {
+            -- THE COLLECTION'S ONE WORDING (options-ui-§12), verbatim. Addon-agnostic on
+            -- purpose -- no addon enumerates its own nouns -- and explicit about the
+            -- destruction. Eight phrasings of one act is how a collection reads as eight
+            -- addons.
+            text           = L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected."],
+            button1        = YES,
+            button2        = NO,
+            timeout        = 0,
+            whileDead      = true,
+            hideOnEscape   = true,
+            preferredIndex = 3,
+            OnAccept       = function() PrettyChat:ResetAll() end,
+        }
+    end
+    -- The Categories page's header Defaults confirmation (PC-R-03). One click
+    -- discards the edits on all eight category tabs, so the header button asks
+    -- first; Accept runs the same page-wide batch the footer path runs.
+    if not StaticPopupDialogs["PRETTYCHAT_RESET_CATEGORIES"] then
+        StaticPopupDialogs["PRETTYCHAT_RESET_CATEGORIES"] = {
+            text           = L["Reset the strings on every category tab to their defaults? Your edits in every category are discarded."],
+            button1        = YES,
+            button2        = NO,
+            timeout        = 0,
+            whileDead      = true,
+            hideOnEscape   = true,
+            preferredIndex = 3,
+            OnAccept       = function() PrettyChat:ResetCategoriesPage() end,
+        }
+    end
+end
 
 -- The one way into the destructive path, so the confirmation cannot be walked
 -- around. The composed Master controls block's `onResetAll` calls this
 -- (settings/Schema.lua) rather than naming the popup, which is registered here.
 function PrettyChat:ConfirmResetAll()
+    ensurePopups()
     StaticPopup_Show("PRETTYCHAT_RESET_ALL")
 end
 
--- The Categories page's header Defaults confirmation (PC-R-03). One click
--- discards the edits on all eight category tabs, so the header button asks
--- first; Accept runs the same page-wide batch the footer path runs.
-StaticPopupDialogs["PRETTYCHAT_RESET_CATEGORIES"] = {
-    text         = L["Reset the strings on every category tab to their defaults? Your edits in every category are discarded."],
-    button1      = YES,
-    button2      = NO,
-    timeout      = 0,
-    whileDead    = true,
-    hideOnEscape = true,
-    OnAccept     = function() PrettyChat:ResetCategoriesPage() end,
-}
-
 function PrettyChat:ConfirmResetCategories()
+    ensurePopups()
     StaticPopup_Show("PRETTYCHAT_RESET_CATEGORIES")
 end
 
