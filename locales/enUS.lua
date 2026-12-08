@@ -139,7 +139,7 @@ local enUS = {
     "Format strings (%d)",
     "unknown category '%s'. Valid: ",
     "unknown format string '%s' — try ",
-    "all settings reset to defaults",
+    "profile reset to defaults",
     "debug console unavailable",
     -- settings/Slash.lua's usage lines and the `/pc reset <category>` migration notice
     -- (PCS-18). Each sits between gold command syntax the player types verbatim, so

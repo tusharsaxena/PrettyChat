@@ -476,7 +476,7 @@ Total.
 - Launcher: the menu's Open skin selector entry runs NS.RunSkinVerb once
 - Launcher: Open skin selector is grayed while disabled and runs nothing
 
-### test_slash.lua (54)
+### test_slash.lua (55)
 
 - Schema.FormatValue formats bools and doubles pipes in strings
 - NS.Print emits the cyan [PC] tag (reclaimed after the AceConsole embed)
@@ -518,6 +518,7 @@ Total.
 - /pc reset with no argument prints the library's usage line
 - /pc reset on a name that is neither path nor category reports not found
 - /pc resetall clears every override and confirms
+- /pc resetall prints no confirmation when ResetAll did nothing (no db)
 - /pc test writes to the debug console and leaves the chat frame alone
 - /pc test and /pc test all preview the whole surface
 - /pc test category resolves the name and narrows the report
@@ -903,7 +904,7 @@ Total.
 | test_debuglog.lua | 33 |
 | test_launcher.lua | 40 |
 | test_launcher_skin_entry.lua | 2 |
-| test_slash.lua | 54 |
+| test_slash.lua | 55 |
 | test_disabled.lua | 16 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 29 |
@@ -928,4 +929,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **722** |
+| **Total** | **723** |

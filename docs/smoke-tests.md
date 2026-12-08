@@ -555,8 +555,9 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   settings* reads: "Reset the current profile to its defaults — the same thing Profiles -> Reset
   Profile does. Your other profiles are not affected." **Fail:** no popup. Result: pass (owner, 2026-10-24)
 - **RESET-10. `/pc resetall`.** Scatter changes across categories and `/pc disable`, then
-  `/pc resetall` → `all settings reset to defaults`, `/pc get General.enabled` → `true`, and
-  `/pc list` reads all defaults. Result: pass (owner-marked 2026-10-10)
+  `/pc resetall` → `profile reset to defaults` (the active profile's scope, as the popup says; it
+  read `all settings reset to defaults` before PCS-21), `/pc get General.enabled` → `true`, and
+  `/pc list` reads all defaults. Result:
 - **RESET-11. Nothing lingers after a reset.** Untick `LOOT_ITEM_SELF` and edit its format, clear both
   with the row's **Reset message**, and `/reload`. Repeat three times, clearing them with the Categories Defaults
   button, with `/pc reset Loot.LOOT_ITEM_SELF.enabled` followed by

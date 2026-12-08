@@ -524,9 +524,13 @@ NS.SetAddonEnabled = setEnabled
 -- re-applies in ONE pass, and its OnProfileReset handler logs the ONE
 -- `[Set] reset profile '<name>' to defaults (N rows)` line (debug-logging-§10),
 -- where the library's row-by-row form would run ApplyStrings once per row.
+-- The confirmation names the scope ResetProfile has, the ACTIVE profile (the panel's
+-- popup says the same), and prints only when ResetAll reports it ran: with no db it
+-- returns false and nothing was reset, so nothing is claimed (PCS-21).
 function runResetAll()
-    PrettyChat:ResetAll()
-    NS.Print(note(L["all settings reset to defaults"]))
+    if PrettyChat:ResetAll() then
+        NS.Print(note(L["profile reset to defaults"]))
+    end
 end
 
 -- `/pc diagnostics` and `/pc debug diagnostics`: the library writes the report, appended

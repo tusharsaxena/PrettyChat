@@ -434,7 +434,9 @@ end
 ---
 --- `Reset all to defaults` and AceDBOptions' own `Reset Profile` are the same act
 --- across the whole collection: `db:ResetProfile()` on the ACTIVE profile, never a
---- second walk of the schema, and never a touch on another profile.
+--- second walk of the schema, and never a touch on another profile. Returns true
+--- when the reset ran, false when there is no db to reset, so `/pc resetall`
+--- confirms only a reset that happened (PCS-21).
 ---
 --- It used to clear two keys by hand -- `enabled` and `categories` -- which was the
 --- whole profile as this addon knew it in the moment the line was written, and is
@@ -472,7 +474,7 @@ end
 --- less the rows that still differ. Then the error is raised again (NS.Util.RunAct).
 function PrettyChat:ResetAll()
     local db = self.db
-    if not (db and db.ResetProfile) then return end
+    if not (db and db.ResetProfile) then return false end
     local Schema = NS.Schema
     local pending = { rows = Schema.CountChangedRows(), logged = false }
     self.pendingReset = pending
@@ -485,6 +487,7 @@ function PrettyChat:ResetAll()
                  tostring(db.GetCurrentProfile and db:GetCurrentProfile() or "?"), n, NS.Util.STOPPED)
     end)
     self.pendingReset = nil
+    return true
 end
 
 -- Restore ONE string to its untouched default. A per-string reset must
