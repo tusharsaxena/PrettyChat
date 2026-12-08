@@ -393,7 +393,7 @@ function NS.CancelSkinNoticeRetry()
 end
 
 local function noticeGlobal()
-    local d = NS.db or (NS.addon and NS.addon.db)
+    local d = NS.db
     return d and d.global or nil
 end
 
