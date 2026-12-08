@@ -30,7 +30,7 @@ works.
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
 | RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories footnote's gap |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
-| FOREVER-1 – 15 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s` |
+| FOREVER-1 – 16 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
 
 ## Before you start
@@ -1239,6 +1239,13 @@ for); honor if the character can reach it.
 - **FOREVER-15. The color after a `%s`.** TEST-8 on this client → the same Preview, the same green
   `Sample` in the list tooltip, and a looted item's live line agrees with the Preview about the color
   after the link. **Fail:** as TEST-8. Result:
+- **FOREVER-16. The first-run picker's eye (TS-2 of `docs/test-sim/2026-12-09/`).** On a fresh Forever
+  profile (as FOREVER-12) with the debug console closed, let the first-run skin picker open → the debug
+  console opens holding `/pc test`'s sample with no report header and no chat pointer line, and the
+  picker shows **WoW Forever** selected. Click the eye → the console hides; click it again → the same
+  lines come back, with no second sample written. Press **Apply** → the picker and the console it opened
+  both close. **Fail:** an empty console, a report header or chat pointer, a second sample, or a console
+  left open after Apply. Result:
 
 ## Non-English client
 
@@ -1345,4 +1352,4 @@ Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTIO
 
 Owed from the collection sweep's re-vendor (M6, LibKa0s v1.129.0, 2026-12-08): RV-129, new; STATE-8 (PCS-25), new; STATE-7 again, since its retry is now the library's.
 
-Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1, 2026-12-09): TEST-8, new; FOREVER-15, new.
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1, 2026-12-09): TEST-8, new; FOREVER-15, new. From TS-2: FOREVER-16, new.
