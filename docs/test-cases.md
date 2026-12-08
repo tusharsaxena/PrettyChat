@@ -342,7 +342,7 @@ Total.
 - the console report's placeholder follows the skin through pc.note
 - the chat report keeps the chat escapes under every skin (L13)
 
-### test_database.lua (28)
+### test_database.lua (30)
 
 - NS.Database and the db.global namespace exist
 - a fresh DB is stamped at the current schema version
@@ -364,6 +364,8 @@ Total.
 - a profile-scoped step lifts every stored profile, not only the active one
 - a raising step leaves the stamp where it was
 - a step after a failed one does not run
+- a failed walk prunes nothing, so the retry still finds its source keys (PCS-5)
+- a non-numeric stamp is read as version 0 (PCS-5)
 - a profile step runs again safely on an already-lifted profile
 - migration v2 moves a Loot-only override onto Tradeskill
 - migration v2 keeps an existing Tradeskill override and drops Loot's copy
@@ -892,7 +894,7 @@ Total.
 | test_render.lua | 12 |
 | test_apply.lua | 11 |
 | test_override.lua | 51 |
-| test_database.lua | 28 |
+| test_database.lua | 30 |
 | test_lifecycle.lua | 12 |
 | test_debuglog.lua | 33 |
 | test_launcher.lua | 40 |
@@ -922,4 +924,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **716** |
+| **Total** | **718** |
