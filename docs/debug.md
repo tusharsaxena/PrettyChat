@@ -11,7 +11,7 @@ PrettyChat has two debug surfaces, and both write into the same window:
 
 The console itself is the library's, and its contract lives in LibKa0s's
 [`docs/api/DebugLog/version-23.15.1.5-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-23.15.1.5-docs.md)
-(DebugLog 23 with DebugLogDiagnostics 15, DebugLogGates 1 and DebugLogWindow 5 is the vendored set, from LibKa0s v1.124.1). This page covers
+(DebugLog 24 with DebugLogDiagnostics 17, DebugLogGates 2 and DebugLogWindow 5 is the vendored set, from LibKa0s v1.129.0). This page covers
 only what PrettyChat adds on top.
 
 ## The console

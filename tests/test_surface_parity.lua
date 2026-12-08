@@ -207,6 +207,10 @@ test("the Options stub carries the whole live surface", function()
         IconChooserStandDown     = true,
         IconChooserStandUp       = true,
         IconChooserIsStoodDown   = true,
+        -- OptionsSkinPickerQueue minor 2 (LibKa0s v1.129.0): the skin notice's combat retry.
+        -- Nothing in this addon calls it yet (`grep -rn SkinNoticeArm core settings modules` is
+        -- empty), so no degraded caller reaches it; a stub copy would be a second retry timer.
+        SkinNoticeArm            = true,
         -- `__print` USED to need an entry here, added at v1.27.0 with the library's
         -- own comment at O.__print saying a degradation stub does not mirror it
         -- because Kit.assertSurfaceParity skips the `__` prefix. That was true of
@@ -255,6 +259,12 @@ test("the Slash stub carries the whole live surface", function()
         -- never builds without the library. The day a degraded caller appears, this
         -- entry is what has to be deleted first.
         HelpHeader = true,
+        -- Slash minor 24 (LibKa0s v1.129.0, the perf-hold refusal): the perf line's
+        -- answer. Live-only because the stub may carry exactly one library string,
+        -- DISABLED_LINE_FORMAT (slash-commands-§1, the case below), and the degraded
+        -- dispatcher refuses only on the disabled latch: with no library there is no
+        -- perf harness to take the hold, so no degraded caller asks for the line.
+        PerfHeldLine = true,
     })
 end)
 

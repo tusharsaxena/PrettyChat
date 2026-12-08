@@ -310,6 +310,17 @@ test("Skin seam: the degraded facade answers every name the live facade carries"
     ctx.assertSurfaceParity(inst.NS.Skin, bare.NS.Skin, "Skin facade vs host stub", {})
 end)
 
+test("Skin seam: the degraded Escape wraps text as the live facade does", function()
+    -- Skin minor 19 (LibKa0s v1.129.0) added S.Escape to the facade. Parity sees the name only, so
+    -- this pins the bytes: the token's escape, the text, the reset, and the bare text for a token
+    -- with no copy. red under: a no-op stub, a missing |r, or nil for an unknown token.
+    local inst = live()
+    t.eq(bare.NS.Skin.Escape("pc.note", "x"), "|cffaaaaaax|r", "the degraded facade's Ka0s Default")
+    t.eq(inst.NS.Skin.Escape("pc.note", "x"), inst.NS.SkinEscape("pc.note") .. "x|r",
+        "the live facade: the client's default skin, as NS.SkinEscape reads it")
+    t.eq(bare.NS.Skin.Escape("pc.unknown", 7), "7", "no copy: the text alone")
+end)
+
 test("Skin seam: the degraded HudFont draws and MarkText answers a string", function()
     -- Parity sees names only, and HudFont is the one v1.85.0 member a no-op breaks. red under: a
     -- no-op stub, flags passed raw to SetFont, a shadow arm left unwritten, no client-face

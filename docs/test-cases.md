@@ -688,7 +688,7 @@ Total.
 - /pc profile refuses to switch in combat, and still lists
 - /pc profile answers while the addon is disabled, and can bring it back up
 
-### test_skinsetup.lua (21)
+### test_skinsetup.lua (22)
 
 - Skin seam: the owner is the folder name, and NS.Skin is its facade
 - Skin seam: the read answers the client's default skin before the profile store exists
@@ -706,6 +706,7 @@ Total.
 - Skin seam: a skin write still lands while the addon is stood down
 - Skin seam: the library-absent load has no Skin major and falls back to the host facade
 - Skin seam: the degraded facade answers every name the live facade carries
+- Skin seam: the degraded Escape wraps text as the live facade does
 - Skin seam: the degraded HudFont draws and MarkText answers a string
 - Skin seam: the degraded BarBorder answers the stored three it is handed
 - Skin seam: the degraded FontFlags and HudFontSize answer real values, never nil
@@ -915,7 +916,7 @@ Total.
 | test_panel_categories.lua | 28 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
-| test_skinsetup.lua | 21 |
+| test_skinsetup.lua | 22 |
 | test_skin_outline.lua | 11 |
 | test_skin_surfaces.lua | 11 |
 | test_skin_picker.lua | 17 |
@@ -933,4 +934,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **723** |
+| **Total** | **724** |
