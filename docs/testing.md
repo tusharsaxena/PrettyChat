@@ -285,7 +285,7 @@ There are **two** checkpoints and a suite answers differently at each, so the ta
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | **yes** | **yes** |
 | `tests` | `lua tests/run.lua`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua` | **yes**, both profiles | **yes**, both profiles |
-| `perf` | `lua tests/perf.lua` | no — recorded only | **yes** |
+| `perf` | not run: ratified `performance-§12` exemption (no `tests/perf.lua`) | no — recorded only | a sanctioned skip at the tag (`automated-tests-§3`) |
 | `complexity` | `lizard -l lua -L 1500 -x "./libs/*" -x "./tests/_kit/*" .`, run by the runner over a sanitized shadow of the tree, with a function-count parity check (kit revision 35); never raw | no — recorded only | **yes** (a parity mismatch, `blindFiles` > 0, is `fail` and blocks the tag like a skip; so is a crashed or bounded lizard run since kit revision 41, listed under a separate `crashed` bucket that names the file, alongside `blindFiles`) |
 
 **`perf` and `complexity` never fail a run and never block a commit.** They are measured, recorded
