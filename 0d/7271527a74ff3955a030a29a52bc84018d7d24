@@ -1,0 +1,1 @@
+M5 review r2: pass; luacheck 0/0 (73 files); retail 723 passed 0 failed 1 skipped; forever 723 passed 0 failed 1 skipped; pytest tools/seeds 21 passed; test-cases.md == --list; badge 723/723
