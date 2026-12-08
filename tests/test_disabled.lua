@@ -402,6 +402,36 @@ test("disabled/7: the addon's own FEATURE verb refuses on one line and reaches n
     t.eq(#regSet(i.env), 0, "and registered nothing on its way through")
 end)
 
+test("disabled/7: the reserved skin verb refuses on one line, shows no picker, reaches no write seam",
+function()
+    -- red under: `skin` on the liveVerbs set, or NS.RunSkinVerb reached while disabled.
+    -- slash-commands-§7 step 7 asks the conformance file itself for this refusal; the
+    -- skin verb's own suite (tests/test_skin_verb.lua) pins the same line from its side.
+    local i = armed()
+    -- The first-run picker closed by the player, so only the verb could bring it up.
+    i.NS.Schema.Set("skin.pickerSeen", true)
+    i.NS.MaybeShowSkinPicker()
+    local O = i.env.LibStub("LibKa0s-Options-1.0")
+    local function pickerUp()
+        local cur = O.__pickerQueue and O.__pickerQueue.current
+        return cur ~= nil and cur.frame ~= nil and cur.frame:IsShown()
+    end
+    t.falsy(pickerUp(), "no picker is up before the verb")
+    disable(i)
+
+    local Schema, writes = i.NS.Schema, 0
+    local realSet = Schema.Set
+    Schema.Set = function(...) writes = writes + 1; return realSet(...) end
+    local lines = say(i, "skin")
+    Schema.Set = realSet
+
+    t.eq(#lines, 1, "exactly one line")
+    t.truthy(lines[1] and lines[1]:find(i.NS.SlashCommands:DisabledLine(), 1, true),
+        "and it is the collection's refusal line: " .. tostring(lines[1]))
+    t.falsy(pickerUp(), "and no skin picker is shown")
+    t.eq(writes, 0, "and the verb reached no write seam")
+end)
+
 test("disabled/7: both diagnostics forms write the whole report while disabled, and stand nothing up", function()
     -- red under: pass Slash a `liveVerbs` without `diagnostics`, or gate runDebug's
     -- diagnostics word on IsAddonEnabled -- either refuses the report on the one install a
