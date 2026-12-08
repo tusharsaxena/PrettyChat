@@ -47,7 +47,7 @@ Version keys per the tag's CHANGELOG v1.129.0 *Versions in this block* line: Cor
 
 ## 3d Diffs
 
-Before the copy, `diff -rq --strip-trailing-cr <extract>/LibKa0s libs/LibKa0s` lists the 41 moved files above, `LibKa0s.xml`, `media/fonts/FONTS.md`, the six new files (`Only in <extract>`: `Export.lua`, `ExportWindow.lua`, `GatherNodes.lua`, `IconBrowserLease.lua`, `Recipes.lua`, `RecipesForever.lua`), and the undeclared icons and `media/sounds/callout` packs the last prune removed. `<extract>/testkit` against `tests/_kit`: `README.md`, `framework.lua`, `mock_base.lua`, `mock_foreverdb.lua`, `mock_paint.lua`, `mock_record.lua` differ; `flush_notes.lua` and `mock_recipes.lua` are new. No `Only in libs/LibKa0s` or `Only in tests/_kit` line, so nothing is deleted.
+Before the copy, `diff -rq --strip-trailing-cr <extract>/LibKa0s libs/LibKa0s` lists the 40 moved files above, `LibKa0s.xml`, `media/fonts/FONTS.md`, the six new files (`Only in <extract>`: `Export.lua`, `ExportWindow.lua`, `GatherNodes.lua`, `IconBrowserLease.lua`, `Recipes.lua`, `RecipesForever.lua`), and the undeclared icons and `media/sounds/callout` packs the last prune removed. `<extract>/testkit` against `tests/_kit`: `README.md`, `framework.lua`, `mock_base.lua`, `mock_foreverdb.lua`, `mock_paint.lua`, `mock_record.lua` differ; `flush_notes.lua` and `mock_recipes.lua` are new. No `Only in libs/LibKa0s` or `Only in tests/_kit` line, so nothing is deleted.
 
 ## 3e Consumption map
 
