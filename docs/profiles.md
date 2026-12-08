@@ -29,7 +29,7 @@ profile is an empty table until a player changes something in it. The `skin.*` k
 exception: a skin row stores what it is given, default or not, and closing the first-run picker
 writes `skin.pickerSeen`, so a profile that has shown it holds that key.
 
-Three things are deliberately **not** in a profile, and none of them moves when one does:
+Four things are deliberately **not** in a profile, and none of them moves when one does:
 
 - **The minimap button**: `global.minimap.shown`, stored as LibDBIcon's `db.global.minimap.hide`
   with the button's dragged position beside it. It is a per-installation display preference
@@ -39,6 +39,9 @@ Three things are deliberately **not** in a profile, and none of them moves when 
   player switches to later is already current. A stamp ahead of this build's version was written by
   a newer build (a rollback), and the load pass then leaves the DB alone: no step, no restamp and no
   orphan prune, so the newer build's overrides survive.
+- **`db.global.skinNotice`**, the one-time skin notice's account-wide record (`core/SkinSetup.lua`),
+  so a profile switch never shows the notice twice. It is named non-setting state, not a row: no
+  reset reaches it.
 - **The debug console's visibility and the session logging flag.** Both are session state.
 
 ## The Profiles page

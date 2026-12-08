@@ -186,6 +186,9 @@ PrettyChatDB.profile.categories[catName].enabled                     -- bool (ni
 PrettyChatDB.profile.categories[catName].strings[globalName]         -- string override (nil = use PrettyChat default)
 PrettyChatDB.profile.categories[catName].disabledStrings[globalName] -- true = disabled (absent / nil = enabled)
 PrettyChatDB.profile.skin.{source,skin,ignorePanel,ignoreFonts,font,texture,pickerSeen} -- the skin (defaults in NS.ProfileDefaults)
+PrettyChatDB.global.schemaVersion                                    -- number, the load pass's migration stamp (core/Database.lua)
+PrettyChatDB.global.minimap.{hide,minimapPos}                        -- LibDBIcon's own table, the global.minimap.shown row
+PrettyChatDB.global.skinNotice                                       -- number, the one-time skin notice's record; no row (named non-setting state)
 ```
 
 **`enabled` defaults follow the `nil → true` contract.** Neither the addon-wide master toggle nor per-category `enabled` flags appear in the `defaults` table — they're created on first user write and read via `IsAddonEnabled` / `IsCategoryEnabled` which return `true` when the value is `nil`. This keeps SavedVariables empty until the user disables something, and it makes a category reset (`ResetCategoriesPage`) coherent: writing the default clears the flag (`= nil`), which genuinely returns it to default-true rather than relying on AceDB to re-merge a populated default.
@@ -204,7 +207,7 @@ self.db = LibStub("AceDB-3.0"):New("PrettyChatDB", defaults, true)
 
 The third arg (`true`) selects the `Default` profile name for every character. All characters on the account see the same configuration out of the box.
 
-The **Profiles** sub-page (`settings/Profiles.lua`) is AceDBOptions' own UI: create, switch, copy, reset and delete, plus per-character / per-class / per-realm / per-faction scoping. Everything above lives in the profile; `db.global` holds only the migration stamp and LibDBIcon's `minimap` table. What a profile holds, what stays account-wide, and what a switch re-runs: [profiles.md](./profiles.md).
+The **Profiles** sub-page (`settings/Profiles.lua`) is AceDBOptions' own UI: create, switch, copy, reset and delete, plus per-character / per-class / per-realm / per-faction scoping. Everything above lives in the profile; `db.global` holds only the migration stamp, LibDBIcon's `minimap` table and `skinNotice`, the one-time skin notice's record (named non-setting state, written by LibKa0s's `O.SkinNotice` through `core/SkinSetup.lua`'s `noticeStore`; [ARCHITECTURE.md](./ARCHITECTURE.md)). What a profile holds, what stays account-wide, and what a switch re-runs: [profiles.md](./profiles.md).
 
 ## Build sequence
 
