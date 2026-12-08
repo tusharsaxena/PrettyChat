@@ -189,8 +189,11 @@ local MASTER_SPEC = {
     --
     -- Late-bound through PrettyChat for the same reason onResetAll is: the body
     -- lives in settings/Panel.lua, which loads after this file.
+    --
+    -- "Test messages", never a bare "Test" (options-ui-§21, Test and Preview): a
+    -- one-shot report reads as a mode otherwise (settings rework 2026-12-09, P1).
     leadButton = {
-        text    = NS.L["Test"],
+        text    = NS.L["Test messages"],
         tooltip = NS.L["Write a sample of every active format string to the debug console, so you can see what real loot/currency/XP messages will look like. `/pc test` writes the same report there."],
         onClick = function() PrettyChat:TestToConsole() end,
     },
@@ -418,7 +421,10 @@ local function buildCategoryRow(category)
         -- docs/ARCHITECTURE.md's deviations register.
         label    = NS.L["Enable %s"]:format(category),
         -- Two placeholders, both the category (item 020, PRC-L07: one word, "rewrite").
-        tooltip  = NS.L["Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say."]
+        -- It ends on the master switch it needs and where that lives, because the
+        -- switch is on another page (options-ui-§21, Dependent rows; settings rework
+        -- 2026-12-09, P4).
+        tooltip  = NS.L["Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say. Needs Enable PrettyChat (General > Master controls)."]
             :format(category, category),
         default  = default,
         get      = function() return PrettyChat:IsCategoryEnabled(category) end,

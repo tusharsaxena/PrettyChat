@@ -579,7 +579,7 @@ Total.
 - diagnostics: a secret value in the store or in a global does not raise
 - diagnostics: the report writes nothing, anywhere, and clears nothing
 
-### test_panel.lua (29)
+### test_panel.lua (30)
 
 - registration builds the parent category and three sub-pages
 - the strip carries one tab per message category, in CATEGORY_ORDER
@@ -592,6 +592,7 @@ Total.
 - Master controls packs Debug console and Minimap button on one line
 - the General page closes with [Test] [Reset all settings] on ONE row
 - the General page draws a strip whose first tab is Master controls
+- both pages' strips read in their pinned order, by name
 - the Debug console toggle is a schema row, not a bespoke session checkbox
 - a second show does not rebuild the page
 - the master checkbox is seeded from the schema, not assumed true
@@ -918,7 +919,7 @@ Total.
 | test_slash.lua | 55 |
 | test_disabled.lua | 18 |
 | test_diagnostics.lua | 18 |
-| test_panel.lua | 29 |
+| test_panel.lua | 30 |
 | test_panel_categories.lua | 29 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
@@ -940,4 +941,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **730** |
+| **Total** | **731** |

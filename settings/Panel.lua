@@ -70,7 +70,7 @@ local function ensurePopups()
     -- first; Accept runs the same page-wide batch the footer path runs.
     if not StaticPopupDialogs["PRETTYCHAT_RESET_CATEGORIES"] then
         StaticPopupDialogs["PRETTYCHAT_RESET_CATEGORIES"] = {
-            text           = L["Reset the strings on every category tab to their defaults? Your edits in every category are discarded."],
+            text           = L["Restore every category tab to its defaults? Each category's Enable switch, and every message's Rewrite this message tick and format, go back to how they shipped. Your edits in every category are discarded."],
             button1        = YES,
             button2        = NO,
             timeout        = 0,
@@ -310,8 +310,11 @@ local function buildStringRow(pane, category, globalName, refreshers)
     end)
 
     -- Every tooltip title on this pane is its control's label (one name per control).
+    -- Each dependent row's body ends on the row it needs: the tick needs the category
+    -- switch above it, and New needs the tick (options-ui-§21, Dependent rows). The
+    -- category name is interpolated like `Enable %s` (the localization-§1 register row).
     H.AttachTooltip(enable, L["Rewrite this message"],
-        L["Rewrite this message. When off, Blizzard's original wording is used."])
+        L["Rewrite this message. When off, Blizzard's original wording is used. Needs Enable %s."]:format(category))
     row1:AddChild(enable)
 
     -- The Blizzard GLOBALNAME, beside the tick rather than under it. It is what
@@ -348,7 +351,7 @@ local function buildStringRow(pane, category, globalName, refreshers)
         NS.Schema.Set(formatPath, ((value or ""):gsub("||", "|")))
     end)
     H.AttachTooltip(newInput, L["New"],
-        L["Your rewritten format. Type `||` for a literal `|` (color codes use this)."])
+        L["Your rewritten format. Type `||` for a literal `|` (color codes use this). Needs Rewrite this message."])
     pane:AddChild(newInput)
 
     local previewInput = AceGUI:Create("EditBox")
@@ -778,7 +781,7 @@ function buildCategoriesBody(ctx)
     -- under it is TextRow's own (`gapBelow`, OptionsWidgets minor 47, LibKa0s#127), where a
     -- hand AddSpacer of ROW_VSPACER stood.
     H.TextRow(ctx, NS.PanelEscape("pc.note")
-        .. L["Messages are rewritten only while Enable PrettyChat is on and General visibility allows it (General page > Master controls)."]
+        .. L["Messages are rewritten only while Enable PrettyChat is on and General visibility allows it (General > Master controls)."]
         .. Color.reset, { gapBelow = true })
 
     buildCategoryBody(ctx, scroll, category, NS.Defaults[category])
@@ -887,8 +890,9 @@ H.RegisterOptionsPage(CATEGORY_PAGE, CATEGORY_PAGE, function(mainCategory)
         defaultsButton = true,
         -- One button over eight tabs, and it resets all eight (options-ui-§13: a
         -- page's Defaults MUST NOT narrow to the visible tab), so the sentence names
-        -- every tab rather than a category or the selected one.
-        defaultsTooltip = L["Reset the strings on every category tab to their defaults."],
+        -- every tab rather than a category or the selected one, and lists what it
+        -- resets on each: the switch, the ticks and the formats (settings rework 2026-12-09, P3).
+        defaultsTooltip = L["Restore every category tab to its defaults: each category's Enable switch, and every message's Rewrite this message tick and format."],
     })
 
     -- Parked for the library to wire onto the Defaults button on first OnShow, and

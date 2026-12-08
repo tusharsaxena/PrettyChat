@@ -36,7 +36,9 @@ local enUS = {
     -- is left here is the Test verb this addon alone has, and the reset
     -- confirmation's wording. The page's own explainer was removed at the owner's
     -- request -- the tab opened on a paragraph rather than on its controls.
-    "Test",
+    -- "Test messages", never a bare "Test" (options-ui-§21, Test and Preview): it is a
+    -- one-shot report, not a mode (settings rework 2026-12-09, P1).
+    "Test messages",
     "Write a sample of every active format string to the debug console, so you can see what real loot/currency/XP messages will look like. `/pc test` writes the same report there.",
     "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected.",
     -- The General sub-page's title and sidebar name (its page KEY stays the literal). Its
@@ -47,7 +49,7 @@ local enUS = {
     -- than a schema path segment, so unlike the category names interpolated
     -- below it is fully translatable.
     "Categories",
-    "Messages are rewritten only while Enable PrettyChat is on and General visibility allows it (General page > Master controls).",
+    "Messages are rewritten only while Enable PrettyChat is on and General visibility allows it (General > Master controls).",
     -- The eight tab tooltips (item 020): what each tab covers, and where the look-alikes went.
     "Item pickups, your own and group loot, bonus rolls, refunds. Crafted items are under Tradeskill.",
     "Currency gained and lost. Currency refunds are under Loot.",
@@ -57,10 +59,12 @@ local enUS = {
     "Honor you earn.",
     "Professions: crafting (yours and others') and opening locks.",
     "Quest-reward XP and zone exploration XP.",
-    -- The page's Defaults tooltip. The button resets every tab (options-ui-§13).
-    "Reset the strings on every category tab to their defaults.",
+    -- The page's Defaults tooltip. The button resets every tab (options-ui-§13), and the
+    -- tooltip lists what that is: the switches and ticks as well as the formats (settings
+    -- rework 2026-12-09, P3).
+    "Restore every category tab to its defaults: each category's Enable switch, and every message's Rewrite this message tick and format.",
     -- The confirmation that page's header Defaults raises (PC-R-03).
-    "Reset the strings on every category tab to their defaults? Your edits in every category are discarded.",
+    "Restore every category tab to its defaults? Each category's Enable switch, and every message's Rewrite this message tick and format, go back to how they shipped. Your edits in every category are discarded.",
     -- Profiles sub-page (settings/Profiles.lua): its sidebar entry and header title.
     -- The page body is AceDBOptions' own table, translated by Ace3's locale files.
     "Profiles",
@@ -71,17 +75,21 @@ local enUS = {
     -- and left a translator nothing to reorder. There were four until the eight
     -- category pages became one tabbed page: the per-page `Reset all %s strings
     -- to defaults.` had no caller left, because one Defaults button over eight
-    -- tabs cannot name a category (settings/Panel.lua, the Categories page).
+    -- tabs cannot name a category (settings/Panel.lua, the Categories page). There are
+    -- three again since the settings rework of 2026-12-09 (P4): the per-string tick's
+    -- tooltip names the category switch it needs, `Needs Enable %s.`
     "Enable %s",
-    "Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say.",
+    -- Each dependent row's tooltip ends on the row it needs, with a location when that
+    -- row is on another page (options-ui-§21, Dependent rows; settings rework 2026-12-09, P4).
+    "Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say. Needs Enable PrettyChat (General > Master controls).",
     -- Per-string row. Each tooltip title is its control's label, so a label is one key.
     "Rewrite this message",
-    "Rewrite this message. When off, Blizzard's original wording is used.",
+    "Rewrite this message. When off, Blizzard's original wording is used. Needs Enable %s.",
     "Original",
     "Blizzard's original format. Read-only.",
     "(original not available)",
     "New",
-    "Your rewritten format. Type `||` for a literal `|` (color codes use this).",
+    "Your rewritten format. Type `||` for a literal `|` (color codes use this). Needs Rewrite this message.",
     -- The write gate's refusal (PC-R-01), shown wherever the write came from:
     -- the panel's New box, `/pc set`, or a preset load. The four placeholders are
     -- the schema path, the signature asked for, the Blizzard global and the
