@@ -46,7 +46,26 @@ local LOGO_PATH = "Interface\\AddOns\\" .. addonName
 -- load". Never observed here; the shape is removed anyway. ensurePopups is
 -- idempotent and runs at the top of both Confirm* entries, the only callers of
 -- StaticPopup_Show for these names.
+--
+-- REFUSED IN COMBAT TWICE, THROUGH THE LIBRARY (options-ui-§2, anti-pattern #132).
+-- A popup sits at DIALOG above the page's combat cover, so it can be accepted after
+-- a pull starts, and the library's write seam never sees that accept. Each act asks
+-- H.RefuseInCombat (Options minor 41, LibKa0s v1.130.0) on the press before
+-- StaticPopup_Show, and again at the top of OnAccept; a refusal returns having
+-- written nothing, and the library prints its gray notice once per combat and writes
+-- the one Cfg line. No combat sentence of this addon's own, and no InCombatLockdown()
+-- here. `/pc resetall` runs ResetAll directly and keeps the slash surface's own rule.
+-- Only a settings page reaches these, so H is always the live instance here.
 -- ---------------------------------------------------------------------
+
+-- The Cfg line names the act as the library's own Defaults refusal does ("defaults <page>"),
+-- by page key, which the locale gate reads as an identifier rather than display text.
+local REFUSE_RESET_ALL  = { "defaults", "General" }
+local REFUSE_CATEGORIES = { "defaults", Schema.CATEGORY_PAGE }
+
+local function refused(subject)
+    return H.RefuseInCombat(subject[1], subject[2])
+end
 
 local function ensurePopups()
     if not StaticPopupDialogs["PRETTYCHAT_RESET_ALL"] then
@@ -62,7 +81,10 @@ local function ensurePopups()
             whileDead      = true,
             hideOnEscape   = true,
             preferredIndex = 3,
-            OnAccept       = function() PrettyChat:ResetAll() end,
+            OnAccept       = function()
+                if refused(REFUSE_RESET_ALL) then return end
+                PrettyChat:ResetAll()
+            end,
         }
     end
     -- The Categories page's header Defaults confirmation (PC-R-03). One click
@@ -77,7 +99,10 @@ local function ensurePopups()
             whileDead      = true,
             hideOnEscape   = true,
             preferredIndex = 3,
-            OnAccept       = function() PrettyChat:ResetCategoriesPage() end,
+            OnAccept       = function()
+                if refused(REFUSE_CATEGORIES) then return end
+                PrettyChat:ResetCategoriesPage()
+            end,
         }
     end
 end
@@ -86,11 +111,13 @@ end
 -- around. The composed Master controls block's `onResetAll` calls this
 -- (settings/Schema.lua) rather than naming the popup, which is registered here.
 function PrettyChat:ConfirmResetAll()
+    if refused(REFUSE_RESET_ALL) then return end
     ensurePopups()
     StaticPopup_Show("PRETTYCHAT_RESET_ALL")
 end
 
 function PrettyChat:ConfirmResetCategories()
+    if refused(REFUSE_CATEGORIES) then return end
     ensurePopups()
     StaticPopup_Show("PRETTYCHAT_RESET_CATEGORIES")
 end

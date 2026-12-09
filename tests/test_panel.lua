@@ -413,6 +413,45 @@ test("Reset all asks for confirmation instead of resetting immediately", functio
         "accepting runs the same ResetAll the slash command does")
 end)
 
+-- options-ui-§2 (LibKa0s v1.130.0, Options minor 41): a popup sits at DIALOG above the page's
+-- combat cover, so its accept can land mid-pull where the library's write seam never sees it.
+-- Both reset acts refuse twice, on the press before StaticPopup_Show and at the top of OnAccept,
+-- through O.RefuseInCombat (anti-pattern #132). red under: either Confirm* showing its popup in
+-- combat, or either OnAccept resetting in combat.
+test("the two reset popups refuse in combat, on the press and on the accept", function()
+    local fresh = ctx.loadAddon()
+    local fenv, fNS = fresh.env, fresh.NS
+    local dialogs = fenv.StaticPopupDialogs
+    -- Out of combat first, so both entries are registered and the accepts can be driven later.
+    fresh.addon:ConfirmResetAll()
+    fresh.addon:ConfirmResetCategories()
+    t.truthy(dialogs.PRETTYCHAT_RESET_ALL and dialogs.PRETTYCHAT_RESET_CATEGORIES,
+        "out of combat both popups register and show")
+    fNS.Schema.Set("Loot.enabled", false)
+
+    fenv.InCombatLockdown = function() return true end
+    local shown, printed = #fenv._popupsShown, #fenv.__printed()
+    fresh.addon:ConfirmResetAll()
+    fresh.addon:ConfirmResetCategories()
+    t.eq(#fenv._popupsShown, shown, "in combat neither press shows its popup")
+
+    dialogs.PRETTYCHAT_RESET_ALL.OnAccept()
+    dialogs.PRETTYCHAT_RESET_CATEGORIES.OnAccept()
+    t.eq(fNS.Schema.Get("Loot.enabled"), false, "and neither accept resets anything")
+
+    local notices = 0
+    for i = printed + 1, #fenv.__printed() do
+        if tostring(fenv.__printed()[i]):find("settings are locked during combat", 1, true) then
+            notices = notices + 1
+        end
+    end
+    t.eq(notices, 1, "the library's gray notice, once for the combat, in the library's words")
+
+    fenv.InCombatLockdown = function() return false end
+    dialogs.PRETTYCHAT_RESET_ALL.OnAccept()
+    t.eq(fNS.Schema.Get("Loot.enabled"), fNS.Defaults.Loot.enabled, "out of combat the accept resets again")
+end)
+
 -- ---- the lazily-built Defaults button ------------------------------
 
 test("the Defaults button is deferred to first show, not built at registration", function()

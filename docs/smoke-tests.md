@@ -24,7 +24,7 @@ works.
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 10 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string |
 | TEST-1 – 8 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s` |
-| RESET-1 – 13 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line |
+| RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 28 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
@@ -599,6 +599,13 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   its *Rewrite this message* and edit its format, then from chat `/pc reset Loot.LOOT_ITEM_SELF.enabled` and
   `/pc reset Loot.LOOT_ITEM_SELF.format` → the checkbox ticks and New shows the default, with no reopen.
   Change it again and `/pc resetall` → the visible tab refreshes the same way. Result: pass (owner, 2026-10-24)
+- **RESET-14. A reset popup left open into a pull resets nothing.** Edit a Loot format. On General click **Reset all
+  settings** and leave the popup up; pull a training dummy, and once in combat click **Yes** → nothing resets (the Loot
+  format keeps your edit) and one gray *settings are locked during combat* line prints, the library's, once for the
+  combat. Do the same with the Categories page's header **Defaults** popup → same result, no second gray line. Out
+  of combat, click **Reset all settings** again and accept → the reset runs. **Fail:** a reset in combat, a combat
+  sentence in PrettyChat's own words, or two gray lines in one combat.
+  Result:
 
 ## LAUNCH
 
@@ -1362,4 +1369,4 @@ Owed from the collection sweep's re-vendor (M6, LibKa0s v1.129.0, 2026-12-08): R
 
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1, 2026-12-09): TEST-8, new; FOREVER-15, new. From TS-2: FOREVER-16, new.
 
-Owed from the 2026-12-09 addon polish's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, P4, LibKa0s v1.130.0, 2026-12-09): RV-130, new.
+Owed from the 2026-12-09 addon polish's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, P4, LibKa0s v1.130.0, 2026-12-09): RV-130, new; RESET-14 (`O.RefuseInCombat`), new.

@@ -581,7 +581,7 @@ Total.
 - diagnostics: a secret value in the store or in a global does not raise
 - diagnostics: the report writes nothing, anywhere, and clears nothing
 
-### test_panel.lua (30)
+### test_panel.lua (31)
 
 - registration builds the parent category and three sub-pages
 - the strip carries one tab per message category, in CATEGORY_ORDER
@@ -606,6 +606,7 @@ Total.
 - /pc test's refusals stay in chat and write no report
 - the two reset popups are registered on first use, never at load (PCS-4)
 - Reset all asks for confirmation instead of resetting immediately
+- the two reset popups refuse in combat, on the press and on the accept
 - the Defaults button is deferred to first show, not built at registration
 - the General page declares a Defaults button whose click opens the reset-all popup
 - the Categories Defaults button asks, then resets every category, not only the selected tab
@@ -921,7 +922,7 @@ Total.
 | test_slash.lua | 55 |
 | test_disabled.lua | 18 |
 | test_diagnostics.lua | 18 |
-| test_panel.lua | 30 |
+| test_panel.lua | 31 |
 | test_panel_categories.lua | 29 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
@@ -943,4 +944,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **733** |
+| **Total** | **734** |
