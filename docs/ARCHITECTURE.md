@@ -264,7 +264,11 @@ on purpose. The whole account, with the rulings behind each part, is [skins.md](
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`). Frozen and
 generated directories are named once each and never enumerated per run: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/superpowers/`,
 `docs/seed-research/` (one bundle per seed-validation run, [validate-seeds.md](./validate-seeds.md)),
-`docs/test-sim/` (one bundle per test and sim mode re-look: inventory, coverage, fix list and plan).
+`docs/test-sim/` (one bundle per test and sim mode re-look: inventory, coverage, fix list and plan),
+`docs/settings-rework/` (one bundle per `/dev-copilot:wow-settings-rework` run: the inventory, the
+proposal, its approval and the plan). Since kit revision 73 (LibKa0s v1.130.0) the kit's prose gate
+skips `docs/seed-research/`, `docs/test-sim/` and `docs/settings-rework/` itself, as frozen stores
+(`documentation-§3`).
 
 Audits and reviews are the dated bundles under [audits/](./audits/) and [reviews/](./reviews/), newest
 last by name, each recording the standard version it was run against. Re-audit with
