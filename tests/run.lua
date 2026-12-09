@@ -175,6 +175,9 @@ Kit.run{
         -- reached the 1000-1500 band's third release (anti-pattern #53). Straight after it,
         -- because it is the same page read one level down.
         "test_panel_categories",
+        -- Every settings page and tab opened under a recording geterrorhandler: OptionsFlow minor 4
+        -- (LibKa0s v1.130.0) reports a no-subgroup row drawn under the subsection above it (G-39).
+        "test_flow_report",
         -- The debug console's content (debug-logging-§8/§9): the lines docs/debug.md's
         -- Coverage section lists. After the panel suites because its view-switch case
         -- drives the Categories page through the same fixture.

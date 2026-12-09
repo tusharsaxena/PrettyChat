@@ -647,6 +647,11 @@ Total.
 - every category tab carries a tooltip naming what it covers
 - clicking a tab swaps the body and drops the tab it left
 
+### test_flow_report.lua (2)
+
+- the recorder reaches the flow engine: a stray row is reported once
+- every settings page and every tab opens with no stray-row report
+
 ### test_debug_coverage.lua (23)
 
 - each combat boundary is one line naming the edge and the state it took
@@ -924,6 +929,7 @@ Total.
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 31 |
 | test_panel_categories.lua | 29 |
+| test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
 | test_skinsetup.lua | 25 |
@@ -944,4 +950,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **734** |
+| **Total** | **736** |
