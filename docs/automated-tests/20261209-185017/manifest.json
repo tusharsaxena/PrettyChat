@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "addon": "PrettyChat",
+  "addonVersion": "1.7.0",
+  "run": "20261209-185017",
+  "startedAt": "2026-12-09T18:50:17+05:30",
+  "durationMs": 57217,
+  "label": null,
+  "release": null,
+  "git": { "sha": "7168d35f34743b589462266c52772947f32fc8e3", "branch": "feat/2026-12-09-addon-polish", "dirty": false },
+  "host": { "lua": "Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio", "luacheck": "Luacheck: 1.2.0", "lizard": "1.24.0", "timingSource": "date +%s%3N" },
+  "suites": {
+    "lint": { "status": "pass", "durationMs": 5745, "warnings": 0, "errors": 0, "files": 74, "gating": true, "gates": { "commit": true, "release": true } },
+    "tests": { "status": "pass", "durationMs": 40243, "passed": 736, "failed": 0, "skipped": 1, "total": 737, "gating": true, "gates": { "commit": true, "release": true } },
+    "perf": { "status": "skip", "durationMs": 3, "skipReason": "performance-§12 no-combat-path exemption (ratified; docs/ARCHITECTURE.md -> Documented deviations)", "scenarios": 0, "gating": false, "gates": { "commit": false, "release": true } },
+    "complexity": { "status": "pass", "durationMs": 8200, "warnings": 0, "maxCcn": 15, "nloc": 62490, "functions": 1711, "avgCcn": 2.1, "avgNloc": 7.2, "avgToken": 60.4, "warnFunRatio": 0.00, "warnNlocRatio": 0.00, "bandFiles": 0, "overCapFiles": 0, "blindFiles": 0, "crashedFiles": 0, "gating": false, "gates": { "commit": false, "release": true } }
+  },
+  "verdict": "green"
+}
