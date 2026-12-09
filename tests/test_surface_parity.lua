@@ -212,6 +212,12 @@ test("the Options stub carries the whole live surface", function()
         -- answers nil, "unavailable" without it, so no degraded caller reaches it; a stub copy
         -- would be a second retry timer the library could not cancel.
         SkinNoticeArm            = true,
+        -- Options minor 41 (LibKa0s v1.130.0): the published combat refusal for a host-owned act.
+        -- Its only callers are the two reset popups' press and accept in settings/Panel.lua, which
+        -- run only from a settings page, and a degraded load builds no page (CreateOptionsPanel is
+        -- a no-op there, and so is the stub MasterControls' closing hook). A stub copy would
+        -- claim a combat lock that does not exist.
+        RefuseInCombat           = true,
         -- `__print` USED to need an entry here, added at v1.27.0 with the library's
         -- own comment at O.__print saying a degradation stub does not mirror it
         -- because Kit.assertSurfaceParity skips the `__` prefix. That was true of

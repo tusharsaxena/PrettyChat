@@ -558,7 +558,7 @@ test("the Preview box renders the live format with sample arguments", function()
     local preview = block.preview
     block.new:Fire("OnEnterPressed", "You got %s x%d")
     t.eq(preview.text, NS.RenderSample("You got %s x%d"), "preview matches the shared renderer")
-    t.eq(preview.text, "You got Sample x42", "with the documented placeholder values")
+    t.eq(preview.text, "You got |cff1eff00Sample|r x42", "with the documented placeholder values")
 
     -- Back to the first row, which is the block every case below reads.
     addon:ResetAll()
@@ -667,7 +667,7 @@ test("the page says its controls are read only while the master switch is on", f
         if child.type == "Label" and child.text then labels[#labels + 1] = child.text end
     end
     local note = "Messages are rewritten only while Enable PrettyChat is on and General "
-        .. "visibility allows it (General page > Master controls)."
+        .. "visibility allows it (General > Master controls)."
     t.truthy(labels[1] and labels[1]:find(L[note], 1, true), "the note is the first thing on the page")
     t.truthy(labels[1]:find(NS.Const.Color.gray, 1, true), "and it is still gray")
 end)
@@ -710,11 +710,13 @@ test("the editor's controls say what they do, and their tooltip titles match", f
     t.eq(block.caption.relativeWidth, 0.5, "and the GLOBALNAME caption the other half")
     local title, body = hover(block.enable)
     t.eq(title, "Rewrite this message", "the tick's tooltip title is its label")
-    t.eq(body, "Rewrite this message. When off, Blizzard's original wording is used.", "and its body")
+    t.eq(body, "Rewrite this message. When off, Blizzard's original wording is used. Needs Enable Loot.",
+        "and its body ends on the category switch it needs")
     t.eq((hover(block.orig)), "Original", "Original's tooltip title is its label")
     title, body = hover(block.new)
     t.eq(title, "New", "New's tooltip title is its label")
-    t.eq(body, "Your rewritten format. Type `||` for a literal `|` (color codes use this).", "New's body")
+    t.eq(body, "Your rewritten format. Type `||` for a literal `|` (color codes use this). Needs Rewrite this message.",
+        "New's body ends on the tick it needs")
     title, body = hover(block.preview)
     t.eq(title, "Preview", "Preview keeps its label")
     t.eq(body, "Your rewritten format, rendered with sample values. Hover the entry in the list to "
@@ -727,7 +729,8 @@ end)
 test("the category toggle's tooltip says what off means", function()
     t.eq(Schema.FindByPath("Loot.enabled").tooltip,
         "Rewrite Loot messages. When off, every Loot message uses Blizzard's original wording, "
-        .. "whatever the switches below say.", "both placeholders take the category")
+        .. "whatever the switches below say. Needs Enable PrettyChat (General > Master controls).",
+        "both placeholders take the category, and it ends on the master switch and where it lives")
 end)
 
 test("every category tab carries a tooltip naming what it covers", function()

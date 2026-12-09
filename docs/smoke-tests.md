@@ -23,14 +23,14 @@ works.
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 10 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string |
-| TEST-1 – 7 | Test preview | `/pc test` and the Test button, the filters, the report's one chat pointer |
-| RESET-1 – 13 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line |
+| TEST-1 – 8 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s` |
+| RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 28 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
-| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories footnote's gap |
+| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories footnote's gap; v1.130.0: a clean load and every settings page opened without an error report |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
-| FOREVER-1 – 14 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics |
+| FOREVER-1 – 16 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
 
 ## Before you start
@@ -215,10 +215,11 @@ Find the cause before changing anything; a fix that only makes the check pass is
   every addon). Result: pass (owner-marked 2026-10-10)
 - **PANEL-7. The General page.** Open General → two tabs, **Master controls** and then **Skin** (SKIN-2
   covers the second), in the same band and art as the Categories strip, and on Master controls: *Enable PrettyChat · General visibility*, then *Debug
-  console · Minimap button* on one line (the frameless packing, LibKa0s v1.77.0), then **Test** · **Reset all settings** on one row with Test on the
+  console · Minimap button* on one line (the frameless packing, LibKa0s v1.77.0), then **Test messages** · **Reset all settings** on one row with Test messages on the
   left. The paired controls sit at a true 50/50, and nothing but the strip is above them. **Fail:** no
-  strip; a tab named `General`; Test or Reset missing; Test and Reset on separate rows; the Skin tab
-  missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab.) Result: pass (owner-marked 2026-10-30)
+  strip; a tab named `General`; Test messages or Reset missing; the button reading a bare **Test**; Test messages and Reset on separate rows; the Skin tab
+  missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab.) Result: pending (amended
+  2026-12-09 by the settings rework, P1: the button reads *Test messages*; passed as first written, owner-marked 2026-10-30)
 - **PANEL-8. The Categories tab strip.** Open Categories → eight tabs in the order Loot, Currency,
   Money, Reputation, Experience, Honor, Tradeskill, Misc (the order `/pc list` and `/pc test` print).
   The selected tab reads as attached to the page and does not highlight on hover; the others do. Click
@@ -233,8 +234,11 @@ Find the cause before changing anything; a fix that only makes the check pass is
   height; each is the library's pool handing back a frame it did not finish dressing. Result: pass (owner-marked 2026-10-10)
 - **PANEL-10. The Categories footnote.** Open Categories → the first thing on every tab, above the
   *Enable <Category>* checkbox, is a gray line: "Messages are rewritten only while Enable PrettyChat is
-  on and General visibility allows it (General page > Master controls)." It is there on every tab
-  whatever the two switches say. Result: pass (owner, 2026-10-24)
+  on and General visibility allows it (General > Master controls)." It is there on every tab
+  whatever the two switches say. Hover *Enable Loot* → its tooltip ends "Needs Enable PrettyChat (General >
+  Master controls)."; hover the editor's *Rewrite this message* → "Needs Enable Loot."; hover *New* → "Needs
+  Rewrite this message.". Result: pending (amended 2026-12-09 by the settings rework, P2 and P4: the
+  location string and the dependent-row tails; passed as first written, owner, 2026-10-24)
 - **PANEL-11. The string list.** Categories ▸ Loot → below *Enable Loot*, a bordered two-pane box
   (AceGUI's `TreeGroup`, as in any AceConfig window). The 200px left pane lists 17 entries by friendly
   name in the curated order PANEL-23 spells out, and the selected one carries a highlight bar. The right pane holds one editor
@@ -485,12 +489,12 @@ Find the cause before changing anything; a fix that only makes the check pass is
   `test: N lines written to the debug console. Use Copy to share it.` (amended at AD-79-PC, LibKa0s#79).
   **Fail:** the report in chat (the sink was dropped), or no pointer line. Result: pending (amended
   2026-11-18; passed as first written, owner-marked 2026-10-10)
-- **TEST-2. The Test button.** General ▸ **Test** → the same report in the console, with only the one
+- **TEST-2. The Test messages button.** General ▸ **Test messages** → the same report in the console, with only the one
   `test: N lines written ...` pointer in chat, and the console's copy mark gives you all of it, as plain
   text. **Fail:** the console opens empty (the report was written before the window existed). Result:
   pending (amended 2026-11-18 at AD-79-PC; passed as first written, owner-marked 2026-10-10)
 - **TEST-3. The preview ignores the toggles.** Untick *Enable Loot*, `/pc test category Loot` → the Loot
-  block still prints with its `Formatted:` lines. Tick it again. `/pc disable`, then General ▸ **Test**
+  block still prints with its `Formatted:` lines. Tick it again. `/pc disable`, then General ▸ **Test messages**
   → the report still writes, and its second line is `(addon is currently disabled — these formats
   aren't being applied to live chat)`. `/pc enable`. Result: pass (owner-marked 2026-10-10)
 - **TEST-4. The category filter.** `/pc test all` → the same as bare `/pc test`.
@@ -514,6 +518,14 @@ Find the cause before changing anything; a fix that only makes the check pass is
   and chat gets no pointer line (the eye is not a report). **Fail:** a second chat line, a missing
   pointer, a pointer for the refusal, or a pointer when the picker opens. Result: pending (added
   2026-11-18, AD-79-PC)
+- **TEST-8. The color after a `%s` (TS-1 of `docs/test-sim/2026-12-09/`).** In Categories ▸ Loot select
+  `LOOT_ITEM_SELF`, tick *Rewrite this message* and set **New** to `|cff00ff00+ %s and more` (type it in
+  the panel, where a single `|` is right) → the **Preview** reads `+ ` in green, `Sample` in the game's
+  uncommon-item green, and `and more` in the box's default color, not green. Hover the entry in the list →
+  the tooltip renders Blizzard's original with the same green `Sample`. Then loot any item → the live line
+  shows the item link in its quality color, and `and more` is colored the same way the Preview showed it.
+  Restore the string with **Reset message**. **Fail:** the Preview shows `and more` in green while the live
+  line does not (or the reverse), or `Sample` draws with a visible `|c` or `|r`. Result:
 
 ## RESET
 
@@ -530,12 +542,15 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   `/pc get Loot.LOOT_ITEM_SELF.enabled` → `true`, `.format` → the default. **Fail:** the checkbox stays
   unticked; the `disabledStrings` clear regressed. Result: pass (owner, 2026-10-24)
 - **RESET-3. The Categories Defaults button asks, then covers every tab.** Edit a Loot format, untick a
-  Loot string and edit a Money format. On Loot click the header **Defaults** → a popup: *Reset the
-  strings on every category tab to their defaults? Your edits in every category are discarded.*
+  Loot string and edit a Money format. On Loot click the header **Defaults** → a popup: *Restore every
+  category tab to its defaults? Each category's Enable switch, and every message's Rewrite this message
+  tick and format, go back to how they shipped. Your edits in every category are discarded.*
   **No** → every edit stays. Click **Defaults** again, **Yes** → Loot and Money both revert;
-  `/pc list Loot` and `/pc list Money` read all defaults. Hovering Defaults reads "Reset the
-  strings on every category tab to their defaults." **Fail:** Money keeps its edit (the handler narrowed
-  to the visible tab). Result: pass (owner-marked 2026-10-10)
+  `/pc list Loot` and `/pc list Money` read all defaults. Hovering Defaults reads "Restore every
+  category tab to its defaults: each category's Enable switch, and every message's Rewrite this message
+  tick and format." **Fail:** Money keeps its edit (the handler narrowed to the visible tab). Result:
+  pending (amended 2026-12-09 by the settings rework, P3: the popup and tooltip wording; passed as first
+  written, owner-marked 2026-10-10)
 - **RESET-4. The Settings window's footer control does the same.** Set the RESET-3 edits up again and
   use the Blizzard Settings window's own footer defaults control → Blizzard's own confirmation, once,
   and accepting it gives the same result as RESET-3 with no second PrettyChat popup. **Fail:** nothing
@@ -584,6 +599,13 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   its *Rewrite this message* and edit its format, then from chat `/pc reset Loot.LOOT_ITEM_SELF.enabled` and
   `/pc reset Loot.LOOT_ITEM_SELF.format` → the checkbox ticks and New shows the default, with no reopen.
   Change it again and `/pc resetall` → the visible tab refreshes the same way. Result: pass (owner, 2026-10-24)
+- **RESET-14. A reset popup left open into a pull resets nothing.** Edit a Loot format. On General click **Reset all
+  settings** and leave the popup up; pull a training dummy, and once in combat click **Yes** → nothing resets (the Loot
+  format keeps your edit) and one gray *settings are locked during combat* line prints, the library's, once for the
+  combat. Do the same with the Categories page's header **Defaults** popup → same result, no second gray line. Out
+  of combat, click **Reset all settings** again and accept → the reset runs. **Fail:** a reset in combat, a combat
+  sentence in PrettyChat's own words, or two gray lines in one combat.
+  Result:
 
 ## LAUNCH
 
@@ -869,6 +891,14 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   skin note stands a small gap above its radio group (the library's own `gapBelow`). Open Categories → the footnote
   stands one row gap off *Enable Loot*, as before (now `TextRow`'s `gapBelow`). `/pc test` and `/pc debug` behave as
   before. **Fail:** a Lua error, a blank control where a mark should be, or the footnote sitting flush on the checkbox.
+  Result:
+- **RV-130. A clean load on LibKa0s v1.130.0 (2026-12-09 addon polish, P4).** `/reload` with PrettyChat enabled → no
+  Lua error naming a file under `libs/LibKa0s/`. Open `/pc config` → General (Master controls and the Skin tab), then
+  Categories and each of its eight tabs, then Profiles → no Lua error report on any page: the flow engine (OptionsFlow
+  minor 4) now reports a row with no subsection drawn under the one above it; a headless walk of every page and tab at the re-vendor found none.
+  Every mark draws, as in RV-85. Six Options files moved; PrettyChat composes no Test mode row and no font group, so
+  nothing it draws should change. **Fail:** a Lua error, an error report naming `LibKa0s-Options` and a row, or a blank
+  control where a mark should be.
   Result:
 
 ## SKIN
@@ -1221,6 +1251,16 @@ for); honor if the character can reach it.
 - **FOREVER-14. Diagnostics.** `/pc diagnostics` → the report lands in the debug console with no
   `section <name> failed` line, as DIAG-1; its `client:` line reads `version=1.60.1` and
   `interface=16001`. Result: passed (owner, 2026-11-08)
+- **FOREVER-15. The color after a `%s`.** TEST-8 on this client → the same Preview, the same green
+  `Sample` in the list tooltip, and a looted item's live line agrees with the Preview about the color
+  after the link. **Fail:** as TEST-8. Result:
+- **FOREVER-16. The first-run picker's eye (TS-2 of `docs/test-sim/2026-12-09/`).** On a fresh Forever
+  profile (as FOREVER-12) with the debug console closed, let the first-run skin picker open → the debug
+  console opens holding `/pc test`'s sample with no report header and no chat pointer line, and the
+  picker shows **WoW Forever** selected. Click the eye → the console hides; click it again → the same
+  lines come back, with no second sample written. Press **Apply** → the picker and the console it opened
+  both close. **Fail:** an empty console, a report header or chat pointer, a second sample, or a console
+  left open after Apply. Result:
 
 ## Non-English client
 
@@ -1261,7 +1301,7 @@ an error, an artifact, or the wrong original.
   signature); a literal `%s`, `%d` or `%1$s` left in a line (a conversion nothing filled, or a
   positional form the override does not carry); a line in the client's own sentence while its category
   is enabled (see LOC-4). Result: pass (owner-marked 2026-10-10)
-- **LOC-4. Globals this client does not define.** General ▸ **Test** and scan every `Original:` line →
+- **LOC-4. Globals this client does not define.** General ▸ **Test messages** and scan every `Original:` line →
   none reads the gray `(original not available)`. **Fail:** any `Original:` line that reads
   `(original not available)`; the panel's Original box shows the same placeholder for that string. It
   does not crash: the override writes a global nothing reads, silently, while the panel shows it
@@ -1326,3 +1366,7 @@ Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-
 Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, M5, 2026-12-08): SLASH-12 (PCS-2), new; STATE-7 (PCS-1), new; INSTALL-8 (PCS-4), new.
 
 Owed from the collection sweep's re-vendor (M6, LibKa0s v1.129.0, 2026-12-08): RV-129, new; STATE-8 (PCS-25), new; STATE-7 again, since its retry is now the library's.
+
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1, 2026-12-09): TEST-8, new; FOREVER-15, new. From TS-2: FOREVER-16, new.
+
+Owed from the 2026-12-09 addon polish's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, P4, LibKa0s v1.130.0, 2026-12-09): RV-130, new; RESET-14 (`O.RefuseInCombat`), new.

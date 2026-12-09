@@ -143,7 +143,7 @@ test("the General page builds its controls on first show", function()
     t.truthy(byLabel(generalWidgets, "CheckBox", "Enable PrettyChat"), "master Enable checkbox")
     t.truthy(byLabel(generalWidgets, "Dropdown", "General visibility"), "visibility dropdown")
     t.truthy(byLabel(generalWidgets, "CheckBox", "Debug console"), "Debug console checkbox")
-    t.truthy(byLabel(generalWidgets, "Button", L["Test"]), "Test button")
+    t.truthy(byLabel(generalWidgets, "Button", L["Test messages"]), "Test messages button")
     t.truthy(byLabel(generalWidgets, "Button", "Reset all settings"), "the closing reset button")
     -- Every widget on this page is library-made, so their refreshers live on the
     -- page's ctx rather than in Schema.refreshers. General is the only page with no
@@ -201,7 +201,7 @@ test("the General page closes with [Test] [Reset all settings] on ONE row", func
         end
     end
     t.truthy(pair, "the tab's closing buttons are not on one row")
-    t.eq(pair[1], L["Test"], "the host's verb leads")
+    t.eq(pair[1], L["Test messages"], "the host's verb leads")
     t.eq(pair[2], "Reset all settings", "and the reset still closes the tab")
 end)
 
@@ -216,6 +216,23 @@ test("the General page draws a strip whose first tab is Master controls", functi
         "Master controls first, by its canonical name, then the Skin tab")
     t.eq(NS.Helpers.__panelFor("General").activeTab, "Master controls",
         "and the page opens on it")
+end)
+
+-- THE STRIP ORDER, PINNED BY NAME (settings rework 2026-12-09). The Categories strip case
+-- near the top of this file derives its expectation from CATEGORY_ORDER, so a reorder there
+-- moves the strip and the expectation together and nothing goes red. This one spells both pages' strips out, so a moved tab is a
+-- decision someone has to make here, with the docs and smoke rows that name the order.
+--
+-- red under: reordering CATEGORY_ORDER, adding or dropping a category tab, renaming a tab, or
+-- moving the Skin tab off the end of General.
+test("both pages' strips read in their pinned order, by name", function()
+    generalPanel:Show()
+    categoriesPanel:Show()
+    t.eq(table.concat(tabNames("General"), ","), "Master controls,Skin",
+        "General: Master controls, then the Skin tab")
+    t.eq(table.concat(tabNames("Categories"), ","),
+        "Loot,Currency,Money,Reputation,Experience,Honor,Tradeskill,Misc",
+        "Categories: the eight message families, in the order docs/settings-panel.md lists them")
 end)
 
 test("the Debug console toggle is a schema row, not a bespoke session checkbox", function()
@@ -305,7 +322,7 @@ test("the Test button writes the report to the console, with one pointer line in
     NS.DebugLog:Clear()
     NS.DebugLog:SetEnabled(false)
     local before = #env.DEFAULT_CHAT_FRAME.messages
-    byLabel(generalWidgets, "Button", L["Test"]):Fire("OnClick")
+    byLabel(generalWidgets, "Button", L["Test messages"]):Fire("OnClick")
 
     onlyPointer(before, "test")
     t.truthy(NS.DebugLog:IsShown(), "the console is opened, so the report is visible")
@@ -394,6 +411,45 @@ test("Reset all asks for confirmation instead of resetting immediately", functio
     dialog.OnAccept()
     t.eq(Schema.Get("Loot.enabled"), NS.Defaults.Loot.enabled,
         "accepting runs the same ResetAll the slash command does")
+end)
+
+-- options-ui-§2 (LibKa0s v1.130.0, Options minor 41): a popup sits at DIALOG above the page's
+-- combat cover, so its accept can land mid-pull where the library's write seam never sees it.
+-- Both reset acts refuse twice, on the press before StaticPopup_Show and at the top of OnAccept,
+-- through O.RefuseInCombat (anti-pattern #132). red under: either Confirm* showing its popup in
+-- combat, or either OnAccept resetting in combat.
+test("the two reset popups refuse in combat, on the press and on the accept", function()
+    local fresh = ctx.loadAddon()
+    local fenv, fNS = fresh.env, fresh.NS
+    local dialogs = fenv.StaticPopupDialogs
+    -- Out of combat first, so both entries are registered and the accepts can be driven later.
+    fresh.addon:ConfirmResetAll()
+    fresh.addon:ConfirmResetCategories()
+    t.truthy(dialogs.PRETTYCHAT_RESET_ALL and dialogs.PRETTYCHAT_RESET_CATEGORIES,
+        "out of combat both popups register and show")
+    fNS.Schema.Set("Loot.enabled", false)
+
+    fenv.InCombatLockdown = function() return true end
+    local shown, printed = #fenv._popupsShown, #fenv.__printed()
+    fresh.addon:ConfirmResetAll()
+    fresh.addon:ConfirmResetCategories()
+    t.eq(#fenv._popupsShown, shown, "in combat neither press shows its popup")
+
+    dialogs.PRETTYCHAT_RESET_ALL.OnAccept()
+    dialogs.PRETTYCHAT_RESET_CATEGORIES.OnAccept()
+    t.eq(fNS.Schema.Get("Loot.enabled"), false, "and neither accept resets anything")
+
+    local notices = 0
+    for i = printed + 1, #fenv.__printed() do
+        if tostring(fenv.__printed()[i]):find("settings are locked during combat", 1, true) then
+            notices = notices + 1
+        end
+    end
+    t.eq(notices, 1, "the library's gray notice, once for the combat, in the library's words")
+
+    fenv.InCombatLockdown = function() return false end
+    dialogs.PRETTYCHAT_RESET_ALL.OnAccept()
+    t.eq(fNS.Schema.Get("Loot.enabled"), fNS.Defaults.Loot.enabled, "out of combat the accept resets again")
 end)
 
 -- ---- the lazily-built Defaults button ------------------------------
@@ -491,7 +547,7 @@ test("the Categories Defaults button asks, then resets every category, not only 
     local dialog = fresh.env.StaticPopupDialogs["PRETTYCHAT_RESET_CATEGORIES"]
     t.truthy(dialog, "the popup is registered")
     t.eq(dialog.text,
-        fresh.NS.L["Reset the strings on every category tab to their defaults? Your edits in every category are discarded."],
+        fresh.NS.L["Restore every category tab to its defaults? Each category's Enable switch, and every message's Rewrite this message tick and format, go back to how they shipped. Your edits in every category are discarded."],
         "with its own locale key")
     t.eq(dialog.timeout, 0, "it does not time out")
     t.truthy(dialog.hideOnEscape, "Escape dismisses it")
@@ -506,7 +562,7 @@ test("the Categories Defaults button asks, then resets every category, not only 
         "naming the page and counting the two changed rows: " .. tostring(lines[1]))
     t.eq(panel.defaultsBtn.text, fresh.NS.L["Defaults"], "the header button is the one wired")
     t.eq(panel.defaultsTooltip,
-        fresh.NS.L["Reset the strings on every category tab to their defaults."],
+        fresh.NS.L["Restore every category tab to its defaults: each category's Enable switch, and every message's Rewrite this message tick and format."],
         "and its tooltip names every tab")
 end)
 

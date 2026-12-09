@@ -8,7 +8,7 @@ local inst = ctx.loadAddon()
 local render = inst.NS.RenderSample
 
 test("renders basic %s + %d and collapses %% escapes", function()
-    t.eq(render("%s got %d"), "Sample got 42", "basic %s + %d")
+    t.eq(render("%s got %d"), "|cff1eff00Sample|r got 42", "basic %s + %d")
     t.eq(render("100%% done"), "100% done", "%% escape collapses")
 end)
 
@@ -35,7 +35,7 @@ end)
 test("each conversion class gets a correctly typed sample argument", function()
     -- sampleArg types the placeholder per conversion: strings, integers,
     -- floats and characters each have to satisfy string.format.
-    t.eq(render("%s"), "Sample", "%s takes a word")
+    t.eq(render("%s"), "|cff1eff00Sample|r", "%s takes a word")
     t.eq(render("%d"), "42",     "%d takes an integer")
     t.eq(render("%i"), "42",     "%i takes an integer")
     t.eq(render("%u"), "42",     "%u takes an integer")
@@ -54,14 +54,22 @@ end)
 
 test("flags, width and precision are parsed, not mistaken for arguments", function()
     t.eq(render("%05d"),   "00042",  "zero-padded width")
-    t.eq(render("%-6s|"),  "Sample|", "left-justified width")
+    t.eq(render("%-6s|"),  "|cff1eff00Sample|r|", "a width narrower than the wrapped placeholder pads nothing")
     t.eq(render("%.2f"),   "1.50",   "precision")
     t.eq(render("%+d"),    "+42",    "sign flag")
 end)
 
 test("multiple conversions are filled in order", function()
-    t.eq(render("%s got %d for %s"), "Sample got 42 for Sample",
+    t.eq(render("%s got %d for %s"), "|cff1eff00Sample|r got 42 for |cff1eff00Sample|r",
         "each conversion gets its own argument, left to right")
+end)
+
+test("a %s brings its own color and reset, as a live link does (TS-1)", function()
+    -- red under: the bare-word placeholder, which renders `|cffff0000+ Sample after` and so
+    -- previews the player's color running on past the slot, where a live item or currency link
+    -- closes its own color with `|r` and what follows takes whatever the client does after it.
+    t.eq(render("|cffff0000+ %s after"), "|cffff0000+ |cff1eff00Sample|r after",
+        "the slot is wrapped in its own color escape and closed by its own reset")
 end)
 
 test("a format with no conversions renders as itself", function()
@@ -70,7 +78,7 @@ test("a format with no conversions renders as itself", function()
 end)
 
 test("%% is not mistaken for a conversion next to a real one", function()
-    t.eq(render("%d%% of %s"), "42% of Sample",
+    t.eq(render("%d%% of %s"), "42% of |cff1eff00Sample|r",
         "the escape is stripped before the conversions are counted")
 end)
 

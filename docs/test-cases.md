@@ -49,7 +49,7 @@ Total.
 - lintconfig: every files[...] ignore is narrowed to a file or a name
 - lintconfig: no source file carries a bare inline luacheck ignore
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -65,6 +65,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_libka0s.lua (35)
@@ -261,7 +262,7 @@ Total.
 - seam, library absent: a category reset and the format gate still work
 - the stored setting paths and their defaults match the pinned snapshot
 
-### test_render.lua (12)
+### test_render.lua (13)
 
 - renders basic %s + %d and collapses %% escapes
 - positional %n$s formats degrade gracefully under stock Lua
@@ -271,6 +272,7 @@ Total.
 - upper-case conversions are typed from their lower-case form
 - flags, width and precision are parsed, not mistaken for arguments
 - multiple conversions are filled in order
+- a %s brings its own color and reset, as a live link does (TS-1)
 - a format with no conversions renders as itself
 - %% is not mistaken for a conversion next to a real one
 - a non-string format is rejected like an empty one
@@ -579,7 +581,7 @@ Total.
 - diagnostics: a secret value in the store or in a global does not raise
 - diagnostics: the report writes nothing, anywhere, and clears nothing
 
-### test_panel.lua (29)
+### test_panel.lua (31)
 
 - registration builds the parent category and three sub-pages
 - the strip carries one tab per message category, in CATEGORY_ORDER
@@ -592,6 +594,7 @@ Total.
 - Master controls packs Debug console and Minimap button on one line
 - the General page closes with [Test] [Reset all settings] on ONE row
 - the General page draws a strip whose first tab is Master controls
+- both pages' strips read in their pinned order, by name
 - the Debug console toggle is a schema row, not a bespoke session checkbox
 - a second show does not rebuild the page
 - the master checkbox is seeded from the schema, not assumed true
@@ -603,6 +606,7 @@ Total.
 - /pc test's refusals stay in chat and write no report
 - the two reset popups are registered on first use, never at load (PCS-4)
 - Reset all asks for confirmation instead of resetting immediately
+- the two reset popups refuse in combat, on the press and on the accept
 - the Defaults button is deferred to first show, not built at registration
 - the General page declares a Defaults button whose click opens the reset-all popup
 - the Categories Defaults button asks, then resets every category, not only the selected tab
@@ -642,6 +646,11 @@ Total.
 - the category toggle's tooltip says what off means
 - every category tab carries a tooltip naming what it covers
 - clicking a tab swaps the body and drops the tab it left
+
+### test_flow_report.lua (2)
+
+- the recorder reaches the flow engine: a stray row is reported once
+- every settings page and every tab opens with no stray-row report
 
 ### test_debug_coverage.lua (23)
 
@@ -895,7 +904,7 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_toc_paths.lua | 2 |
 | test_lintconfig.lua | 4 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_libka0s.lua | 35 |
 | test_surface_parity.lua | 8 |
 | test_envsetup.lua | 9 |
@@ -906,7 +915,7 @@ Total.
 | test_locale.lua | 14 |
 | test_defaults.lua | 18 |
 | test_schema.lua | 49 |
-| test_render.lua | 12 |
+| test_render.lua | 13 |
 | test_apply.lua | 11 |
 | test_override.lua | 31 |
 | test_override_report.lua | 20 |
@@ -918,8 +927,9 @@ Total.
 | test_slash.lua | 55 |
 | test_disabled.lua | 18 |
 | test_diagnostics.lua | 18 |
-| test_panel.lua | 29 |
+| test_panel.lua | 31 |
 | test_panel_categories.lua | 29 |
+| test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
 | test_skinsetup.lua | 25 |
@@ -940,4 +950,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **730** |
+| **Total** | **736** |

@@ -19,7 +19,7 @@ lua tests/run.lua --list   # print the test-case inventory (runs nothing)
 
 ```
 tests/
-  _kit/              -- VENDORED, never edited (kit revision 72, LibKa0s v1.129.0):
+  _kit/              -- VENDORED, never edited (kit revision 73, LibKa0s v1.130.0):
                      --   the framework: framework.lua, asserts.lua, inventory.lua, loader.lua,
                      --     latch.lua, secrets.lua, glyphs.lua, bindings_xml.lua, flush_notes.lua;
                      --   the mocks: mock_base.lua, mock_record.lua, mock_events.lua, mock_ids.lua,
@@ -44,6 +44,8 @@ tests/
   settings_snapshot.lua -- every stored setting path and its default, pinned (test_schema.lua reads it)
   test_<module>.lua  -- one suite per module; each reads _G.PC_TEST
   test_debug_coverage.lua -- per-CONCERN: the debug console's content (docs/debug.md, Coverage)
+  test_flow_report.lua -- per-CONCERN: every settings page and tab opened under a recording geterrorhandler,
+                     --   so OptionsFlow minor 4's stray-row report (LibKa0s v1.130.0) can be seen headless
 ```
 
 - `run.lua` builds the shared table with `Kit.expose` and hands the ordered suite list to `Kit.run`. `t.eq` / `t.truthy` / `t.falsy` / `t.nilv` are **aliases** onto `Kit.assertEqual` / `assertTrue` / `assertFalse` / `assertNil`, so the failure messages and the caller-line reporting are the kit's everywhere; `neq` is the one the kit does not carry and is a thin `Kit.fail` wrapper.
@@ -69,7 +71,7 @@ What the mocks deliberately do *not* model is layout: they answer "which widget,
 
 Every commit also runs the seed validator's own tests: `python3 -m pytest -q tools/seeds` (standard-library `unittest` cases, no network), the fourth line of the root `CLAUDE.md` gate since SF-GATE-01 and of [validate-seeds.md](./validate-seeds.md)'s `## Gate`. They are not counted in the badge.
 
-**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure covers 72 files as measured on 2026-12-08 (luacheck's own `in N files` total) rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
+**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure covers 74 files as measured on 2026-12-09 (luacheck's own `in N files` total) rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
 
 ```sh
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck . --formatter plain | tail -1     # and read the file count it reports
@@ -136,7 +138,7 @@ Two kit suites, new at kit revision 50 (`skinning-§1`), declared in `tests/run.
 ## The 1500-line cap gate
 
 `tests/_kit/test_layout_cap.lua` — the kit's gate since LibKa0s v1.55.0 (kit revision 25), and still
-the gate in the vendored LibKa0s v1.129.0 (kit revision 72), declared in `tests/run.lua` as
+the gate in the vendored LibKa0s v1.130.0 (kit revision 73), declared in `tests/run.lua` as
 `{ name = "test_layout_cap", dir = "tests/_kit/" }` — compares two things: every authored
 `.lua` git tracks, and the census under *Files over the 1500-line cap* in
 [ARCHITECTURE.md](ARCHITECTURE.md). It reads them in both directions, so a file that crosses the
@@ -239,7 +241,8 @@ a character one face lacks is a box in that skin alone. A line that is data and 
 Both read the source and stand for audits that found nothing to change (FB2-PC-01 of Ka0sAddonsCommonTasks
 `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, standard v2.120.0). `test_sample_names` holds LibKa0s#104's
 one source of sample names: no `Sample*`/`Mock*` name literal in a tracked text file outside `tests/`, `libs/` and
-the frozen bundles, and the format preview's `%s` placeholder stays the bare word `Sample`, which names nobody.
+the frozen bundles, and the format preview's `%s` placeholder stays the bare word `Sample` (wrapped in a link's
+green and its own reset since TS-1 of `docs/test-sim/2026-12-09/`), which names nobody.
 `test_menu_sim_scope` holds the other two: PrettyChat runs no simulation (so no start path owes the step panel)
 and builds or paints no menu that marks a selection (its dropdowns are AceGUI settings-page pullouts and its
 launcher menu is the client's). A new simulation, `W.Dropdown`, `W.ContextMenu` or painted selection fails the

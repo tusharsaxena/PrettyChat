@@ -94,6 +94,11 @@ Kit.skinValues = {
         { file = "core/Constants.lua", substring = 'green  = "|cff40ff40"', why = CHAT_ESCAPES, cause = "L13" },
         { file = "core/Constants.lua", substring = 'listHead = "|cff33ff99"', why = CHAT_ESCAPES, cause = "L13" },
         { file = "core/Constants.lua", substring = 'azure    = "|cff3399ff"', why = CHAT_ESCAPES, cause = "L13" },
+        -- The Preview's string placeholder stands in for an item or currency link, so it wears the
+        -- game's uncommon-quality green and closes with its own reset (docs/test-sim/2026-12-09, TS-1).
+        { file = "modules/Override.lua", substring = 'string = "|cff1eff00Sample|r"',
+          why = "the Preview's stand-in for a link's own quality color, which the game owns and no skin reaches",
+          cause = "TS-1" },
     },
 }
 
@@ -170,6 +175,9 @@ Kit.run{
         -- reached the 1000-1500 band's third release (anti-pattern #53). Straight after it,
         -- because it is the same page read one level down.
         "test_panel_categories",
+        -- Every settings page and tab opened under a recording geterrorhandler: OptionsFlow minor 4
+        -- (LibKa0s v1.130.0) reports a no-subgroup row drawn under the subsection above it (G-39).
+        "test_flow_report",
         -- The debug console's content (debug-logging-§8/§9): the lines docs/debug.md's
         -- Coverage section lists. After the panel suites because its view-switch case
         -- drives the Categories page through the same fixture.
