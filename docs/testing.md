@@ -71,7 +71,7 @@ What the mocks deliberately do *not* model is layout: they answer "which widget,
 
 Every commit also runs the seed validator's own tests: `python3 -m pytest -q tools/seeds` (standard-library `unittest` cases, no network), the fourth line of the root `CLAUDE.md` gate since SF-GATE-01 and of [validate-seeds.md](./validate-seeds.md)'s `## Gate`. They are not counted in the badge.
 
-**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure covers 72 files as measured on 2026-12-08 (luacheck's own `in N files` total) rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
+**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure covers 74 files as measured on 2026-12-09 (luacheck's own `in N files` total) rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
 
 ```sh
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck . --formatter plain | tail -1     # and read the file count it reports
