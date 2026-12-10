@@ -18,7 +18,7 @@ import, or a documented command. Nothing here is listed because it seemed likely
 
 | Requirement | Version | Evidence |
 |---|---|---|
-| World of Warcraft, Retail or WoW Forever | Interface `120105` (Midnight 12.1.5) and `16001` (Forever 1.60.1) | `PrettyChat.toc` — `## Interface: 120105, 16001`, Retail's number first and Forever's second (toc-file-§3) |
+| World of Warcraft, Retail or WoW Forever | Interface `120107` (Midnight 12.1.7) and `16001` (Forever 1.60.1) | `PrettyChat.toc` — `## Interface: 120107, 16001`, Retail's number first and Forever's second (toc-file-§3) |
 
 Every library the addon uses is **vendored and committed** under `libs/` and listed in the TOC's
 `# Libraries` section, so a player installs no library packs:
