@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261210-234155`](20261210-234155/) | `13ccad1` | clean | 1.7.0 → 2.0.0 | 0/0 | 74 | 736/1/737 | skip | 62490 | 1711 | 7.2 | 2.1 | 15 | 0 | **green** |
 | [`20261209-185017`](20261209-185017/) | `7168d35` | clean | 1.7.0 | 0/0 | 74 | 736/1/737 | skip | 62490 | 1711 | 7.2 | 2.1 | 15 | 0 | **green** |
 | [`20261104-042351`](20261104-042351/) | `f092704` | clean | 1.7.0 | 0/0 | 70 | 690/1/691 | skip | 59910 | 1604 | 7.2 | 2.1 | 15 | 0 | **green** |
 | [`20261101-201604`](20261101-201604/) | `ff8d62e` | clean | 1.7.0 | 0/0 | 68 | 672/1/673 | skip | 59625 | 1564 | 7.2 | 2.1 | 15 | 0 | **green** |
@@ -61,10 +62,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **737 cases** — 736 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-185017/test-cases.md`](20261209-185017/test-cases.md) is the authority on which cases existed at this run;
+[`20261210-234155/test-cases.md`](20261210-234155/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **691 → 737** since the previous run.
+Unchanged from the previous run at 737 cases.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -88,7 +89,7 @@ combat path for one to measure, not because the question was never asked.
 
 ## Complexity watch list
 
-Current as of [`20261209-185017`](20261209-185017/) — **this run's measurement, not its diff.** Max CCN **15** across 1711
+Current as of [`20261210-234155`](20261210-234155/) — **this run's measurement, not its diff.** Max CCN **15** across 1711
 functions, **0** of them warned on; 0 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
