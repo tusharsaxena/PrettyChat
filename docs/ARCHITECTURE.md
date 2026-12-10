@@ -249,7 +249,7 @@ on purpose. The whole account, with the rulings behind each part, is [skins.md](
 
 ## Known Limitations
 
-- **Retail and WoW Forever** (`## Interface: 120105, 16001`), one codebase and no client branching:
+- **Retail and WoW Forever** (`## Interface: 120107, 16001`), one codebase and no client branching:
   every feature serves both clients ([Per-client features](#per-client-features)). No Classic flavor.
 - **Snapshot is load-time.** `OnEnable` snapshots Blizzard originals only for strings mentioned in `NS.Defaults`. Adding a new `globalName` needs a `/reload` for the snapshot to capture its pristine value.
 - **A skin switch does not recolor a report already in the console.** The `/pc test` report's labels
