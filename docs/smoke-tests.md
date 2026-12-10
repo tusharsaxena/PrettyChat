@@ -218,8 +218,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   console · Minimap button* on one line (the frameless packing, LibKa0s v1.77.0), then **Test messages** · **Reset all settings** on one row with Test messages on the
   left. The paired controls sit at a true 50/50, and nothing but the strip is above them. **Fail:** no
   strip; a tab named `General`; Test messages or Reset missing; the button reading a bare **Test**; Test messages and Reset on separate rows; the Skin tab
-  missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab.) Result: pending (amended
-  2026-12-09 by the settings rework, P1: the button reads *Test messages*; passed as first written, owner-marked 2026-10-30)
+  missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab.) Result: pass (owner-marked 2026-12-10)
 - **PANEL-8. The Categories tab strip.** Open Categories → eight tabs in the order Loot, Currency,
   Money, Reputation, Experience, Honor, Tradeskill, Misc (the order `/pc list` and `/pc test` print).
   The selected tab reads as attached to the page and does not highlight on hover; the others do. Click
@@ -237,8 +236,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   on and General visibility allows it (General > Master controls)." It is there on every tab
   whatever the two switches say. Hover *Enable Loot* → its tooltip ends "Needs Enable PrettyChat (General >
   Master controls)."; hover the editor's *Rewrite this message* → "Needs Enable Loot."; hover *New* → "Needs
-  Rewrite this message.". Result: pending (amended 2026-12-09 by the settings rework, P2 and P4: the
-  location string and the dependent-row tails; passed as first written, owner, 2026-10-24)
+  Rewrite this message.". Result: pass (owner-marked 2026-12-10)
 - **PANEL-11. The string list.** Categories ▸ Loot → below *Enable Loot*, a bordered two-pane box
   (AceGUI's `TreeGroup`, as in any AceConfig window). The 200px left pane lists 17 entries by friendly
   name in the curated order PANEL-23 spells out, and the selected one carries a highlight bar. The right pane holds one editor
@@ -525,7 +523,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   the tooltip renders Blizzard's original with the same green `Sample`. Then loot any item → the live line
   shows the item link in its quality color, and `and more` is colored the same way the Preview showed it.
   Restore the string with **Reset message**. **Fail:** the Preview shows `and more` in green while the live
-  line does not (or the reverse), or `Sample` draws with a visible `|c` or `|r`. Result:
+  line does not (or the reverse), or `Sample` draws with a visible `|c` or `|r`. Result: pass (owner-marked 2026-12-10)
 
 ## RESET
 
@@ -549,8 +547,7 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   `/pc list Loot` and `/pc list Money` read all defaults. Hovering Defaults reads "Restore every
   category tab to its defaults: each category's Enable switch, and every message's Rewrite this message
   tick and format." **Fail:** Money keeps its edit (the handler narrowed to the visible tab). Result:
-  pending (amended 2026-12-09 by the settings rework, P3: the popup and tooltip wording; passed as first
-  written, owner-marked 2026-10-10)
+  pass (owner-marked 2026-12-10)
 - **RESET-4. The Settings window's footer control does the same.** Set the RESET-3 edits up again and
   use the Blizzard Settings window's own footer defaults control → Blizzard's own confirmation, once,
   and accepting it gives the same result as RESET-3 with no second PrettyChat popup. **Fail:** nothing
@@ -605,7 +602,7 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   combat. Do the same with the Categories page's header **Defaults** popup → same result, no second gray line. Out
   of combat, click **Reset all settings** again and accept → the reset runs. **Fail:** a reset in combat, a combat
   sentence in PrettyChat's own words, or two gray lines in one combat.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## LAUNCH
 
@@ -899,7 +896,7 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   Every mark draws, as in RV-85. Six Options files moved; PrettyChat composes no Test mode row and no font group, so
   nothing it draws should change. **Fail:** a Lua error, an error report naming `LibKa0s-Options` and a row, or a blank
   control where a mark should be.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## SKIN
 
@@ -1253,14 +1250,14 @@ for); honor if the character can reach it.
   `interface=16001`. Result: passed (owner, 2026-11-08)
 - **FOREVER-15. The color after a `%s`.** TEST-8 on this client → the same Preview, the same green
   `Sample` in the list tooltip, and a looted item's live line agrees with the Preview about the color
-  after the link. **Fail:** as TEST-8. Result:
+  after the link. **Fail:** as TEST-8. Result: pass (owner-marked 2026-12-10)
 - **FOREVER-16. The first-run picker's eye (TS-2 of `docs/test-sim/2026-12-09/`).** On a fresh Forever
   profile (as FOREVER-12) with the debug console closed, let the first-run skin picker open → the debug
   console opens holding `/pc test`'s sample with no report header and no chat pointer line, and the
   picker shows **WoW Forever** selected. Click the eye → the console hides; click it again → the same
   lines come back, with no second sample written. Press **Apply** → the picker and the console it opened
   both close. **Fail:** an empty console, a report header or chat pointer, a second sample, or a console
-  left open after Apply. Result:
+  left open after Apply. Result: pass (owner-marked 2026-12-10)
 
 ## Non-English client
 
@@ -1370,3 +1367,5 @@ Owed from the collection sweep's re-vendor (M6, LibKa0s v1.129.0, 2026-12-08): R
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1, 2026-12-09): TEST-8, new; FOREVER-15, new. From TS-2: FOREVER-16, new.
 
 Owed from the 2026-12-09 addon polish's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, P4, LibKa0s v1.130.0, 2026-12-09): RV-130, new; RESET-14 (`O.RefuseInCombat`), new.
+
+On 2026-12-10 the owner marked every PrettyChat check of the 2026-12-09 addon polish's smoke list (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`) as passed, recorded on each `Result:` line as `pass (owner-marked 2026-12-10)`: PANEL-7, PANEL-10 and RESET-3 as amended by the settings rework, TEST-8, RESET-14, RV-130, FOREVER-15 and FOREVER-16.
