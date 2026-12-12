@@ -8,6 +8,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-736%2F736_passing-green)
 
+![Pretty Chat: Loot and currency lines you can read at a glance](https://media.forgecdn.net/attachments/2387/578/prettychat-showcase-gif.gif)
+
 World of Warcraft tells you about loot, currency, gold, reputation, experience, honor and crafting in a stream of sentences that all look alike. PrettyChat rewrites them. The information doesn't change, but it's laid out and color-coded, so you can find the line you actually cared about while the chat window scrolls past you.
 
 You can switch off, reword or recolor any message type, either in the in-game settings panel or from chat with `/pc`.
@@ -16,13 +18,21 @@ Supports Retail and WoW Forever.
 
 ## Screenshots
 
-**_Without Pretty Chat_**
+**_Chat lines you can actually read_**
 
-![Without Pretty Chat](https://media.forgecdn.net/attachments/1936/719/prettychat-screenshot-01-png.png)
+![Chat lines you can actually read](https://media.forgecdn.net/attachments/2387/579/prettychat-showcase-01-jpg.jpg)
 
-**_With Pretty Chat_**
+**_Same facts, laid out_**
 
-![With Pretty Chat](https://media.forgecdn.net/attachments/1936/720/prettychat-screenshot-02-png.png)
+![Same facts, laid out](https://media.forgecdn.net/attachments/2387/580/prettychat-showcase-02-jpg.jpg)
+
+**_Your wording, your colors_**
+
+![Your wording, your colors](https://media.forgecdn.net/attachments/2387/581/prettychat-showcase-03-jpg.jpg)
+
+**_Nine skins, one click_**
+
+![Nine skins, one click](https://media.forgecdn.net/attachments/2387/582/prettychat-showcase-04-jpg.jpg)
 
 ## Usage
 

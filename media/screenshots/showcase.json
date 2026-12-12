@@ -243,5 +243,43 @@
   "capture": {
     "commit": "147a538a099e1852c6a8008a583c7d0b9d45eda1",
     "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 919766,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2387578,
+          "file": "showcase.gif",
+          "title": "Pretty Chat: Loot and currency lines you can read at a glance",
+          "url": "https://media.forgecdn.net/attachments/2387/578/prettychat-showcase-gif.gif"
+        },
+        {
+          "id": 2387579,
+          "file": "01-hero.jpg",
+          "title": "Chat lines you can actually read",
+          "url": "https://media.forgecdn.net/attachments/2387/579/prettychat-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2387580,
+          "file": "02-before-after.jpg",
+          "title": "Same facts, laid out",
+          "url": "https://media.forgecdn.net/attachments/2387/580/prettychat-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2387581,
+          "file": "03-editor.jpg",
+          "title": "Your wording, your colors",
+          "url": "https://media.forgecdn.net/attachments/2387/581/prettychat-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2387582,
+          "file": "04-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2387/582/prettychat-showcase-04-jpg.jpg"
+        }
+      ]
+    }
   }
 }
