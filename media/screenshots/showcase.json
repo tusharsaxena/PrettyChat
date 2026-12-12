@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Pretty Chat",
+    "tagline": "Loot and currency lines you can read at a glance",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-test-all",
+      "file": "01-test-all.png",
+      "skin": "ka0s",
+      "setup": [
+        "/pc debug, then press the console's Clear mark",
+        "/pc test",
+        "Scroll the console to a stretch with loot, currency and money lines"
+      ],
+      "shows": "The debug console full of /pc test sample lines, each game line above its rewritten one; only sample values, no player names"
+    },
+    {
+      "id": "02-test-loot",
+      "file": "02-test-loot.png",
+      "skin": "ka0s",
+      "setup": [
+        "/pc debug, then press the console's Clear mark",
+        "/pc test category Loot"
+      ],
+      "shows": "The Loot report in the debug console: a few game lines and their rewritten versions, colors clearly different"
+    },
+    {
+      "id": "03-editor",
+      "file": "03-editor.png",
+      "skin": "ka0s",
+      "setup": [
+        "/pc",
+        "Categories page, Loot tab",
+        "Select LOOT_ITEM_SELF in the list on the left"
+      ],
+      "shows": "The category tabs, the message list, Rewrite this message, and the Original, New and Preview boxes"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-test-all",
+      "crop": [
+        1359,
+        506,
+        840,
+        412
+      ],
+      "kicker": "CHAT MESSAGES",
+      "headline": [
+        "Chat lines you",
+        "can actually read"
+      ],
+      "body": "Loot, currency, gold, reputation, experience, honor and crafting\nmessages, rewritten and color-coded. Works in the stock chat\nwindow, ElvUI's or Glass's."
+    },
+    {
+      "id": "02-before-after",
+      "layout": "callouts",
+      "shot": "02-test-loot",
+      "crop": [
+        1359,
+        506,
+        840,
+        412
+      ],
+      "kicker": "BEFORE AND AFTER",
+      "headline": [
+        "Same facts,",
+        "laid out"
+      ],
+      "body": "Each message keeps its facts: the item, the amount, the total.\nPretty Chat lays them out and colors them, so the line you want stands out.",
+      "callouts": [
+        {
+          "title": "The game's line",
+          "text": "The sentence WoW prints today",
+          "target": [
+            0.7,
+            0.464
+          ]
+        },
+        {
+          "title": "Pretty Chat's line",
+          "text": "The same values, laid out and color-coded",
+          "target": [
+            0.587,
+            0.609
+          ]
+        },
+        {
+          "title": "Totals at a glance",
+          "text": "Counts and totals in their own color",
+          "target": [
+            0.644,
+            0.262
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-editor",
+      "layout": "callouts",
+      "shot": "03-editor",
+      "crop": [
+        1062,
+        144,
+        1104,
+        869
+      ],
+      "kicker": "YOUR WORDING",
+      "headline": [
+        "Your wording,",
+        "your colors"
+      ],
+      "body": "Pick a message, write your version and watch the Preview update\nas you type. A version that would break the game is never saved.",
+      "callouts": [
+        {
+          "title": "Category tabs",
+          "text": "Loot, Currency, Money and more",
+          "target": [
+            0.937,
+            0.227
+          ]
+        },
+        {
+          "title": "Message list",
+          "text": "Hover a line to see the game's version",
+          "target": [
+            0.385,
+            0.785
+          ]
+        },
+        {
+          "title": "Rewrite this message",
+          "text": "Off puts the original back",
+          "target": [
+            0.811,
+            0.398
+          ]
+        },
+        {
+          "title": "Original and New",
+          "text": "The game's wording beside yours",
+          "target": [
+            0.917,
+            0.458
+          ]
+        },
+        {
+          "title": "Preview",
+          "text": "The finished line, live",
+          "target": [
+            0.917,
+            0.58
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "The skin dresses the debug console and the /pc test report, and the\nsettings pages if you want. Your chat lines keep their own colors."
+    }
+  ],
+  "skins": {
+    "surface": "The skin picker window (/pc skin), cropped to the window, one capture per skin, each skin selected",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "obsidian": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "azeroth": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "glass": [
+        1536,
+        161,
+        368,
+        398
+      ],
+      "contrast": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "ember": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "wow": [
+        1530,
+        155,
+        380,
+        410
+      ],
+      "midnight": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "forever": [
+        1535,
+        160,
+        370,
+        400
+      ]
+    }
+  },
+  "capture": {
+    "commit": "147a538a099e1852c6a8008a583c7d0b9d45eda1",
+    "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 919766,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2387578,
+          "file": "showcase.gif",
+          "title": "Pretty Chat: Loot and currency lines you can read at a glance",
+          "url": "https://media.forgecdn.net/attachments/2387/578/prettychat-showcase-gif.gif"
+        },
+        {
+          "id": 2387579,
+          "file": "01-hero.jpg",
+          "title": "Chat lines you can actually read",
+          "url": "https://media.forgecdn.net/attachments/2387/579/prettychat-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2387580,
+          "file": "02-before-after.jpg",
+          "title": "Same facts, laid out",
+          "url": "https://media.forgecdn.net/attachments/2387/580/prettychat-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2387581,
+          "file": "03-editor.jpg",
+          "title": "Your wording, your colors",
+          "url": "https://media.forgecdn.net/attachments/2387/581/prettychat-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2387582,
+          "file": "04-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2387/582/prettychat-showcase-04-jpg.jpg"
+        }
+      ]
+    }
+  }
+}
