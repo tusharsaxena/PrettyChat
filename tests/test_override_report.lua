@@ -182,6 +182,35 @@ test("Test warns when the addon is disabled but still previews", function()
     addon:ResetAll()
 end)
 
+-- PC-22: the Categories tab's "Test this category" tooltip promises that a category whose own
+-- Enable is off has its strings reported as inactive. The block still renders every string.
+--
+-- red under: no note under the header of a disabled category; a note on an enabled one.
+test("Test notes a category whose Enable is off, under its header, and still previews", function()
+    addon:ResetAll()
+    local at = mark()
+    addon:Test({ kind = "category", value = cat })
+    t.eq(countPlain(lines(env, at), "is off"), 0, "an enabled category carries no note")
+
+    Schema.Set(cat .. ".enabled", false)
+    at = mark()
+    addon:Test({ kind = "category", value = cat })
+    local out = lines(env, at)
+    local head
+    for i, line in ipairs(out) do
+        if line:find("Category: " .. cat, 1, true) then head = i end
+    end
+    t.truthy(head, "the category block is still written")
+    t.truthy(out[head + 1]:find("(Enable " .. cat .. " is off", 1, true),
+        "the line under its header says the category is off")
+    t.truthy(out[head + 1]:find("aren't being applied to live chat", 1, true),
+        "and that its strings are inactive in live chat")
+    local strings = 0
+    for _ in pairs(NS.Defaults[cat].strings) do strings = strings + 1 end
+    t.eq(countMatching(out, "Name: "), strings, "and every string still renders")
+    addon:ResetAll()
+end)
+
 test("an unrenderable override is reported as an error line, not a crash", function()
     -- Written straight into the DB rather than through Schema.Set, because the
     -- write gate (PC-R-01) refuses this format now. The case is about what the

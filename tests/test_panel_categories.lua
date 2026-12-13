@@ -117,17 +117,80 @@ test("a category tab builds a toggle, a secondary strip, and ONE string block", 
     t.truthy(Schema.refreshers["Loot"], "the page registered its refresher")
 end)
 
+--- The category's Enable line (PC-22): the Flow row holding the toggle and "Test this
+--- category", read off the scroll the page drew into.
+local function enableLine(scroll)
+    for i, child in ipairs(scroll.children) do
+        local kids = child.children or {}
+        if child.type == "SimpleGroup" and kids[1] and kids[1].type == "CheckBox"
+            and (kids[1].labelText or ""):find("^Enable ") then
+            return { at = i, row = child, toggle = kids[1], test = kids[2] }
+        end
+    end
+end
+
 test("the category Enable stays ABOVE the tree", function()
     -- It governs every string in the category rather than the one on screen, so it
     -- must not read as part of the selected string's editor.
-    local enableAt, treeAt
+    local line = enableLine(lootScroll)
+    local treeAt
     for i, child in ipairs(lootScroll.children) do
-        if child.type == "CheckBox" and child.labelText == "Enable Loot" then enableAt = i end
         if not treeAt and child.type == "TreeGroup" then treeAt = i end
     end
-    t.truthy(enableAt, "the category toggle is on the page")
+    t.truthy(line and line.toggle.labelText == "Enable Loot", "the category toggle is on the page")
     t.truthy(treeAt, "and so is the tree")
-    t.truthy(enableAt < treeAt, "with the toggle above it")
+    t.truthy(line.at < treeAt, "with the toggle above it")
+end)
+
+-- PC-22: "Test this category" in the right half of the Enable line, the act `/pc test
+-- category <name>` runs, so checking one category needs no trip to General.
+--
+-- red under: the toggle back at full width; the button on a line of its own; a click that
+-- tests everything or the wrong category; a button grayed while only the category is off.
+test("the Enable line pairs the toggle with Test this category", function()
+    local line = enableLine(NS.Helpers.__panelFor("Categories").scroll)
+    t.eq(line.row.layout, "Flow", "one Flow line")
+    t.eq(line.toggle.relativeWidth, 0.5, "the toggle takes the honest half")
+    t.truthy(line.test and line.test.type == "Button", "a button beside it")
+    t.eq(line.test.text, "Test this category", "named for its act")
+    t.eq(line.test.relativeWidth, NS.Helpers.BUTTON_PAIR_REL, "at BUTTON_PAIR_REL")
+    t.eq(line.test.relativeWidth, 0.492, "which is 0.492")
+    t.eq(#line.row.children, 2, "and nothing else on the line")
+
+    env.GameTooltip.lines, env.GameTooltip.text = nil, nil
+    line.test:Fire("OnEnter")
+    t.eq(env.GameTooltip.text, "Test this category", "the tooltip title is the label")
+    t.eq((env.GameTooltip.lines or {})[1],
+        "Write a sample of every Loot format string to the debug console. `/pc test category Loot` "
+        .. "writes the same report there. With Enable Loot off, the report marks its strings as inactive.",
+        "the body names the category, the console, and what off means")
+end)
+
+test("clicking Test this category reports that category to the console", function()
+    local seen
+    local real = addon.TestToConsole
+    addon.TestToConsole = function(_, filter, quiet) seen = { filter = filter, quiet = quiet } end
+    enableLine(NS.Helpers.__panelFor("Categories").scroll).test:Fire("OnClick")
+    addon.TestToConsole = real
+    t.truthy(seen, "the click runs TestToConsole")
+    t.eq(seen.filter and seen.filter.kind, "category", "with the category filter")
+    t.eq(seen.filter and seen.filter.value, "Loot", "for the tab on screen")
+    t.falsy(seen.quiet, "as a report, not the picker's quiet sample")
+end)
+
+test("Test this category stays live with the category off and grays while stood down", function()
+    local function line() return enableLine(NS.Helpers.__panelFor("Categories").scroll) end
+    t.falsy(line().test.disabled, "live by default")
+
+    Schema.Set("Loot.enabled", false)
+    t.falsy(line().test.disabled, "still live with the category off: the report is useful then")
+    Schema.Set("Loot.enabled", true)
+
+    Schema.Set("General.enabled", false)
+    t.truthy(line().test.disabled, "grayed while the addon is stood down")
+    Schema.Set("General.enabled", true)
+    t.falsy(line().test.disabled, "and live again when it stands up")
+    lootBlock = paneParts(stringSplit(lootScroll).pane)
 end)
 
 test("the list offers the strings in the curated order", function()

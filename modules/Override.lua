@@ -719,8 +719,16 @@ end
 
 -- One category's block: the gold header, then every string row. Returns the
 -- printed / errored counts this block contributed.
+--
+-- A category whose own Enable is off says so under its header (PC-22): the preview
+-- still renders every string, because it ignores the toggles, but the player who
+-- pressed a category's "Test this category" with that category off is told its
+-- strings are inactive in live chat, as the button's tooltip promises.
 local function printCategoryBlock(emit, pal, addon, category, names)
     emit(paint(pal.head, L["Category: "] .. category))
+    if not addon:IsCategoryEnabled(category) then
+        emit(paint(pal.note, L["(Enable %s is off — these formats aren't being applied to live chat)"]:format(category)))
+    end
     emit("")
 
     local printed, errored = 0, 0

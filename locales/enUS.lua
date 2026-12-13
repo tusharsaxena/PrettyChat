@@ -86,6 +86,10 @@ local enUS = {
     -- Each dependent row's tooltip ends on the row it needs, with a location when that
     -- row is on another page (options-ui-§21, Dependent rows; settings rework 2026-12-09, P4).
     "Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say. Needs Enable PrettyChat (General > Master controls).",
+    -- "Test this category", beside each category's Enable (PC-22): the act `/pc test category`
+    -- runs, for the tab on screen. Three placeholders, all the category.
+    "Test this category",
+    "Write a sample of every %s format string to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its strings as inactive.",
     -- Per-string row. Each tooltip title is its control's label, so a label is one key.
     "Rewrite this message",
     "Rewrite this message. When off, Blizzard's original wording is used. Needs Enable %s.",
@@ -169,6 +173,8 @@ local enUS = {
     -- The `/pc test` report's own lines (modules/Override.lua).
     "sample of every format string (preview ignores enable toggles):",
     "(addon is currently disabled — these formats aren't being applied to live chat)",
+    -- Under a category's header while that category's own Enable is off (PC-22).
+    "(Enable %s is off — these formats aren't being applied to live chat)",
     "(no matching strings)",
     -- The report's row labels and footer (PCS-18): one footer key per plural form.
     "Name: ",

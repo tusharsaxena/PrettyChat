@@ -326,7 +326,7 @@ Total.
 - a reset counts a row by read-back: General.enabled stored false counts 1
 - a visibility equal to the default stores nothing at all
 
-### test_override_report.lua (21)
+### test_override_report.lua (22)
 
 - Test prints a header, a per-category block, and a counted footer
 - Test writes every line to the sink it is given, and nothing to chat
@@ -336,6 +336,7 @@ Total.
 - a formatstring filter narrows the report to one string
 - a filter that matches nothing says so instead of printing an empty report
 - Test warns when the addon is disabled but still previews
+- Test notes a category whose Enable is off, under its header, and still previews
 - an unrenderable override is reported as an error line, not a crash
 - every Test line routes through the [PC] printer
 - /pc test never shows the player's real name, on the console or in chat
@@ -616,10 +617,13 @@ Total.
 - the landing logo is hidden when its group goes back to AceGUI's pool
 - the parent page shows the TOC tagline
 
-### test_panel_categories.lua (40)
+### test_panel_categories.lua (43)
 
 - a category tab builds a toggle, a secondary strip, and ONE string block
 - the category Enable stays ABOVE the tree
+- the Enable line pairs the toggle with Test this category
+- clicking Test this category reports that category to the console
+- Test this category stays live with the category off and grays while stood down
 - the list offers the strings in the curated order
 - the tree is handed one row per string, keyed by GLOBALNAME
 - hovering a list entry shows its label, its GLOBALNAME and the original rendered
@@ -930,7 +934,7 @@ Total.
 | test_render.lua | 13 |
 | test_apply.lua | 11 |
 | test_override.lua | 31 |
-| test_override_report.lua | 21 |
+| test_override_report.lua | 22 |
 | test_database.lua | 30 |
 | test_lifecycle.lua | 12 |
 | test_debuglog.lua | 33 |
@@ -940,7 +944,7 @@ Total.
 | test_disabled.lua | 18 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 31 |
-| test_panel_categories.lua | 40 |
+| test_panel_categories.lua | 43 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
@@ -962,4 +966,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **748** |
+| **Total** | **752** |

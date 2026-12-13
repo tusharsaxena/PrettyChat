@@ -312,6 +312,12 @@ local CAPTION_W = 0.5
 -- subject of the pane rather than as its last control.
 local RESET_W = 0.4
 
+-- The category's Enable line (PC-22): the toggle takes the honest half (a checkbox
+-- has no border to clip), and "Test this category" the inset half, BUTTON_PAIR_REL,
+-- read off the library; TEST_W is its value, for a copy that does not publish it.
+local ENABLE_W = 0.5
+local TEST_W   = 0.492
+
 --- One string's editor, into the RIGHT-hand column.
 ---
 --- Reset restores BOTH per-string dimensions (custom format + enable state) via
@@ -571,11 +577,42 @@ end
 local function buildCategoryBody(ctx, scroll, category, catData)
     local refreshers = {}
 
-    -- relativeWidth nil => full width. The category toggle governs everything
-    -- below it, so it reads as a page-level switch rather than as the left half
-    -- of a pair.
-    H.RenderField(ctx, Schema.FindByPath(category .. ".enabled"), scroll, nil)
+    -- One Flow line: the category toggle at half width, and "Test this category" in
+    -- the right half at BUTTON_PAIR_REL (PC-22, options-ui-§6). The toggle still
+    -- governs everything below it; the button is an act, not a setting, and fills
+    -- what was a lonely half-line with the call `/pc test category <name>` makes,
+    -- so checking one category no longer needs a trip to General. The labels fit
+    -- the half: the longest are "Enable Reputation" and "Enable Experience".
+    local enableRow = AceGUI:Create("SimpleGroup")
+    enableRow:SetLayout("Flow")
+    enableRow:SetFullWidth(true)
+    H.RenderField(ctx, Schema.FindByPath(category .. ".enabled"), enableRow, ENABLE_W)
+
+    -- Disabled only while the addon is stood down, never while the category is off:
+    -- the report is still worth reading then, and its block says the category's
+    -- strings are inactive (modules/Override.lua). Re-read by the tab's refresher, so
+    -- an Enable PrettyChat write regrays it in place.
+    local testBtn = AceGUI:Create("Button")
+    testBtn:SetText(L["Test this category"])
+    testBtn:SetRelativeWidth(H.BUTTON_PAIR_REL or TEST_W)
+    testBtn:SetCallback("OnClick", function()
+        PrettyChat:TestToConsole({ kind = "category", value = category })
+    end)
+    H.AttachTooltip(testBtn, L["Test this category"],
+        L["Write a sample of every %s format string to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its strings as inactive."]
+            :format(category, category, category))
+    enableRow:AddChild(testBtn)
+    scroll:AddChild(enableRow)
+    -- This file acquired the row and the button from AceGUI itself, past the Options
+    -- instance's owner proxy, so the skin is applied here, as for the tree below.
+    NS.SkinPaintAceTree(enableRow)
     H.AddSpacer(scroll, H.ROW_VSPACER * 2)
+
+    local function refreshTest()
+        testBtn:SetDisabled(PrettyChat:IsStoodDown())
+    end
+    refreshers[#refreshers + 1] = refreshTest
+    refreshTest()
 
     -- The shared cached order (modules/Override.lua). READ-ONLY: nothing below
     -- writes it; activeString and stringTree only read it.

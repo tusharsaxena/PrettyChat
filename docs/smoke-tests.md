@@ -18,7 +18,7 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 27 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write |
+| PANEL-1 – 29 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
@@ -359,6 +359,19 @@ Find the cause before changing anything; a fix that only makes the check pass is
   than Ka0s Default and back: the grayed tab stays gray under each. Editing a format or toggling **Rewrite
   this message** redraws nothing (the list's scroll stays put). **Fail:** a tab that stays plain until a tab
   click or `/reload`, a selected disabled tab that looks unselected, tabs shifting width, or a Lua error. Result:
+- **PANEL-29. Test this category beside Enable (PC-22, issue #22).** On both clients, open Categories ▸ Loot →
+  the first line holds *Enable Loot* in the left half and a **Test this category** button in the right half,
+  on one line, with the button's right edge clear of the scroll bar. Walk every tab → *Enable Reputation* and
+  *Enable Experience* read in full, not cut off. Hover the button → title *Test this category*, and a body
+  naming Loot, the debug console, `/pc test category Loot`, and that with Enable Loot off its strings are
+  marked inactive. Click it → the debug console opens with a `/pc test category Loot` header and only the
+  Loot block, and chat gets the one `test: N lines written ...` pointer. Untick *Enable Loot* → the button
+  stays live; click it → under `Category: Loot` the line `(Enable Loot is off — these formats aren't being
+  applied to live chat)`, then every Loot string still rendered. Tick it again. `/pc disable` → the button
+  grays; `/pc enable` → it is live again. Switch to a skin other than Ka0s Default → the button wears the
+  skin like *Reset message* below it. **Fail:** the button on a line of its own, a clipped label or button,
+  a report for another category or for all of them, a button grayed while only the category is off, or a
+  Lua error. Result:
 
 ## PROFILE
 
@@ -522,9 +535,11 @@ Find the cause before changing anything; a fix that only makes the check pass is
   text. **Fail:** the console opens empty (the report was written before the window existed). Result:
   pending (amended 2026-11-18 at AD-79-PC; passed as first written, owner-marked 2026-10-10)
 - **TEST-3. The preview ignores the toggles.** Untick *Enable Loot*, `/pc test category Loot` → the Loot
-  block still prints with its `Formatted:` lines. Tick it again. `/pc disable`, then General ▸ **Test messages**
+  block still prints with its `Formatted:` lines, and the line under its `Category: Loot` header is
+  `(Enable Loot is off — these formats aren't being applied to live chat)` (PC-22). Tick it again. `/pc disable`, then General ▸ **Test messages**
   → the report still writes, and its second line is `(addon is currently disabled — these formats
-  aren't being applied to live chat)`. `/pc enable`. Result: pass (owner-marked 2026-10-10)
+  aren't being applied to live chat)`. `/pc enable`. Result: pending (amended 2026-12-14 at PC-22; passed
+  as first written, owner-marked 2026-10-10)
 - **TEST-4. The category filter.** `/pc test all` → the same as bare `/pc test`.
   `/pc test category Loot` → only the Loot block, footer count 17, with no `LOOT_ITEM_CREATED_SELF`.
   `/pc test category loo` → the same (case-insensitive prefix). `/pc test category General` →
@@ -1415,3 +1430,5 @@ Owed from the 2026-12-13 issue batch's re-vendor (Ka0sAddonsCommonTasks `docs/20
 Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-20, issue #20, 2026-12-13): PANEL-10, whose footnote is now a gate notice drawn only while a master gate is closed, in orange, so its pass mark came off; PANEL-27, new. SKIN-1 and SKIN-6 no longer name the footnote among the gray notes (it left that list, nothing else moved), so they keep their passes; RV-129 and DIAG-19 now close a gate to see the notice.
 
 Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-21, issue #21, 2026-12-13): PANEL-28, new.
+
+Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-22, issue #22, 2026-12-14): PANEL-29, new; TEST-3, whose Loot block now carries the category-off line, so its pass mark came off.
