@@ -189,7 +189,7 @@ Total.
 - every printed literal in the report and slash files is an L key, syntax or residue
 - the brand name is one literal in shipped source, and no addonName is hand-typed
 
-### test_defaults.lua (18)
+### test_defaults.lua (19)
 
 - the defaults table is non-empty and carries real entries
 - every defaults category appears in CATEGORY_ORDER
@@ -209,6 +209,7 @@ Total.
 - every string registration has both of its schema rows
 - each format row's schema default is the defaults-table default
 - defaults are declared only in defaults/Profile.lua
+- PC-23: the skill-up line is rewritten under both of its keys, with one default
 
 ### test_schema.lua (49)
 
@@ -929,7 +930,7 @@ Total.
 | test_mediasetup.lua | 11 |
 | test_util.lua | 8 |
 | test_locale.lua | 14 |
-| test_defaults.lua | 18 |
+| test_defaults.lua | 19 |
 | test_schema.lua | 49 |
 | test_render.lua | 13 |
 | test_apply.lua | 11 |
@@ -966,4 +967,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **752** |
+| **Total** | **753** |
