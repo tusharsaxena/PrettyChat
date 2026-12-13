@@ -1,0 +1,9 @@
+PC-REV independent review of feat/2026-12-13-issue-batch (RV-PC, PC-20, PC-21, PC-22, PC-23): APPROVED after fixes.
+Findings:
+1. CONFIRMED, FIXED (d96304c): PC-23 added a test_defaults case without regenerating docs/test-cases.md or the README Tests badge (752 vs 753 run), against testing-§5.
+2. CONFIRMED, FIXED (d96304c): smoke-tests.md index row for re-vendor checks omitted RV-132.
+3. DISMISSED: libs/LibKa0s media/sounds/callout absent vs tag archive; intended (no 'LibKa0s sounds:' line, same as master). Payload otherwise byte-identical to v1.132.0 (CR-agnostic), tests/_kit identical, icons pruned to the 12 declared, provenance line v1.132.0.
+4. DISMISSED: structural redraw from inside the category checkbox's own OnValueChanged; same pattern as the strip's onSelect, covered by tests.
+5. DISMISSED: new PC-23 globals widen the H-1 surface; ruled acceptable in the spec, formats keep %s/%d order and match both clients' GlobalStrings (Retail dump and Forever CSV).
+Spec check: PC-20 gate notice conditional, pc.warn follows sem.warn, combat modes worded as active-only, hidden page marked dirty; PC-21 uses OptionsTabs muted, redraw only when muted/gate state moves; PC-22 Flow line 0.5 + BUTTON_PAIR_REL, disabled only while stood down, category-off note in report; PC-23 option B placement. No taint, combat, secret-value or Forever API hazards found; no SV migration needed (new keys with defaults).
+Gate: lua tests/run.lua 753 passed 0 failed 1 skipped (754); KA0S_KIT_CLIENT=forever same; ka0s-bounded luacheck 0/0 in 74 files; pytest tools/seeds 21 passed; largest authored file settings/Panel.lua 1059 lines.
