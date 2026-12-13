@@ -323,6 +323,7 @@ from before standard v2.17.0 still name it; they are history, never a reason to 
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: every dependent key (each GLOBALNAME `defaults/Defaults.lua` names) checked against each client's `GlobalStrings` DB2, and the copy regenerated per Retail build (`tools/seeds/globalstrings.py`) |
 | `performance-sweep.md` | The committed `performance-§12` sweep behind the exemption, and the PC-R-05 load-time measurement |
 | `skins.md` | The skin in full: the `LibKa0s-Skin-1.0` seam and owner tokens, the `skin.*` keys, what the host paints, the console report's colors, the first-run picker and its eye, and what is left alone, with the ruling behind each |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 ## Documented deviations
 
