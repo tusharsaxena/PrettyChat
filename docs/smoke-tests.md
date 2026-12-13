@@ -349,6 +349,16 @@ Find the cause before changing anything; a fix that only makes the check pass is
   the debug console with `/pc debug` and closing it with its × while Categories is open redraws nothing (the selected string and the list's
   scroll stay put). **Fail:** a line that is stale until a tab click or `/reload`, a Lua error, or the
   page jumping back to the first string after a write that moved no gate. Result:
+- **PANEL-28. A disabled category's tab is grayed (PC-21, issue #21).** On both clients, open Categories ▸ Loot
+  with every category on → all eight tabs read plain. Select the second string in the list, then uncheck
+  **Enable Loot** → the Loot tab's label grays at once, Loot stays the selected tab (raised and brighter than
+  a grayed unselected tab, never looking unselected), the same string stays selected in the list, and no tab
+  moves or rewraps. Check it again → the tab is plain. With the page open, `/pc set Honor.enabled false` →
+  Honor's tab grays without a click; `/pc reset Honor` → plain again. Open General (Categories hidden),
+  `/pc set Misc.enabled false`, then open Categories → Misc is gray on first sight. Switch to a skin other
+  than Ka0s Default and back: the grayed tab stays gray under each. Editing a format or toggling **Rewrite
+  this message** redraws nothing (the list's scroll stays put). **Fail:** a tab that stays plain until a tab
+  click or `/reload`, a selected disabled tab that looks unselected, tabs shifting width, or a Lua error. Result:
 
 ## PROFILE
 
@@ -1403,3 +1413,5 @@ On 2026-12-10 the owner marked every PrettyChat check of the 2026-12-09 addon po
 Owed from the 2026-12-13 issue batch's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RV-PC, LibKa0s v1.132.0, 2026-12-13): RV-132, new.
 
 Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-20, issue #20, 2026-12-13): PANEL-10, whose footnote is now a gate notice drawn only while a master gate is closed, in orange, so its pass mark came off; PANEL-27, new. SKIN-1 and SKIN-6 no longer name the footnote among the gray notes (it left that list, nothing else moved), so they keep their passes; RV-129 and DIAG-19 now close a gate to see the notice.
+
+Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-21, issue #21, 2026-12-13): PANEL-28, new.

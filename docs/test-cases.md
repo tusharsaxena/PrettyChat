@@ -616,7 +616,7 @@ Total.
 - the landing logo is hidden when its group goes back to AceGUI's pool
 - the parent page shows the TOC tagline
 
-### test_panel_categories.lua (34)
+### test_panel_categories.lua (40)
 
 - a category tab builds a toggle, a secondary strip, and ONE string block
 - the category Enable stays ABOVE the tree
@@ -648,6 +648,12 @@ Total.
 - a gate write while the page is hidden redraws it on its next show, not before
 - a General write that moves no gate leaves the page alone
 - the notice stands one row gap off the controls under it, and no note sits flush
+- PC-21: every tab is plain while every category is on
+- PC-21: a category's Enable write grays its tab on the open page, and on again restores it
+- PC-21: muting the selected tab keeps it selected and keeps the string on screen
+- PC-21: a write while the page is hidden grays the tab on its next show
+- PC-21: a category reset restores its tab
+- PC-21: a string or format write leaves the strip alone
 - the editor's controls say what they do, and their tooltip titles match
 - the category toggle's tooltip says what off means
 - every category tab carries a tooltip naming what it covers
@@ -934,7 +940,7 @@ Total.
 | test_disabled.lua | 18 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 31 |
-| test_panel_categories.lua | 34 |
+| test_panel_categories.lua | 40 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
@@ -956,4 +962,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **742** |
+| **Total** | **748** |

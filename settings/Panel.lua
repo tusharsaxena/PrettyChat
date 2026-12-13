@@ -728,7 +728,7 @@ end
 -- here: every message-category row declares this page and this tab, and the two
 -- spellings drifting apart is the kind of thing nothing would say out loud.
 local CATEGORY_PAGE = Schema.CATEGORY_PAGE
--- The Categories page's ctx, once registered: NS.Config.RefreshCategoriesGate marks it.
+-- The Categories page's ctx, once registered: NS.Config.RefreshCategoriesPage marks it.
 local categoriesCtx
 
 -- The tabs, in strip order: CATEGORY_ORDER minus the virtual "General", which
@@ -789,6 +789,17 @@ local function gateState()
     return nil
 end
 
+--- The categories whose own Enable is off, in strip order, as one string (PC-21): what the strip's
+--- muted tabs were drawn from, kept on the ctx so a write can be compared with it. Reads the stored
+--- <Cat>.enabled alone, not the master gates, which have their notice.
+local function mutedState()
+    local off = {}
+    for _, name in ipairs(TAB_ORDER) do
+        if not PrettyChat:IsCategoryEnabled(name) then off[#off + 1] = name end
+    end
+    return table.concat(off, ",")
+end
+
 function buildCategoriesBody(ctx)
     H.ClearScroll(ctx)
     local scroll = H.EnsureScroll(ctx)
@@ -807,10 +818,18 @@ function buildCategoriesBody(ctx)
         Schema.RegisterRefresher(name, nil)
     end
 
+    -- A category whose own Enable is off has its tab grayed (PC-21, issue #21), so all eight
+    -- states read at a glance. The library's `muted` (OptionsTabs minor 19), not a color escape
+    -- in the label: the dim is applied after the label is measured, so the strip's widths and
+    -- wrap never move, and a selected muted tab keeps the selected font rather than reading as
+    -- unselected. The label stays the raw category key. The strip is drawn once per render, so a
+    -- <Cat>.enabled write redraws the page through NS.Config.RefreshCategoriesPage below.
     local tabs = {}
     for i, name in ipairs(TAB_ORDER) do
-        tabs[i] = { key = name, label = name, tooltip = TAB_TOOLTIPS[name] }
+        tabs[i] = { key = name, label = name, tooltip = TAB_TOOLTIPS[name],
+                    muted = not PrettyChat:IsCategoryEnabled(name) }
     end
+    ctx.__pcMuted = mutedState()
     H.TabStrip(ctx, {
         tabs     = tabs,
         value    = category,
@@ -830,7 +849,7 @@ function buildCategoriesBody(ctx)
     -- closed, in the warning color (PC-20, issue #20, which item 020 deferred as PRC-L06): a
     -- notice that is always there goes unread. It reflects the SETTING, never the live combat
     -- state, so a combat edge redraws nothing; a General.enabled or General.visibility write
-    -- marks the page through NS.Config.RefreshCategoriesGate below. fitTree measures the
+    -- marks the page through NS.Config.RefreshCategoriesPage below. fitTree measures the
     -- height above the tree, so the tree takes up the line's room when it goes. The row gap
     -- under it is TextRow's own (`gapBelow`, OptionsWidgets minor 47, LibKa0s#127).
     local gate = gateState()
@@ -984,16 +1003,20 @@ NS.Config = NS.Config or {}
 NS.Config.BuildMain      = function(ctx) H.BuildLandingPage(ctx, LANDING_SPEC) end
 NS.Config.RegisterPanels = function() H.CreateOptionsPanel() end
 
---- The Categories page's gate notice follows a General.enabled or General.visibility change
---- (PC-20). Called from Schema.NotifyPanelChange on every addon-wide notify: a master write, a
---- batched reset and every profile event's Reapply all arrive there. A page whose notice already
---- matches the settings is left alone, so a notify that moved neither gate (the console toggle,
---- a skin row) rebuilds nothing. Otherwise a structural refresh: H.RefreshPanel marks a hidden
---- page dirty and SetRenderer's OnShow redraws it on its next show, and redraws an open one now.
---- Before the page's first render there is nothing to compare, and the first show draws it.
-NS.Config.RefreshCategoriesGate = function()
+--- The Categories page's render-time state follows the settings it was drawn from: the gate
+--- notice a General.enabled or General.visibility change moves (PC-20), and the strip's muted tabs
+--- a <Cat>.enabled change moves (PC-21). Called from Schema.NotifyPanelChange on every notify,
+--- addon-wide (a master write, a batched reset, every profile event's Reapply) or for one category
+--- (its Enable row from the page or `/pc set`, its reset). A page whose notice and muted tabs
+--- already match the settings is left alone, so a notify that moved neither (the console toggle,
+--- a skin row, a format edit) rebuilds nothing. Otherwise a structural refresh: H.RefreshPanel
+--- marks a hidden page dirty and SetRenderer's OnShow redraws it on its next show, and redraws an
+--- open one now, keeping the scroll; the tab and the string on screen are ctx state, so the
+--- redraw lands on the same ones. Before the page's first render there is nothing to compare,
+--- and the first show draws it.
+NS.Config.RefreshCategoriesPage = function()
     local ctx = categoriesCtx
     if not (ctx and ctx.__pcGate ~= nil) then return end
-    if ctx.__pcGate == (gateState() or false) then return end
+    if ctx.__pcGate == (gateState() or false) and ctx.__pcMuted == mutedState() then return end
     H.RefreshPanel(ctx, true)
 end

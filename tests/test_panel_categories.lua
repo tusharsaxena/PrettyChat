@@ -605,16 +605,18 @@ test("the per-string Reset button restores both dimensions", function()
 end)
 
 test("disabling the category grays the per-string controls", function()
-    local block  = lootBlock
-    local catBox = byLabel(lootWidgets, "CheckBox", "Enable Loot")
+    -- The open page is REDRAWN by a category Enable write too (PC-21: its tab is grayed), so
+    -- each read takes the editor and the checkbox on screen now rather than the ones drawn before.
+    local function block() return paneParts(stringSplit(lootScroll).pane) end
+    local mark = #env._widgets
+    byLabel(lootWidgets, "CheckBox", "Enable Loot"):Fire("OnValueChanged", false)
+    t.truthy(block().enable.disabled, "the per-string Enable box grays out")
+    t.truthy(block().new.disabled, "the New format box grays out")
 
-    catBox:Fire("OnValueChanged", false)
-    t.truthy(block.enable.disabled, "the per-string Enable box grays out")
-    t.truthy(block.new.disabled, "the New format box grays out")
-
-    catBox:Fire("OnValueChanged", true)
-    t.falsy(block.enable.disabled, "re-enabling restores them")
-    t.falsy(block.new.disabled, "including the format box")
+    byLabel(widgetsSince(env, mark), "CheckBox", "Enable Loot"):Fire("OnValueChanged", true)
+    t.falsy(block().enable.disabled, "re-enabling restores them")
+    t.falsy(block().new.disabled, "including the format box")
+    lootBlock = block()
 end)
 
 test("a master-toggle change refreshes every built page, not just its own", function()
@@ -786,6 +788,105 @@ test("the notice stands one row gap off the controls under it, and no note sits 
     t.truthy(isSpacer(kids[at + 1]), "a library spacer follows it")
     t.eq(kids[at + 1].height, g.NS.Helpers.ROW_VSPACER, "one row gap tall")
     t.falsy(isSpacer(kids[at + 2]), "and only one")
+end)
+
+-- ---- PC-21: a disabled category's tab is grayed ------------------------------------
+--
+-- The strip's `muted` (LibKa0s OptionsTabs minor 19): the library dims the label after it is
+-- measured (its own suite, test_options_tabs_muted.lua, pins the font and the alpha; this mock's
+-- FontString is inert). This suite pins the host's half: the flag it hands the strip, the raw label
+-- beside it, and when the strip is drawn again.
+
+--- A fresh Categories page whose strip specs are recorded: `last()` answers name -> the tab spec
+--- of the most recent draw, and `draws()` how many draws there were.
+local function mutedPage()
+    local g, frame = gatePage()
+    local H = g.NS.Helpers
+    local real, specs = H.TabStrip, {}
+    H.TabStrip = function(c, spec)
+        specs[#specs + 1] = spec
+        return real(c, spec)
+    end
+    -- Redrawn once under the spy, the way a tab click draws it.
+    H.RefreshPanel(H.__panelFor("Categories"), true)
+    local function last()
+        local out = {}
+        for _, tab in ipairs((specs[#specs] or {}).tabs or {}) do out[tab.key] = tab end
+        return out
+    end
+    return g, frame, last, function() return #specs end
+end
+
+test("PC-21: every tab is plain while every category is on", function()
+    local _, _, last = mutedPage()
+    local n = 0
+    for name, tab in pairs(last()) do
+        n = n + 1
+        t.eq(tab.muted, false, name .. " is not muted")
+        t.eq(tab.label, name, name .. " keeps its raw label, no color escape")
+    end
+    t.eq(n, 8, "all eight tabs")
+end)
+
+test("PC-21: a category's Enable write grays its tab on the open page, and on again restores it", function()
+    -- red under: the plain `label = name` strip, or a strip that redraws only on a tab click.
+    local g, _, last, draws = mutedPage()
+    local before = draws()
+    g.NS.Schema.Set("Honor.enabled", false)
+    t.eq(draws(), before + 1, "the write redrew the strip once")
+    local tabs = last()
+    t.eq(tabs.Honor.muted, true, "Honor's tab is muted at once")
+    t.eq(tabs.Honor.label, "Honor", "with its label unchanged")
+    for name, tab in pairs(tabs) do
+        if name ~= "Honor" then t.eq(tab.muted, false, name .. " stays plain") end
+    end
+    t.eq(g.NS.Helpers.__panelFor("Categories").activeTab, "Loot", "and the page stays on Loot")
+    g.NS.Schema.Set("Honor.enabled", true)
+    t.eq(last().Honor.muted, false, "on again, Honor is plain")
+end)
+
+test("PC-21: muting the selected tab keeps it selected and keeps the string on screen", function()
+    -- red under: a redraw that loses ctx.activeTab or the activeSubTab selection.
+    local g, _, last = mutedPage()
+    local pc = g.NS.Helpers.__panelFor("Categories")
+    local tree = stringTreeOf(pc.scroll)
+    local second = tree.tree[2].value
+    tree:Fire("OnGroupSelected", second)
+    t.eq(pc.activeSubTab.Loot, second, "the second Loot string is on screen")
+    g.NS.Schema.Set("Loot.enabled", false)
+    t.eq(pc.activeTab, "Loot", "Loot is still the selected tab")
+    t.eq(last().Loot.muted, true, "and it is muted")
+    t.eq(pc.activeSubTab.Loot, second, "the same string is still selected")
+    t.truthy(paneParts(stringSplit(pc.scroll).pane).new, "and its editor is drawn")
+end)
+
+test("PC-21: a write while the page is hidden grays the tab on its next show", function()
+    local g, frame, last, draws = mutedPage()
+    local before = draws()
+    frame:Hide()
+    g.NS.Schema.Set("Misc.enabled", false)
+    t.eq(draws(), before, "nothing is drawn while the page is off screen")
+    frame:Show()
+    t.eq(last().Misc.muted, true, "and the next show draws Misc muted")
+end)
+
+test("PC-21: a category reset restores its tab", function()
+    -- `/pc reset <cat>` and the page's Defaults go through Schema.ResetRows, which notifies the
+    -- one category; the redraw has to follow that path too, not only Schema.Set.
+    local g, _, last = mutedPage()
+    g.NS.Schema.Set("Money.enabled", false)
+    t.eq(last().Money.muted, true, "Money muted")
+    g.NS.Schema.ResetRows(g.NS.Schema.RowsByCategory("Money"), "Money")
+    t.eq(last().Money.muted, false, "and plain again after the reset")
+end)
+
+test("PC-21: a string or format write leaves the strip alone", function()
+    -- red under: a category notify that redraws the page whatever moved.
+    local g, _, _, draws = mutedPage()
+    local name = g.NS.SortedStringNames("Loot")[1]
+    local before = draws()
+    g.NS.Schema.Set("Loot." .. name .. ".enabled", false)
+    t.eq(draws(), before, "the strip was not redrawn")
 end)
 
 -- ---- item 020's words on this page (PRC-L07/L08/L09/L13/L14) --------------------
