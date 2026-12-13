@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Chat & Communication",
+    "additional": []
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": false,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "LibSharedMedia-3.0",
+      "type": "Optional Dependency"
+    },
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "636a3c7a0e1514497e6d61cc416aec8d6d76a291edd654f94a4fdd99027dc4af",
+    "date": "2026-12-13"
+  }
+}
