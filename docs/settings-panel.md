@@ -15,7 +15,7 @@
 | Page | Primary tabs (strip order) | Secondary tabs | Rows |
 |---|---|---|---|
 | `General` | `Master controls` (4), `Skin` (7) | — | 11 |
-| `Categories` | Loot (35), Currency (9), Money (17), Reputation (29), Experience (41), Honor (13), Tradeskill (17), Misc (5) | one per format string: Loot 17, Currency 4, Money 8, Reputation 14, Experience 20, Honor 6, Tradeskill 8, Misc 2 | 166 |
+| `Categories` | Loot (35), Currency (9), Money (17), Reputation (29), Experience (41), Honor (13), Tradeskill (27), Misc (25) | one per format string: Loot 17, Currency 4, Money 8, Reputation 14, Experience 20, Honor 6, Tradeskill 13, Misc 12 | 196 |
 
 Row counts are schema rows (`Schema.RowsByCategory`), i.e. one category `enabled` plus two per format string, and are pinned by the page/tab partition case in `tests/test_schema.lua`. Every tab's controls are the same shape, so the numbers are the only thing that differs between them. **Every row carries a `page` and a `group`** — the group IS the tab it is drawn under — which `tests/test_schema.lua` also pins; a page whose rows carry no group is reported by the library and rendered strip-less.
 
@@ -139,8 +139,8 @@ own word, *Professions*, reaches the player without renaming a CLI-visible tab.
 | **Reputation** | Faction standing going up and down. |
 | **Experience** | XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Misc. |
 | **Honor** | Honor you earn. |
-| **Tradeskill** | Professions: crafting (yours and others') and opening locks. |
-| **Misc** | Quest-reward XP and zone exploration XP. |
+| **Tradeskill** | Professions: crafting (yours and others'), opening locks, skill-ups, and recipes learned or discovered. |
+| **Misc** | Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites). |
 
 ### Why a list, not a second strip
 

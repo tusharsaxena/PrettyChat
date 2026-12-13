@@ -61,8 +61,8 @@ local enUS = {
     "Faction standing going up and down.",
     "XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Misc.",
     "Honor you earn.",
-    "Professions: crafting (yours and others') and opening locks.",
-    "Quest-reward XP and zone exploration XP.",
+    "Professions: crafting (yours and others'), opening locks, skill-ups, and recipes learned or discovered.",
+    "Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites).",
     -- The page's Defaults tooltip. The button resets every tab (options-ui-§13), and the
     -- tooltip lists what that is: the switches and ticks as well as the formats (settings
     -- rework 2026-12-09, P3).

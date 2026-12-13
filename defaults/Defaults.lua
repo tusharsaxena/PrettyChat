@@ -429,6 +429,31 @@ NS.Defaults = {
                 label = "Open Lock (Self)",
                 default = "|cffff00ff%s|cffffffff | |cff93c47dYou|cffffffff ",
             },
+            SKILL_RANK_UP = {
+                order = 9,
+                label = "Skill Up",
+                default = "|cffff00ffTradeskill|cffffffff | |cff76a5afSkill Up|cffffffff | |cfff6b26b%s|cffffffff | |cffffffff%d|cffffffff",
+            },
+            ERR_SKILL_UP_SI = {
+                order = 10,
+                label = "Skill Up (Alternate)",
+                default = "|cffff00ffTradeskill|cffffffff | |cff76a5afSkill Up|cffffffff | |cfff6b26b%s|cffffffff | |cffffffff%d|cffffffff",
+            },
+            ERR_SKILL_GAINED_S = {
+                order = 11,
+                label = "Skill Gained",
+                default = "|cffff00ffTradeskill|cffffffff | |cff76a5afNew Skill|cffffffff | |cffffffff+ %s|cffffffff",
+            },
+            ERR_LEARN_RECIPE_S = {
+                order = 12,
+                label = "Recipe Learned",
+                default = "|cffff00ffTradeskill|cffffffff | |cff76a5afRecipe|cffffffff | |cffffffff+ %s|cffffffff",
+            },
+            ERR_PROFESSIONS_RECIPE_DISCOVERY_S = {
+                order = 13,
+                label = "Recipe Discovered",
+                default = "|cffff00ffTradeskill|cffffffff | |cff76a5afDiscovery|cffffffff | |cffffffff+ %s|cffffffff",
+            },
         },
     },
     Misc = {
@@ -443,6 +468,56 @@ NS.Defaults = {
                 order = 2,
                 label = "Zone Explored XP",
                 default = "|cffffffffDiscovery XP|cffffffff | |cffcccccc%s|cffffffff | |cffffffff+ %d|cffffffff",
+            },
+            ERR_ZONE_EXPLORED = {
+                order = 3,
+                label = "Zone Explored",
+                default = "|cffffffffDiscovery|cffffffff | |cffcccccc%s|cffffffff",
+            },
+            ERR_LEARN_SPELL_S = {
+                order = 4,
+                label = "Spell Learned",
+                default = "|cffffffffLearned|cffffffff | |cffccccccSpell|cffffffff | |cffffffff+ %s|cffffffff",
+            },
+            ERR_LEARN_ABILITY_S = {
+                order = 5,
+                label = "Ability Learned",
+                default = "|cffffffffLearned|cffffffff | |cffccccccAbility|cffffffff | |cffffffff+ %s|cffffffff",
+            },
+            ERR_LEARN_PASSIVE_S = {
+                order = 6,
+                label = "Passive Learned",
+                default = "|cffffffffLearned|cffffffff | |cffccccccPassive|cffffffff | |cffffffff+ %s|cffffffff",
+            },
+            ERR_LEARN_MOUNT_S = {
+                order = 7,
+                label = "Mount Collected",
+                default = "|cffffffffCollection|cffffffff | |cffccccccMount|cffffffff | |cffffffff+ %s|cffffffff",
+            },
+            ERR_LEARN_COMPANION_S = {
+                order = 8,
+                label = "Pet Collected",
+                default = "|cffffffffCollection|cffffffff | |cffccccccPet|cffffffff | |cffffffff+ %s|cffffffff",
+            },
+            ERR_LEARN_TOY_S = {
+                order = 9,
+                label = "Toy Collected",
+                default = "|cffffffffCollection|cffffffff | |cffccccccToy|cffffffff | |cffffffff+ %s|cffffffff",
+            },
+            ERR_LEARN_HEIRLOOM_S = {
+                order = 10,
+                label = "Heirloom Collected",
+                default = "|cffffffffCollection|cffffffff | |cffccccccHeirloom|cffffffff | |cffffffff+ %s|cffffffff",
+            },
+            ERR_LEARN_TRANSMOG_S = {
+                order = 11,
+                label = "Appearance Collected",
+                default = "|cffffffffCollection|cffffffff | |cffccccccAppearance|cffffffff | |cffffffff+ %s|cffffffff",
+            },
+            ERR_LEARN_WARBAND_SCENE_S = {
+                order = 12,
+                label = "Campsite Collected",
+                default = "|cffffffffCollection|cffffffff | |cffccccccCampsite|cffffffff | |cffffffff+ %s|cffffffff",
             },
         },
     },

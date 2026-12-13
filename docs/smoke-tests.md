@@ -22,7 +22,7 @@ works.
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
-| OVR-1 – 10 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string |
+| OVR-1 – 12 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string, the skill-up and progression lines |
 | TEST-1 – 8 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s` |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
@@ -30,7 +30,7 @@ works.
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
 | RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
-| FOREVER-1 – 16 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye |
+| FOREVER-1 – 17 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
 
 ## Before you start
@@ -125,23 +125,25 @@ Find the cause before changing anything; a fix that only makes the check pass is
 - **SLASH-2. Bare `/pc` and an unknown verb.** `/pc`, then `/pc` followed by a few spaces → each opens
   the settings panel on the Ka0s Pretty Chat landing page, as `/pc config` does, and prints no help.
   `/pc bogus` → `unknown command 'bogus'` and then the help index. Result: pass (owner-marked 2026-10-10)
-- **SLASH-3. `/pc list`.** → `Available settings`, then nine bracketed group headings and 178 setting
-  rows, 188 lines in all: `[General]` first with its four Master controls rows and then its eight
+- **SLASH-3. `/pc list`.** → `Available settings`, then nine bracketed group headings and 208 setting
+  rows, 218 lines in all: `[General]` first with its four Master controls rows and then its eight
   `skin.*` rows (`skin.source`, `skin.skin`, `skin.ignorePanel`, `skin.ignoreFonts`, `skin.font`,
   `skin.texture`, `skin.outline`, `skin.pickerSeen`), then `[Loot]` and the rest in category order, each
   category its `.enabled` row and then an `.enabled` and a `.format` row per string. (Amended by PC-05 of
   the skinning rollout, 2026-10-29: the seven skin rows. Re-opened by PC-01 of
   Ka0sAddonsCommonTasks `docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK/`, 2026-10-30: `skin.outline` the eighth; it passed with
-  seven on 2026-10-30.) Result: Owner reported pass, 2026-10-31
+  seven on 2026-10-30. Amended by PC-23, 2026-12-14: 178 rows and 188 lines before its fifteen strings.)
+  Result: pending (amended 2026-12-14 at PC-23; passed with 178 rows, owner reported 2026-10-31)
 - **SLASH-4. `/pc list <Category>`.** `/pc list loot`, `/pc list LOOT`, `/pc list Loot` → three
   identical Loot listings. `/pc list nope` → `unknown category 'nope'. Valid: General, Loot, Currency, …`.
   Result: pass (owner-marked 2026-10-10)
 - **SLASH-5. `/pc list category` and `/pc list formatstring`.** `/pc list category` → `Categories (9)`
   then the nine names in alphabetical order (Currency, Experience, General, Honor, Loot, Misc, Money,
-  Reputation, Tradeskill). `/pc list formatstring` → `Format strings (79)` then 79
+  Reputation, Tradeskill). `/pc list formatstring` → `Format strings (94)` then 94
   `Category.GLOBALNAME` pairs sorted by category and then name, from `Currency.CURRENCY_GAINED` to
   `Tradeskill.TRADESKILL_LOG_THIRDPERSON`. Neither falls through to the unknown-category line, and each
-  header's count matches its list. Result: pass (owner-marked 2026-10-10)
+  header's count matches its list. Result: pending (amended 2026-12-14 at PC-23: 79 became 94; passed with 79,
+  owner-marked 2026-10-10)
 - **SLASH-6. `/pc get` for every row kind.** `/pc get General.enabled`, `/pc get Loot.enabled`,
   `/pc get Loot.LOOT_ITEM_SELF.enabled` → `General.enabled = true`, `Loot.enabled = true` and
   `Loot.LOOT_ITEM_SELF.enabled = true`. `/pc get Loot.LOOT_ITEM_SELF.format` →
@@ -519,6 +521,29 @@ Find the cause before changing anything; a fix that only makes the check pass is
   formats (loot an item, gain XP, take money, and so on) and read the line in chat → PrettyChat's
   layout with the real values filled in, the shape the Preview and `/pc test` show, with no literal
   `%s` or `%d` and no Lua error. Result: pass (owner-marked 2026-10-10)
+- **OVR-11. The skill-up and tradeskill progression lines (PC-23, issue #23).** On both clients, raise a
+  profession or (on Forever) a weapon or First Aid skill by one point → the line reads `Tradeskill | Skill Up |
+  <skill> | <new rank>` in Tradeskill's magenta, with no literal `%s` or `%d`. The game sends this sentence
+  under one of two keys, `SKILL_RANK_UP` or `ERR_SKILL_UP_SI`, and both carry the same default: on
+  Categories ▸ Tradeskill give *Skill Up* a visible custom format, skill up, and note whether the line
+  changed; then reset it, give *Skill Up (Alternate)* the custom format, skill up again, and note the same.
+  Record which key the client used (one of the two, or both on different skills). Where you can, also learn a
+  new profession or skill (`Tradeskill | New Skill | + …`), learn a recipe from a trainer or a recipe item
+  (`Tradeskill | Recipe | + …`) and, on Retail, make a profession discovery (`Tradeskill | Discovery | + …`).
+  Categories ▸ Tradeskill lists the old eight and then *Skill Up*, *Skill Up (Alternate)*, *Skill Gained*,
+  *Recipe Learned*, *Recipe Discovered*; hovering the Tradeskill tab names skill-ups and recipes. **Fail:**
+  the stock sentence with every Tradeskill switch on, a raw placeholder, or a Lua error. Result:
+- **OVR-12. Exploration, learning and collection lines on Misc (PC-23, issue #23).** Discover a new
+  subzone that gives no XP (or at max level) → `Discovery | <zone>`; learn a spell, ability or passive from
+  a trainer or a level-up → `Learned | Spell | + …` (or *Ability*, *Passive*), one line per spell, never
+  wrapped. On Retail, add a mount, pet, toy, heirloom or appearance to your collection → `Collection |
+  Mount | + …` (or *Pet*, *Toy*, *Heirloom*, *Appearance*); loot or vendor-learn a stack of appearances at
+  once → one rewritten line each, each on one line. The Campsite (warband scene) line is Retail-only content:
+  check it only if you unlock one. On Forever, the heirloom, toy, appearance and campsite keys exist in the
+  client's strings but those systems may never fire them; that is not a failure. Categories ▸ Misc lists
+  *Quest Reward XP*, *Zone Explored XP*, *Zone Explored*, the three *Learned* rows and the six *Collected*
+  rows; hovering the Misc tab names them. **Fail:** a stock sentence with Misc on, a raw placeholder, a
+  line that wraps where the stock one did not, or a Lua error. Result:
 
 ## TEST
 
@@ -1284,9 +1309,10 @@ for); honor if the character can reach it.
   PrettyChat's layout, with no `/reload`. Result: passed (owner, 2026-11-08)
 - **FOREVER-9. `/pc test`.** `/pc test` → the debug console fills with a block per category, as TEST-1
   on Retail. Every `Original:` line is the client's sentence, none reads `(original not available)`,
-  and the footer reads `end of test output (79 strings shown)`. **Fail:** a placeholder or a count
-  under 79 means a string is missing on Forever; record which, because it reopens the one-list
-  decision ([ARCHITECTURE.md](./ARCHITECTURE.md#per-client-features)). Result: passed (owner, 2026-11-08)
+  and the footer reads `end of test output (94 strings shown)`. **Fail:** a placeholder or a count
+  under 94 means a string is missing on Forever; record which, because it reopens the one-list
+  decision ([ARCHITECTURE.md](./ARCHITECTURE.md#per-client-features)). Result: pending (amended 2026-12-14 at
+  PC-23: 79 became 94; passed with 79, owner 2026-11-08)
 - **FOREVER-10. The settings panel.** Out of combat, `/pc config` → the panel opens on the landing page.
   On Categories ▸ Loot, pick a string, edit its format and tick its Enable off and on → the Preview
   box follows, and the next loot line uses the edit. Reset the row. Result: passed (owner, 2026-11-08)
@@ -1313,6 +1339,9 @@ for); honor if the character can reach it.
   lines come back, with no second sample written. Press **Apply** → the picker and the console it opened
   both close. **Fail:** an empty console, a report header or chat pointer, a second sample, or a console
   left open after Apply. Result: pass (owner-marked 2026-12-10)
+- **FOREVER-17. A First Aid skill-up (PC-23, issue #23).** On Forever, train First Aid and make a bandage
+  until the skill rises → `Tradeskill | Skill Up | First Aid | <rank>` in chat, with no Lua error, and
+  OVR-11's key check recorded for this client. Result:
 
 ## Non-English client
 
@@ -1432,3 +1461,5 @@ Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISS
 Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-21, issue #21, 2026-12-13): PANEL-28, new.
 
 Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-22, issue #22, 2026-12-14): PANEL-29, new; TEST-3, whose Loot block now carries the category-off line, so its pass mark came off.
+
+Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-23, issue #23, 2026-12-14): OVR-11, OVR-12 and FOREVER-17, new; SLASH-3, SLASH-5 and FOREVER-9, whose counts grew with the fifteen new strings (208 rows, 94 strings), so their pass marks came off. PANEL-23's Tradeskill and Misc lists now continue past the entries it names, and PANEL-24's Tradeskill and Misc tab tooltips name more, but nothing either check names moved, so they keep their passes.

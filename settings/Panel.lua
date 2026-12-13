@@ -791,8 +791,8 @@ local TAB_TOOLTIPS = {
     Reputation = L["Faction standing going up and down."],
     Experience = L["XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Misc."],
     Honor      = L["Honor you earn."],
-    Tradeskill = L["Professions: crafting (yours and others') and opening locks."],
-    Misc       = L["Quest-reward XP and zone exploration XP."],
+    Tradeskill = L["Professions: crafting (yours and others'), opening locks, skill-ups, and recipes learned or discovered."],
+    Misc       = L["Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites)."],
 }
 
 -- The visible tab, healed against a category that no longer exists — the same

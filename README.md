@@ -10,7 +10,7 @@
 
 ![Pretty Chat: Loot and currency lines you can read at a glance](https://media.forgecdn.net/attachments/2387/578/prettychat-showcase-gif.gif)
 
-World of Warcraft tells you about loot, currency, gold, reputation, experience, honor and crafting in a stream of sentences that all look alike. PrettyChat rewrites them. The information doesn't change, but it's laid out and color-coded, so you can find the line you actually cared about while the chat window scrolls past you.
+World of Warcraft tells you about loot, currency, gold, reputation, experience, honor, crafting and skill-ups, new spells and collection unlocks in a stream of sentences that all look alike. PrettyChat rewrites them. The information doesn't change, but it's laid out and color-coded, so you can find the line you actually cared about while the chat window scrolls past you.
 
 You can switch off, reword or recolor any message type, either in the in-game settings panel or from chat with `/pc`.
 

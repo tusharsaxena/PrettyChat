@@ -24,6 +24,11 @@
 -- W2-PC-01 (Ka0sAddonsCommonTasks docs/2026-11-07-WOW_FOREVER_PORT_STEP5/) MOVES skin.skin's default
 -- to the client's default skin (LibKa0s v1.94.0, skinning-§2): "forever" on WoW Forever, "ka0s" on
 -- Retail. CLIENT_SKIN is pinned from the kit profile, never read back from the addon.
+--
+-- PC-23 (Ka0sAddonsCommonTasks docs/2026-12-13-ISSUE_BATCH/, issue #23) ADDS fifteen strings, two
+-- paths each: five on Tradeskill (the skill-up line under both of its keys, a new skill, a recipe
+-- learned, a recipe discovered) and ten on Misc (a zone explored, the spell, ability and passive
+-- learned lines, and six collection adds). New keys with defaults; no existing path or default moved.
 local CLIENT_SKIN = dofile(_G.PC_TEST.root .. "/tests/_kit/mock_client.lua").current() == "forever"
     and "forever" or "ka0s"
 
@@ -128,8 +133,28 @@ return {
     ["Loot.LOOT_ITEM_SELF_MULTIPLE.enabled"] = true,
     ["Loot.LOOT_ITEM_SELF_MULTIPLE.format"] = "|cffff0000Loot|cffffffff | |cff93c47dYou|cffffffff | |cffffffff+ %s x%d|cffffffff",
     ["Loot.enabled"] = true,
+    ["Misc.ERR_LEARN_ABILITY_S.enabled"] = true,
+    ["Misc.ERR_LEARN_ABILITY_S.format"] = "|cffffffffLearned|cffffffff | |cffccccccAbility|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Misc.ERR_LEARN_COMPANION_S.enabled"] = true,
+    ["Misc.ERR_LEARN_COMPANION_S.format"] = "|cffffffffCollection|cffffffff | |cffccccccPet|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Misc.ERR_LEARN_HEIRLOOM_S.enabled"] = true,
+    ["Misc.ERR_LEARN_HEIRLOOM_S.format"] = "|cffffffffCollection|cffffffff | |cffccccccHeirloom|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Misc.ERR_LEARN_MOUNT_S.enabled"] = true,
+    ["Misc.ERR_LEARN_MOUNT_S.format"] = "|cffffffffCollection|cffffffff | |cffccccccMount|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Misc.ERR_LEARN_PASSIVE_S.enabled"] = true,
+    ["Misc.ERR_LEARN_PASSIVE_S.format"] = "|cffffffffLearned|cffffffff | |cffccccccPassive|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Misc.ERR_LEARN_SPELL_S.enabled"] = true,
+    ["Misc.ERR_LEARN_SPELL_S.format"] = "|cffffffffLearned|cffffffff | |cffccccccSpell|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Misc.ERR_LEARN_TOY_S.enabled"] = true,
+    ["Misc.ERR_LEARN_TOY_S.format"] = "|cffffffffCollection|cffffffff | |cffccccccToy|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Misc.ERR_LEARN_TRANSMOG_S.enabled"] = true,
+    ["Misc.ERR_LEARN_TRANSMOG_S.format"] = "|cffffffffCollection|cffffffff | |cffccccccAppearance|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Misc.ERR_LEARN_WARBAND_SCENE_S.enabled"] = true,
+    ["Misc.ERR_LEARN_WARBAND_SCENE_S.format"] = "|cffffffffCollection|cffffffff | |cffccccccCampsite|cffffffff | |cffffffff+ %s|cffffffff",
     ["Misc.ERR_QUEST_REWARD_EXP_I.enabled"] = true,
     ["Misc.ERR_QUEST_REWARD_EXP_I.format"] = "|cffffffffMisc|cffffffff | |cffccccccExp|cffffffff | |cffffffff+ %d|cffffffff",
+    ["Misc.ERR_ZONE_EXPLORED.enabled"] = true,
+    ["Misc.ERR_ZONE_EXPLORED.format"] = "|cffffffffDiscovery|cffffffff | |cffcccccc%s|cffffffff",
     ["Misc.ERR_ZONE_EXPLORED_XP.enabled"] = true,
     ["Misc.ERR_ZONE_EXPLORED_XP.format"] = "|cffffffffDiscovery XP|cffffffff | |cffcccccc%s|cffffffff | |cffffffff+ %d|cffffffff",
     ["Misc.enabled"] = true,
@@ -183,6 +208,14 @@ return {
     ["Tradeskill.CREATED_ITEM.format"] = "|cffff00ffTradeskill|cffffffff | |cfff6b26b%s|cffffffff | |cffffffff+ %s|cffffffff",
     ["Tradeskill.CREATED_ITEM_MULTIPLE.enabled"] = true,
     ["Tradeskill.CREATED_ITEM_MULTIPLE.format"] = "|cffff00ffTradeskill|cffffffff | |cfff6b26b%s|cffffffff | |cffffffff+ %s x%d|cffffffff",
+    ["Tradeskill.ERR_LEARN_RECIPE_S.enabled"] = true,
+    ["Tradeskill.ERR_LEARN_RECIPE_S.format"] = "|cffff00ffTradeskill|cffffffff | |cff76a5afRecipe|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Tradeskill.ERR_PROFESSIONS_RECIPE_DISCOVERY_S.enabled"] = true,
+    ["Tradeskill.ERR_PROFESSIONS_RECIPE_DISCOVERY_S.format"] = "|cffff00ffTradeskill|cffffffff | |cff76a5afDiscovery|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Tradeskill.ERR_SKILL_GAINED_S.enabled"] = true,
+    ["Tradeskill.ERR_SKILL_GAINED_S.format"] = "|cffff00ffTradeskill|cffffffff | |cff76a5afNew Skill|cffffffff | |cffffffff+ %s|cffffffff",
+    ["Tradeskill.ERR_SKILL_UP_SI.enabled"] = true,
+    ["Tradeskill.ERR_SKILL_UP_SI.format"] = "|cffff00ffTradeskill|cffffffff | |cff76a5afSkill Up|cffffffff | |cfff6b26b%s|cffffffff | |cffffffff%d|cffffffff",
     ["Tradeskill.LOOT_ITEM_CREATED_SELF.enabled"] = true,
     ["Tradeskill.LOOT_ITEM_CREATED_SELF.format"] = "|cffff00ffTradeskill|cffffffff | |cff93c47dYou|cffffffff | |cffffffff+ %s|cffffffff",
     ["Tradeskill.LOOT_ITEM_CREATED_SELF_MULTIPLE.enabled"] = true,
@@ -191,6 +224,8 @@ return {
     ["Tradeskill.OPEN_LOCK_OTHER.format"] = "|cffff00ff%s|cffffffff | |cfff6b26b%s|cffffffff ",
     ["Tradeskill.OPEN_LOCK_SELF.enabled"] = true,
     ["Tradeskill.OPEN_LOCK_SELF.format"] = "|cffff00ff%s|cffffffff | |cff93c47dYou|cffffffff ",
+    ["Tradeskill.SKILL_RANK_UP.enabled"] = true,
+    ["Tradeskill.SKILL_RANK_UP.format"] = "|cffff00ffTradeskill|cffffffff | |cff76a5afSkill Up|cffffffff | |cfff6b26b%s|cffffffff | |cffffffff%d|cffffffff",
     ["Tradeskill.TRADESKILL_LOG_FIRSTPERSON.enabled"] = true,
     ["Tradeskill.TRADESKILL_LOG_FIRSTPERSON.format"] = "|cffff00ffTradeskill|cffffffff | |cff93c47dYou|cffffffff | |cffffffff+ %s|cffffffff",
     ["Tradeskill.TRADESKILL_LOG_THIRDPERSON.enabled"] = true,
