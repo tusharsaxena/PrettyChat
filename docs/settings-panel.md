@@ -83,7 +83,20 @@ The General sub-page's header `Defaults` button (`options-ui-§5`) sits behind t
 `buildCategoriesBody(ctx)` draws the whole page:
 
 1. **The primary strip** — `H.TabStrip(ctx, { tabs, value, onSelect })`, one tab per message category, in `CATEGORY_ORDER` minus the virtual `General`. The tab order is *derived* from that array rather than restated, so the strip, `/pc list` and `/pc test` cannot disagree about what comes first. Loot leads because it is what a player opens the page to change; Misc trails because it is the drawer.
-2. **One footnote line**, gray, above the controls: *"Messages are rewritten only while Enable PrettyChat is on and General visibility allows it (General > Master controls)."* Every switch and every format box on every tab is inert while either gate is closed, and both live on the other page — a player who enables a category, sees nothing change in chat and has no sentence to explain it has been misled by the page rather than by the setting. It names both gates by their on-screen labels (item 020, PRC-L05; it used to say "the master Enable", a word on no control, and left out General visibility) and is **static**: drawn on every tab, whatever the gates say. A footnote that came and went with state was proposed and left out of 020, because it is behavior rather than layout. One row gap (`ROW_VSPACER`, 8) stands it off the controls under it: `TextRow`'s own `gapBelow` (LibKa0s v1.129.0, LibKa0s#127), where a hand `AddSpacer` stood, held by `tests/test_panel_categories.lua`'s flush-note case.
+2. **The gate notice**, one line above the controls, drawn **only while a master gate is closed** and in the warning color (`pc.warn`, which follows the library's `sem.warn`, orange on Ka0s Default; PC-20, issue #20). Every switch and every format box on every tab is inert while a gate is closed, and both gates live on the other page, so a player who enables a category and sees nothing change in chat gets the reason exactly when it applies. The line names the closed gate by its on-screen label and says where it is (item 020, PRC-L05):
+
+   | Gate | Line |
+   |---|---|
+   | Enable PrettyChat off | *"Messages are not rewritten while Enable PrettyChat is off (General > Master controls)."* |
+   | General visibility *Never* | *"Messages are not rewritten while General visibility is Never (General > Master controls)."* |
+   | General visibility *Only in combat* | *"Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls)."* |
+   | General visibility *Only out of combat* | *"Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls)."* |
+
+   Enable off wins: with both gates closed the page draws the first line alone. With Enable on and visibility *Always*, no line is drawn. The two combat modes say when rewriting **is** active rather than claiming it is off. The notice reflects the **setting**, never the live combat state, so a combat edge redraws nothing.
+
+   **How it follows a change.** The page renders once and its refreshers redraw no label, so the notice is decided at render time (`gateState()`, which reads `IsAddonEnabled` and `GetVisibility`, the stored path rather than the latch: a `perf` hold is not the player's choice) and kept on the ctx as `__pcGate`. Every addon-wide notify (`Schema.NotifyPanelChange("General")` or `(nil)`: a master write, a batched reset, every profile event's `Reapply`) asks `NS.Config.RefreshCategoriesGate`, which compares the drawn notice with the settings and, only when they differ, calls `H.RefreshPanel(ctx, true)`: the library marks a hidden page dirty and `SetRenderer`'s `OnShow` redraws it on its next show, and redraws an open one now. A notify that moved neither gate (the console toggle, a skin row) rebuilds nothing. `fitTree` measures the height above the tree, so the tree takes up the line's room when it goes. One row gap (`ROW_VSPACER`, 8) stands it off the controls under it: `TextRow`'s own `gapBelow` (LibKa0s v1.129.0, LibKa0s#127), held by `tests/test_panel_categories.lua`'s flush-note case.
+
+   Until PC-20 this was a static gray footnote drawn on every tab whatever the gates said; item 020 left the conditional form out because it is behavior rather than layout (PRC-L06, XC-34).
 3. **The active tab's body**, `buildCategoryBody(ctx, scroll, category, catData)`:
    1. **Enable `<Category>`** checkbox, bound to the `<Cat>.enabled` schema row. It stays **above** the two columns, because it governs every string in the category rather than the one on screen. Its tooltip: "Rewrite `<Category>` messages. When off, every `<Category>` message uses Blizzard's original wording, whatever the switches below say. Needs Enable PrettyChat (General > Master controls)." The tail names the parent row and, because it is on another page, where it lives (`options-ui-§21`, *Dependent rows*; settings rework 2026-12-09, P4). The page's one verb is **rewrite** (item 020, PRC-L07): the category, the per-string switch, New and Preview all say it, where they used to say *overrides*, *rewritten* and *replacement* for one thing.
    2. A 2× row spacer.
@@ -184,8 +197,8 @@ landing page and combat cover. The rest is the host's:
   colors and takes the library's flat edge in place of AceGUI's tooltip-style one (decision X11).
 - **The Profiles page** gets `NS.SkinPaintAceTree(container)` after every `AceConfigDialog:Open`
   ([profiles.md](profiles.md#the-profiles-page)).
-- **The gray notes** (the GLOBALNAME caption, the Categories footnote, the landing alias row) read
-  `NS.PanelEscape("pc.note")`, and the list entry's tooltip reads `pc.tipNote` for its gray lines and
+- **The gray notes** (the GLOBALNAME caption and the landing alias row) read
+  `NS.PanelEscape("pc.note")`, the Categories gate notice reads `NS.PanelEscape("pc.warn")` (PC-20), and the list entry's tooltip reads `pc.tipNote` for its gray lines and
   `gtip.value` for its title, and passes `gtip.line` as the body line's color, so what the rendered
   sample leaves uncolored follows the skin too. Under Ka0s Default these are today's `#aaaaaa`, white
   and the client's gold; every other skin draws its own. The notes are text on the settings pages, so while **Ignore settings

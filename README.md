@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-737%2F737_passing-green)
+![Tests](https://img.shields.io/badge/Tests-742%2F742_passing-green)
 
 ![Pretty Chat: Loot and currency lines you can read at a glance](https://media.forgecdn.net/attachments/2387/578/prettychat-showcase-gif.gif)
 
@@ -47,7 +47,7 @@ Changing how a message reads happens on the **Categories** page.
 
 PrettyChat puts nothing on your screen, so it has no test mode. The Preview box and `/pc test` are how you check your wording before real loot arrives.
 
-Your version is only used while three switches are on: **Enable PrettyChat** on the General page's **Master controls** tab, the category's switch on its tab, and the message's own **Rewrite this message**. Turn any of them off and the game's original comes back, with your wording still saved. A control that depends on another says so in its tooltip. The **General visibility** dropdown next to the master switch can limit PrettyChat to combat or to the time outside it, or turn it off.
+Your version is only used while three switches are on: **Enable PrettyChat** on the General page's **Master controls** tab, the category's switch on its tab, and the message's own **Rewrite this message**. Turn any of them off and the game's original comes back, with your wording still saved. A control that depends on another says so in its tooltip. The **General visibility** dropdown next to the master switch can limit PrettyChat to combat or to the time outside it, or turn it off. While either one holds PrettyChat back, the Categories page says so in an orange line at the top.
 
 The first time you log in on a profile, a small window asks you to pick a skin. The skin sets the look of the debug console and, if you want, the settings pages, which keep the game's own look until you say otherwise. It never touches your chat lines. `/pc skin` opens the picker again while PrettyChat is switched on. Since PrettyChat has no window of its own, the debug console opens beside the picker with a sample of every line PrettyChat rewrites, and the eye button hides and shows it. Picking a skin previews it at once, **Apply** keeps it, and closing without applying puts back the old skin and the console as they were. The General page's **Skin** tab also sets the skin, the font and its outline. With EllesmereUI installed, PrettyChat can wear its look instead.
 

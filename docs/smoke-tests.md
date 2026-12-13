@@ -18,7 +18,7 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 26 | Settings panel | Landing page, rail, header, General, the Categories strip, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher |
+| PANEL-1 – 27 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
@@ -28,7 +28,7 @@ works.
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 28 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
-| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories footnote's gap; v1.130.0: a clean load and every settings page opened without an error report |
+| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
 | FOREVER-1 – 16 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
@@ -231,12 +231,23 @@ Find the cause before changing anything; a fix that only makes the check pass is
   height (it does not move). Esc, reopen `/pc config` and walk the strip once more. **Fail:** a label
   carried over, a highlight on the wrong button, a body under the wrong tab, or a band that changes
   height; each is the library's pool handing back a frame it did not finish dressing. Result: pass (owner-marked 2026-10-10)
-- **PANEL-10. The Categories footnote.** Open Categories → the first thing on every tab, above the
-  *Enable <Category>* checkbox, is a gray line: "Messages are rewritten only while Enable PrettyChat is
-  on and General visibility allows it (General > Master controls)." It is there on every tab
-  whatever the two switches say. Hover *Enable Loot* → its tooltip ends "Needs Enable PrettyChat (General >
-  Master controls)."; hover the editor's *Rewrite this message* → "Needs Enable Loot."; hover *New* → "Needs
-  Rewrite this message.". Result: pass (owner-marked 2026-12-10)
+- **PANEL-10. The Categories gate notice (PC-20, issue #20).** With *Enable PrettyChat* on and *General
+  visibility* **Always**, open Categories → no line above *Enable Loot* on any tab: the tab strip, then the
+  checkbox. Then, one gate at a time, from the General page's **Master controls** tab, opening Categories
+  after each and walking a few tabs → the first thing on every tab, above *Enable Loot*, is one orange line:
+  untick *Enable PrettyChat* → "Messages are not rewritten while Enable PrettyChat is off (General > Master
+  controls)."; tick it again and set *General visibility* to **Never** → "Messages are not rewritten while
+  General visibility is Never (General > Master controls)."; **Only in combat** → "Messages are rewritten
+  only in combat, because General visibility is Only in combat (General > Master controls)."; **Only out
+  of combat** → "...only out of combat, because General visibility is Only out of combat (General > Master
+  controls)."; back to **Always** → the line is gone. With both gates closed (Enable off and Never) → the
+  Enable line alone. The line stands one row gap off *Enable Loot*, and the string box below grows into the
+  room when the line goes. On **Only in combat**, enter and leave combat with the page open → the line stays
+  as it is (it reports the setting, not the combat state). On a non-default skin with **Ignore settings
+  panel** unticked → still orange. Hover *Enable Loot* → its tooltip ends "Needs Enable PrettyChat (General
+  > Master controls)."; hover the editor's *Rewrite this message* → "Needs Enable Loot."; hover *New* →
+  "Needs Rewrite this message.". **Fail:** a line while both gates are open, a gray line, two lines, a
+  combat mode worded as off, or a line that needs a tab click to appear. Result:
 - **PANEL-11. The string list.** Categories ▸ Loot → below *Enable Loot*, a bordered two-pane box
   (AceGUI's `TreeGroup`, as in any AceConfig window). The 200px left pane lists 17 entries by friendly
   name in the curated order PANEL-23 spells out, and the selected one carries a highlight bar. The right pane holds one editor
@@ -329,6 +340,15 @@ Find the cause before changing anything; a fix that only makes the check pass is
   AceGUI scroll frame, drag its window edge, and come back → no Lua error, and PrettyChat's box still
   follows a resize. **Fail:** the box stops following the window edge (the watcher is not sized with
   the scroll), or an error naming `fitTree` (PCS-11). Result:
+- **PANEL-27. The gate notice follows a slash write, open or hidden (PC-20, issue #20).** Leave Categories
+  ▸ Loot open with both gates open, and `/pc set General.visibility never` → the orange line appears at the
+  top of the open page without a click, and the editor still shows the string you had selected.
+  `/pc set General.visibility always` → it goes. Now open General (so Categories is hidden),
+  `/pc disable`, then open Categories → the Enable line is there on first sight. `/pc enable` and switch to a
+  profile whose visibility is **Only out of combat**, then open Categories → that profile's line. Showing
+  the debug console with `/pc debug` and closing it with its × while Categories is open redraws nothing (the selected string and the list's
+  scroll stay put). **Fail:** a line that is stale until a tab click or `/reload`, a Lua error, or the
+  page jumping back to the first string after a write that moved no gate. Result:
 
 ## PROFILE
 
@@ -714,7 +734,7 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   close mark on both; the copy window wears the same edge. Side by side the two differ only in title.
   **Fail:** different art on the two means one addon is on an older LibKa0s payload. Result: pass (owner-marked 2026-10-10)
 - **DIAG-19. No raw locale key on screen.** Walk `/pc config` (landing page, General, Categories and
-  its eight tabs with the Defaults button and footnote, Profiles), the console (title, the
+  its eight tabs with the Defaults button and, with a master gate closed, the gate notice, Profiles), the console (title, the
   `Debug: ON` / `Debug: OFF` toggle, the Diagnostics link, the counter, the copy window's title), the *Debug console*
   checkbox's tooltip, and `/pc help`, `/pc list`, `/pc get General.enabled`,
   `/pc set General.enabled maybe`, `/pc reset nonsense` → no string matches `^[A-Z][A-Z0-9_]+$`, in
@@ -885,7 +905,8 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   Result:
 - **RV-129. A clean load on LibKa0s v1.129.0 (RV-PrettyChat).** `/reload` with PrettyChat enabled → no Lua error
   naming a file under `libs/LibKa0s/`. Open `/pc config` and its Skin tab → every mark draws, as in RV-85, and the
-  skin note stands a small gap above its radio group (the library's own `gapBelow`). Open Categories → the footnote
+  skin note stands a small gap above its radio group (the library's own `gapBelow`). With a master gate closed
+  (PC-20: the notice is drawn only then), open Categories → the gate notice
   stands one row gap off *Enable Loot*, as before (now `TextRow`'s `gapBelow`). `/pc test` and `/pc debug` behave as
   before. **Fail:** a Lua error, a blank control where a mark should be, or the footnote sitting flush on the checkbox.
   Result:
@@ -928,7 +949,7 @@ never asked for it, so a player who wants the client's look picks **WoW Default*
   its skin (Ka0s Default, **Ignore settings panel** on), open the landing page, General, Categories (walk
   a few tabs and list entries) and Profiles → each looks exactly as it did before the rollout: the same
   colors, edges, spacing and Friz Quadrata text, and the gray notes (the GLOBALNAME caption beside
-  *Rewrite this message*, the Categories footnote, the landing page's `/prettychat is an alias for /pc`)
+  *Rewrite this message*, the landing page's `/prettychat is an alias for /pc`)
   still the same `#aaaaaa` gray. Hover a list entry → the title is white and the GLOBALNAME line gray, as
   before. Then the debug console → its log is still JetBrains Mono, monospaced (decision D4), and its
   chrome wears **Ka0s Default** as LibKa0s v1.83.0 draws it for an addon that registers a skin: the title
@@ -972,7 +993,7 @@ never asked for it, so a player who wants the client's look picks **WoW Default*
   a touch lighter than the old black. **Fail:** a color change in the list beyond the edge and the track,
   or a list entry clipped by the wider face. Result: pass (owner-marked 2026-10-30)
 - **SKIN-6. The notes and tooltip lines follow the skin (PC-02).** On **Azeroth**, open Categories → the
-  GLOBALNAME caption and the footnote are in `#aaaaaa` while **Ignore settings panel** is ticked, like
+  GLOBALNAME caption is in `#aaaaaa` while **Ignore settings panel** is ticked, like
   the rest of the page, and so is the landing page's alias row. Untick it → the open page's notes
   change to Azeroth's own muted text color, and so does the alias row. Hover a list entry, with the box
   ticked or not → the tooltip's title, the GLOBALNAME line and an "(original not available)" or error
@@ -1380,3 +1401,5 @@ Owed from the 2026-12-09 addon polish's re-vendor (Ka0sAddonsCommonTasks `docs/2
 On 2026-12-10 the owner marked every PrettyChat check of the 2026-12-09 addon polish's smoke list (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`) as passed, recorded on each `Result:` line as `pass (owner-marked 2026-12-10)`: PANEL-7, PANEL-10 and RESET-3 as amended by the settings rework, TEST-8, RESET-14, RV-130, FOREVER-15 and FOREVER-16.
 
 Owed from the 2026-12-13 issue batch's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RV-PC, LibKa0s v1.132.0, 2026-12-13): RV-132, new.
+
+Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-20, issue #20, 2026-12-13): PANEL-10, whose footnote is now a gate notice drawn only while a master gate is closed, in orange, so its pass mark came off; PANEL-27, new. SKIN-1 and SKIN-6 no longer name the footnote among the gray notes (it left that list, nothing else moved), so they keep their passes; RV-129 and DIAG-19 now close a gate to see the notice.

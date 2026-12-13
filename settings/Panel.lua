@@ -464,8 +464,8 @@ end
 --
 -- The scroll is the CALLER's, not this function's. It used to own the
 -- ClearScroll/EnsureScroll pair because it was a whole page; it is one tab of
--- the Categories page today, drawn under a strip and under that page's footnote,
--- and a body that cleared the scroll itself would wipe the line above it.
+-- the Categories page today, drawn under a strip and under that page's gate
+-- notice when one is drawn, and a body that cleared the scroll itself would wipe the line above it.
 -- ---------------------------------------------------------------------
 
 -- Forward-declared: the secondary strip's onSelect re-renders the whole page,
@@ -539,9 +539,9 @@ end
 --- had been redrawn around a new one. Same rule, and the same reason, as the
 --- library's own replaceOnResize.
 ---
---- `used` is measured rather than assumed: the footnote wraps at some widths and
---- not others, so the height above the tree is not a constant this file could
---- write down. Both reads are guarded — a frame that has not been positioned
+--- `used` is measured rather than assumed: the gate notice is drawn only while a
+--- master gate is closed (PC-20) and wraps at some widths and not others, so the
+--- height above the tree is not a constant this file could write down. Both reads are guarded — a frame that has not been positioned
 --- answers nil, and nil arithmetic here would take the whole render down.
 local function fitTree(ctx)
     local tree   = ctx.__pcTree
@@ -728,6 +728,8 @@ end
 -- here: every message-category row declares this page and this tab, and the two
 -- spellings drifting apart is the kind of thing nothing would say out loud.
 local CATEGORY_PAGE = Schema.CATEGORY_PAGE
+-- The Categories page's ctx, once registered: NS.Config.RefreshCategoriesGate marks it.
+local categoriesCtx
 
 -- The tabs, in strip order: CATEGORY_ORDER minus the virtual "General", which
 -- is a page rather than a message category. Derived rather than restated, so
@@ -765,6 +767,28 @@ local function activeCategory(ctx)
     return TAB_ORDER[1]
 end
 
+-- The gate notice's words, keyed by the gate that is closed (PC-20). Enable off wins over
+-- visibility, because nothing is rewritten whatever visibility says. The two combat modes say
+-- when rewriting IS active rather than claiming it is off. The visibility values are the
+-- library's dropdown labels (OptionsCompose's VISIBILITY_VALUES), quoted as the player reads them.
+local GATE_NOTES = {
+    disabled    = L["Messages are not rewritten while Enable PrettyChat is off (General > Master controls)."],
+    never       = L["Messages are not rewritten while General visibility is Never (General > Master controls)."],
+    inCombat    = L["Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls)."],
+    outOfCombat = L["Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls)."],
+}
+
+--- Which master gate the Categories page has to explain, or nil while both are open. Reads the
+--- stored settings (IsAddonEnabled, GetVisibility), never the latch or the combat state: a `perf`
+--- hold is not the player's choice, and the combat modes are a setting the notice states. A
+--- visibility this table does not know reads as open, as PrettyChat:IsVisible reads it.
+local function gateState()
+    if not PrettyChat:IsAddonEnabled() then return "disabled" end
+    local mode = PrettyChat:GetVisibility()
+    if GATE_NOTES[mode] then return mode end
+    return nil
+end
+
 function buildCategoriesBody(ctx)
     H.ClearScroll(ctx)
     local scroll = H.EnsureScroll(ctx)
@@ -798,18 +822,22 @@ function buildCategoriesBody(ctx)
         end,
     })
 
-    -- The page's one footnote, above the controls rather than after them: every
-    -- switch and every format box on every tab is read only while both master gates
-    -- are open, and they are on another page. A player who turns a category on, sees
-    -- nothing change in chat and has no sentence to explain it has been misled by the
-    -- page. It names both gates by their on-screen labels and says where they are
-    -- (item 020, PRC-L05), and it stays static: a notice that comes and goes with
-    -- state is behavior, not layout, and was left out of 020 (PRC-L06, XC-34). The row gap
-    -- under it is TextRow's own (`gapBelow`, OptionsWidgets minor 47, LibKa0s#127), where a
-    -- hand AddSpacer of ROW_VSPACER stood.
-    H.TextRow(ctx, NS.PanelEscape("pc.note")
-        .. L["Messages are rewritten only while Enable PrettyChat is on and General visibility allows it (General > Master controls)."]
-        .. Color.reset, { gapBelow = true })
+    -- The gate notice, above the controls rather than after them: every switch and every
+    -- format box on every tab is read only while both master gates are open, and they are on
+    -- another page. A player who turns a category on, sees nothing change in chat and has no
+    -- sentence to explain it has been misled by the page. It names the closed gate by its
+    -- on-screen label and says where it is (item 020, PRC-L05). Drawn ONLY while a gate is
+    -- closed, in the warning color (PC-20, issue #20, which item 020 deferred as PRC-L06): a
+    -- notice that is always there goes unread. It reflects the SETTING, never the live combat
+    -- state, so a combat edge redraws nothing; a General.enabled or General.visibility write
+    -- marks the page through NS.Config.RefreshCategoriesGate below. fitTree measures the
+    -- height above the tree, so the tree takes up the line's room when it goes. The row gap
+    -- under it is TextRow's own (`gapBelow`, OptionsWidgets minor 47, LibKa0s#127).
+    local gate = gateState()
+    ctx.__pcGate = gate or false
+    if gate then
+        H.TextRow(ctx, NS.PanelEscape("pc.warn") .. GATE_NOTES[gate] .. Color.reset, { gapBelow = true })
+    end
 
     buildCategoryBody(ctx, scroll, category, NS.Defaults[category])
 end
@@ -948,9 +976,24 @@ H.RegisterOptionsPage(CATEGORY_PAGE, CATEGORY_PAGE, function(mainCategory)
     end
 
     H.SetRenderer(ctx, buildCategoriesBody)
+    categoriesCtx = ctx
     return Settings.RegisterCanvasLayoutSubcategory(mainCategory, ctx.panel, L["Categories"])
 end)
 
 NS.Config = NS.Config or {}
 NS.Config.BuildMain      = function(ctx) H.BuildLandingPage(ctx, LANDING_SPEC) end
 NS.Config.RegisterPanels = function() H.CreateOptionsPanel() end
+
+--- The Categories page's gate notice follows a General.enabled or General.visibility change
+--- (PC-20). Called from Schema.NotifyPanelChange on every addon-wide notify: a master write, a
+--- batched reset and every profile event's Reapply all arrive there. A page whose notice already
+--- matches the settings is left alone, so a notify that moved neither gate (the console toggle,
+--- a skin row) rebuilds nothing. Otherwise a structural refresh: H.RefreshPanel marks a hidden
+--- page dirty and SetRenderer's OnShow redraws it on its next show, and redraws an open one now.
+--- Before the page's first render there is nothing to compare, and the first show draws it.
+NS.Config.RefreshCategoriesGate = function()
+    local ctx = categoriesCtx
+    if not (ctx and ctx.__pcGate ~= nil) then return end
+    if ctx.__pcGate == (gateState() or false) then return end
+    H.RefreshPanel(ctx, true)
+end

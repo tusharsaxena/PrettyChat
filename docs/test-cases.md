@@ -616,7 +616,7 @@ Total.
 - the landing logo is hidden when its group goes back to AceGUI's pool
 - the parent page shows the TOC tagline
 
-### test_panel_categories.lua (29)
+### test_panel_categories.lua (34)
 
 - a category tab builds a toggle, a secondary strip, and ONE string block
 - the category Enable stays ABOVE the tree
@@ -641,8 +641,13 @@ Total.
 - a master-toggle change refreshes every built page, not just its own
 - a slash-command write re-syncs the open panel
 - no per-string enable tooltip carries a second-category note
-- the page says its controls are read only while the master switch is on
-- the footnote stands one row gap off the controls under it, and no note sits flush
+- the gate notice is left out while both master gates are open
+- each closed gate draws its own notice, first on the page and in the warning color
+- Enable off wins over a closed visibility in the notice's words
+- the warning color is the skin's sem.warn, orange on Ka0s Default
+- a gate write while the page is hidden redraws it on its next show, not before
+- a General write that moves no gate leaves the page alone
+- the notice stands one row gap off the controls under it, and no note sits flush
 - the editor's controls say what they do, and their tooltip titles match
 - the category toggle's tooltip says what off means
 - every category tab carries a tooltip naming what it covers
@@ -879,7 +884,7 @@ Total.
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
 - skin switch: the GLOBALNAME caption changes
-- skin switch: the Categories footnote changes
+- skin switch: the Categories gate notice changes
 - skin switch: the landing page's alias row changes
 - skin switch: the list hover's title and body changes
 - skin switch: the list hover's title and body changes with the Scope ignored
@@ -929,7 +934,7 @@ Total.
 | test_disabled.lua | 18 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 31 |
-| test_panel_categories.lua | 29 |
+| test_panel_categories.lua | 34 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
@@ -951,4 +956,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **737** |
+| **Total** | **742** |

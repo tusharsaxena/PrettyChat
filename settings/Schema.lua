@@ -787,6 +787,11 @@ function Schema.NotifyPanelChange(category)
     -- traced once per distinct error (debug-logging-§8, Diagnosis: errors caught).
     if category == "General" or category == nil then
         for name, fn in pairs(Schema.refreshers) do runRefresher(name, fn) end
+        -- The Categories page's gate notice is drawn or left out at render time, so a
+        -- General.enabled or General.visibility change needs that page redrawn rather than
+        -- refreshed in place (PC-20). Asked on every addon-wide notify, and it acts only when
+        -- the notice the page drew no longer matches the settings.
+        if NS.Config and NS.Config.RefreshCategoriesGate then NS.Config.RefreshCategoriesGate() end
         return
     end
     local fn = Schema.refreshers[category]

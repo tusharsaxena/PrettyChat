@@ -49,7 +49,11 @@ local enUS = {
     -- than a schema path segment, so unlike the category names interpolated
     -- below it is fully translatable.
     "Categories",
-    "Messages are rewritten only while Enable PrettyChat is on and General visibility allows it (General > Master controls).",
+    -- The gate notice, drawn only while a master gate is closed (PC-20): one line per closed gate.
+    "Messages are not rewritten while Enable PrettyChat is off (General > Master controls).",
+    "Messages are not rewritten while General visibility is Never (General > Master controls).",
+    "Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls).",
+    "Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls).",
     -- The eight tab tooltips (item 020): what each tab covers, and where the look-alikes went.
     "Item pickups, your own and group loot, bonus rolls, refunds. Crafted items are under Tradeskill.",
     "Currency gained and lost. Currency refunds are under Loot.",

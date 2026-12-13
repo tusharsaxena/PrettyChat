@@ -620,12 +620,15 @@ end)
 test("a master-toggle change refreshes every built page, not just its own", function()
     -- NotifyPanelChange(nil/"General") fans out to all refreshers because
     -- per-string disabled state depends on the master switch.
-    local block = lootBlock
+    -- The open page is REDRAWN by a master write too (PC-20: the gate notice comes and
+    -- goes), so each read takes the editor on screen now rather than the one drawn before.
+    local function block() return paneParts(stringSplit(lootScroll).pane) end
     Schema.Set("General.enabled", false)
-    t.truthy(block.enable.disabled,
+    t.truthy(block().enable.disabled,
         "the Loot page grayed out from a General-page write")
     Schema.Set("General.enabled", true)
-    t.falsy(block.enable.disabled, "and came back")
+    t.falsy(block().enable.disabled, "and came back")
+    lootBlock = block()
 end)
 
 test("a slash-command write re-syncs the open panel", function()
@@ -657,36 +660,131 @@ test("no per-string enable tooltip carries a second-category note", function()
     end
 end)
 
-test("the page says its controls are read only while the master switch is on", function()
-    -- The footnote the strip earns: every switch and every format box on every tab
-    -- is dead while the master Enable is off, and that toggle lives on another
-    -- page. Above the controls, not after them. Item 020 (PRC-L05) names both gates by
-    -- their on-screen labels and says where they are; it stays static and gray.
-    local labels = {}
-    for _, child in ipairs(lootScroll.children) do
-        if child.type == "Label" and child.text then labels[#labels + 1] = child.text end
+-- ---- the gate notice (PC-20, issue #20) ----------------------------------------
+--
+-- Drawn only while a master gate is closed, in the warning color, as the first thing on
+-- the page. Each case takes a fresh instance, so a gate it closes cannot leak into the
+-- shared page the cases above read.
+
+local GATE_NOTES = {
+    disabled    = "Messages are not rewritten while Enable PrettyChat is off (General > Master controls).",
+    never       = "Messages are not rewritten while General visibility is Never (General > Master controls).",
+    inCombat    = "Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls).",
+    outOfCombat = "Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls).",
+}
+
+--- A fresh instance with its Categories page shown, and a reader for the page's labels.
+local function gatePage()
+    local g = ctx.loadAddon()
+    local f = dofile(ctx.root .. "/tests/panel_fixture.lua")(g.NS)
+    local frame = f.panelFrame(g.env, "Categories")
+    frame:Show()
+    local function labels()
+        local out = {}
+        for _, child in ipairs(g.NS.Helpers.__panelFor("Categories").scroll.children) do
+            if child.type == "Label" and child.text then out[#out + 1] = child.text end
+        end
+        return out
     end
-    local note = "Messages are rewritten only while Enable PrettyChat is on and General "
-        .. "visibility allows it (General > Master controls)."
-    t.truthy(labels[1] and labels[1]:find(L[note], 1, true), "the note is the first thing on the page")
-    t.truthy(labels[1]:find(NS.Const.Color.gray, 1, true), "and it is still gray")
+    return g, frame, labels
+end
+
+--- The page's label carrying "Master controls", or nil.
+local function noticeOf(labels)
+    for _, text in ipairs(labels()) do
+        if text:find("Master controls", 1, true) then return text end
+    end
+end
+
+test("the gate notice is left out while both master gates are open", function()
+    -- red under: the static footnote item 020 drew on every tab whatever the gates said.
+    local g, _, labels = gatePage()
+    t.truthy(g.addon:IsAddonEnabled(), "a fresh profile has the addon on")
+    t.eq(g.addon:GetVisibility(), "always", "and visibility Always")
+    t.falsy(noticeOf(labels), "so the page carries no gate notice")
 end)
 
-test("the footnote stands one row gap off the controls under it, and no note sits flush", function()
+test("each closed gate draws its own notice, first on the page and in the warning color", function()
+    -- red under: a notice for a gate that is open, a combat mode worded as off, the note gray
+    -- kept, or the notice drawn under the controls rather than above them.
+    local cases = {
+        { path = "General.enabled",    value = false,         key = "disabled" },
+        { path = "General.visibility", value = "never",       key = "never" },
+        { path = "General.visibility", value = "inCombat",    key = "inCombat" },
+        { path = "General.visibility", value = "outOfCombat", key = "outOfCombat" },
+    }
+    for _, case in ipairs(cases) do
+        local g, _, labels = gatePage()
+        g.NS.Schema.Set(case.path, case.value)
+        local first = labels()[1]
+        t.truthy(first and first:find(g.NS.L[GATE_NOTES[case.key]], 1, true),
+            case.key .. ": the notice is the first thing on the page: " .. tostring(first))
+        t.truthy(first:find(g.NS.PanelEscape("pc.warn"), 1, true), case.key .. ": in the warning color")
+        t.falsy(first:find(g.NS.PanelEscape("pc.note"), 1, true), case.key .. ": not the note gray")
+        g.NS.Schema.Set(case.path, case.path == "General.enabled" and true or "always")
+        t.falsy(noticeOf(labels), case.key .. ": and it goes when the gate opens again")
+    end
+end)
+
+test("Enable off wins over a closed visibility in the notice's words", function()
+    local g, _, labels = gatePage()
+    g.NS.Schema.Set("General.visibility", "never")
+    g.NS.Schema.Set("General.enabled", false)
+    local notices = 0
+    for _, text in ipairs(labels()) do
+        if text:find("Master controls", 1, true) then notices = notices + 1 end
+    end
+    t.eq(notices, 1, "one notice, never two")
+    t.truthy(noticeOf(labels):find(GATE_NOTES.disabled, 1, true), "and it names Enable PrettyChat")
+end)
+
+test("the warning color is the skin's sem.warn, orange on Ka0s Default", function()
+    local g = ctx.loadAddon()
+    t.eq(g.NS.SKIN_TOKENS["pc.warn"].follow, "sem.warn", "pc.warn follows the library's warning role")
+    t.eq(g.NS.SKIN_FALLBACK["pc.warn"][1], 1, "its Ka0s Default copy is sem.warn's orange")
+    t.eq(g.NS.SKIN_FALLBACK["pc.warn"][2], 0.5)
+    t.eq(g.NS.SKIN_FALLBACK["pc.warn"][3], 0)
+end)
+
+test("a gate write while the page is hidden redraws it on its next show, not before", function()
+    -- red under: no mark (the notice missing until a tab click), or a hidden page redrawn on
+    -- the write. The library's dirty flag is what SetRenderer's OnShow honors.
+    local g, frame, labels = gatePage()
+    local mark = #g.env._widgets
+    frame:Hide()
+    g.NS.Schema.Set("General.visibility", "inCombat")
+    t.eq(#g.env._widgets, mark, "nothing is drawn while the page is off screen")
+    frame:Show()
+    t.truthy(noticeOf(labels), "and the next show draws the notice")
+end)
+
+test("a General write that moves no gate leaves the page alone", function()
+    -- red under: every addon-wide notify (the console toggle, a profile event with the same
+    -- gates) rebuilding the page, which would reset a scroll for nothing.
+    local g = gatePage()
+    local mark = #g.env._widgets
+    g.NS.Schema.NotifyPanelChange("General")
+    g.NS.Schema.NotifyPanelChange()
+    t.eq(#g.env._widgets, mark, "no widget was acquired: the page was not redrawn")
+end)
+
+test("the notice stands one row gap off the controls under it, and no note sits flush", function()
     -- LibKa0s#127 (kit revision 72's flushNotes): a note on a host-drawn control gets ROW_VSPACER
     -- under it, once. The library records the spacers it makes; this mock's LibStub is a builder
     -- the kit cannot read, so the predicate is handed over. red under: the gap dropped (a flush
     -- note), or a hand AddSpacer kept beside TextRow's gapBelow (two spacers, 16 px).
-    local Opt = env.LibStub("LibKa0s-Options-1.0")
-    local isSpacer = Opt.__isSpacer
-    t.eq(#ctx.flushNotes(lootScroll, nil, isSpacer), 0, "no note sits flush on the control below it")
-    local kids, at = lootScroll.children, nil
+    local g = gatePage()
+    g.NS.Schema.Set("General.enabled", false)
+    local scroll = g.NS.Helpers.__panelFor("Categories").scroll
+    local isSpacer = g.env.LibStub("LibKa0s-Options-1.0").__isSpacer
+    t.eq(#ctx.flushNotes(scroll, nil, isSpacer), 0, "no note sits flush on the control below it")
+    local kids, at = scroll.children, nil
     for i, child in ipairs(kids) do
         if child.type == "Label" and child.text and child.text:find("Master controls", 1, true) then at = i break end
     end
-    t.truthy(at, "the footnote is on the page")
+    t.truthy(at, "the notice is on the page")
     t.truthy(isSpacer(kids[at + 1]), "a library spacer follows it")
-    t.eq(kids[at + 1].height, NS.Helpers.ROW_VSPACER, "one row gap tall")
+    t.eq(kids[at + 1].height, g.NS.Helpers.ROW_VSPACER, "one row gap tall")
     t.falsy(isSpacer(kids[at + 2]), "and only one")
 end)
 

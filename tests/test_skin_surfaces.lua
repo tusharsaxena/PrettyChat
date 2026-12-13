@@ -3,8 +3,8 @@
 --
 -- PrettyChat draws no frame of its own: the settings chrome, the debug console and the picker are
 -- the library's, and follow the skin once the owner is registered. What is left is the text it
--- colors itself: the gray notes on the settings pages (the GLOBALNAME caption, the Categories
--- footnote, the landing alias row) and the lines it writes onto GameTooltip for a list entry.
+-- colors itself: the notes on the settings pages (the GLOBALNAME caption, the Categories gate
+-- notice in pc.warn, drawn only while a master gate is closed (PC-20), the landing alias row) and the lines it writes onto GameTooltip for a list entry.
 -- Each reads a token through the facade, so it is today's exact pixel under Ka0s Default and the
 -- skin's own under any other: pc.note (follows text.muted), pc.tipNote (follows gtip.subtle) and
 -- gtip.value for the tooltip title (decision D2). The page notes are the settings panel's, so they
@@ -29,6 +29,8 @@ local function categories(skin, ignorePanel)
     if not ignorePanel then Skin:SetIgnore(OWNER, false) end
     if skin then Skin:SetChoice(OWNER, "ka0s", skin) end
     local fixture = dofile(ctx.root .. "/tests/panel_fixture.lua")(inst.NS)
+    -- A closed gate, so the page draws its gate notice (PC-20): Only in combat leaves the addon on.
+    inst.NS.Schema.Set("General.visibility", "inCombat")
     fixture.panelFrame(inst.env, "Categories"):Show()
     local scroll = inst.NS.Helpers.__panelFor("Categories").scroll
     local tree
@@ -49,13 +51,15 @@ end
 -- ── the page notes ──────────────────────────────────────────────────────────────────────────
 
 test("Skin surfaces: the page notes are today's #aaaaaa under Ka0s Default", function()
-    -- red under: a note snapped to text.muted (|cffb3b3b8), which moves Ka0s Default (X1).
+    -- red under: a note snapped to text.muted (|cffb3b3b8), which moves Ka0s Default (X1), or the
+    -- gate notice drawn in the note gray rather than sem.warn's orange (PC-20).
     -- Ka0s Default by name: under the forever kit profile a fresh instance wears WoW Forever.
     local inst, scroll, tree = categories("ka0s")
     local caption = tree.children[1].children[2]
     t.truthy(caption.text:find("|cffaaaaaa", 1, true), "the GLOBALNAME caption is #aaaaaa")
-    t.truthy(labelsOf(scroll.children)[1]:find("|cffaaaaaa", 1, true), "the footnote is #aaaaaa")
+    t.truthy(labelsOf(scroll.children)[1]:find("|cffff8000", 1, true), "the gate notice is sem.warn's orange")
     t.eq(inst.NS.SkinEscape("pc.note"), "|cffaaaaaa")
+    t.eq(inst.NS.SkinEscape("pc.warn"), "|cffff8000")
 end)
 
 test("Skin surfaces: under another skin the page notes take that skin's pc.note", function()
@@ -67,8 +71,11 @@ test("Skin surfaces: under another skin the page notes take that skin's pc.note"
     local caption = tree.children[1].children[2]
     t.truthy(caption.text:find(want, 1, true), "the GLOBALNAME caption follows the skin: " .. caption.text)
     t.falsy(caption.text:find("|cffaaaaaa", 1, true), "and carries no typed gray")
-    local footnote = labelsOf(scroll.children)[1]
-    t.truthy(footnote:find(want, 1, true), "the Categories footnote follows the skin")
+    local notice = labelsOf(scroll.children)[1]
+    t.truthy(notice:find(inst.NS.SkinEscape("pc.warn"), 1, true), "the gate notice reads the skin's pc.warn")
+    local wr, wg, wb = inst.NS.Skin.Color("pc.warn")
+    local w = inst.env.LibStub("LibKa0s-Skin-1.0"):ResolveSkin(SKIN)["sem.warn"]
+    t.truthy(wr == w[1] and wg == w[2] and wb == w[3], "and pc.warn follows the skin's sem.warn")
 end)
 
 test("Skin surfaces: the landing page's alias row takes the skin's pc.note", function()
@@ -95,7 +102,7 @@ test("Skin surfaces: while the Scope ignores the settings panel the page notes k
     t.truthy(inst.NS.SkinEscape("pc.note") ~= "|cffaaaaaa", "the test skin must move pc.note")
     local caption = tree.children[1].children[2]
     t.truthy(caption.text:find("|cffaaaaaa", 1, true), "the GLOBALNAME caption is #aaaaaa: " .. caption.text)
-    t.truthy(labelsOf(scroll.children)[1]:find("|cffaaaaaa", 1, true), "the footnote is #aaaaaa")
+    t.truthy(labelsOf(scroll.children)[1]:find("|cffff8000", 1, true), "the gate notice is the Ka0s Default orange")
     local fixture = dofile(ctx.root .. "/tests/panel_fixture.lua")(inst.NS)
     local mark = #inst.env._widgets
     inst.env._settings.categories[1].frame:Show()
@@ -112,7 +119,11 @@ test("Skin surfaces: unticking Ignore settings panel recolors the open page's no
     inst.env.LibStub("LibKa0s-Skin-1.0"):SetIgnore(OWNER, false)
     inst.env.__fireTimers() -- the library re-renders the open pages one frame later
     local scroll = inst.NS.Helpers.__panelFor("Categories").scroll
-    t.truthy(labelsOf(scroll.children)[1]:find(want, 1, true), "the footnote follows the skin once painted")
+    local caption
+    for _, child in ipairs(scroll.children) do
+        if child.type == "TreeGroup" then caption = child.children[1].children[2] end
+    end
+    t.truthy(caption and caption.text:find(want, 1, true), "the GLOBALNAME caption follows the skin once painted")
 end)
 
 -- ── the tooltip lines ───────────────────────────────────────────────────────────────────────

@@ -1,9 +1,9 @@
 -- tests/skin_surfaces.lua — the skin-switch test's facts (Kit.skinSwitch, kit revision 50): every
 -- surface this addon paints itself, off one instance with its Categories page open.
 --
--- WHAT IS DECLARED. PrettyChat draws no frame of its own, so what it paints is text: the three page
--- notes in pc.note, the list entry's GameTooltip lines in gtip.value, gtip.line and pc.tipNote, the
--- debug console, the one library window it opens, and the `/pc test` report written into it, whose
+-- WHAT IS DECLARED. PrettyChat draws no frame of its own, so what it paints is text: two page
+-- notes in pc.note, the Categories gate notice in pc.warn (drawn here under a closed gate, PC-20),
+-- the list entry's GameTooltip lines in gtip.value, gtip.line and pc.tipNote, the debug console, the one library window it opens, and the `/pc test` report written into it, whose
 -- labels read pc.reportLabel, pc.reportHead and pc.note (owner ruling U-25, 2026-11-20).
 --
 -- THE REPORT IS READ THROUGH A MIRROR TOO. Its lines are text with their colors in escapes, baked
@@ -36,6 +36,9 @@ return function(loadAddon, root)
     local env, NS, addon = inst.env, inst.NS, inst.addon
     local fixture = dofile(root .. "/tests/panel_fixture.lua")(NS)
 
+    -- A closed gate, so the Categories page draws its gate notice (PC-20). Only in combat keeps
+    -- the addon on, so the `/pc test` report below is the same report.
+    NS.Schema.Set("General.visibility", "inCombat")
     fixture.panelFrame(env, "Categories"):Show()
     env._settings.categories[1].frame:Show()
 
@@ -87,7 +90,7 @@ return function(loadAddon, root)
         skin  = function() return env.LibStub("LibKa0s-Skin-1.0") end,
         surfaces = {
             note("the GLOBALNAME caption", function() return tree().children[1].children[2].text end),
-            note("the Categories footnote", function() return firstLabel(scroll().children) end),
+            note("the Categories gate notice", function() return firstLabel(scroll().children) end),
             note("the landing page's alias row", aliasRow),
             {
                 name = "the list hover's title and body",
