@@ -897,6 +897,15 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   nothing it draws should change. **Fail:** a Lua error, an error report naming `LibKa0s-Options` and a row, or a blank
   control where a mark should be.
   Result: pass (owner-marked 2026-12-10)
+- **RV-132. A clean load on LibKa0s v1.132.0 (2026-12-13 issue batch, RV-PC).** `/reload` with PrettyChat enabled →
+  no Lua error naming a file under `libs/LibKa0s/`, on Retail and on WoW Forever. Open `/pc config` → General (Master
+  controls and the Skin tab), then Categories and each of its eight tabs → every tab label draws as before and every
+  mark draws, as in RV-85 (OptionsTabs and OptionsComposeMaster moved; PrettyChat sets no `muted` tab yet). With the
+  EllesmereUI skin chosen (EllesmereUI installed), the settings checkboxes still wear its look after a `/reload`
+  (SkinEUI moved). `/pc test` → the console report shows the green placeholder word in every `%s`, never your
+  character's name or realm. **Fail:** a Lua error, a blank control where a mark should be, or your character's name
+  in the `/pc test` report.
+  Result:
 
 ## SKIN
 
@@ -1369,3 +1378,5 @@ Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, TS-1, 2026
 Owed from the 2026-12-09 addon polish's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, P4, LibKa0s v1.130.0, 2026-12-09): RV-130, new; RESET-14 (`O.RefuseInCombat`), new.
 
 On 2026-12-10 the owner marked every PrettyChat check of the 2026-12-09 addon polish's smoke list (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`) as passed, recorded on each `Result:` line as `pass (owner-marked 2026-12-10)`: PANEL-7, PANEL-10 and RESET-3 as amended by the settings rework, TEST-8, RESET-14, RV-130, FOREVER-15 and FOREVER-16.
+
+Owed from the 2026-12-13 issue batch's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RV-PC, LibKa0s v1.132.0, 2026-12-13): RV-132, new.
