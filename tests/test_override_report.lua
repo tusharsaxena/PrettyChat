@@ -209,6 +209,31 @@ test("every Test line routes through the [PC] printer", function()
     end
 end)
 
+-- LibKa0s#138 (kit revision 75): a test mode never names the player. `/pc test` (and the skin
+-- picker's console sample, which is the same report) renders every `%s` as the bare placeholder,
+-- so it names nobody; this pins that, on both sinks, with the player's name readers answering the
+-- kit's sentinel. The console sink is a host closure the recorder cannot see, so each line is
+-- noted; the chat lines reach the guard through `M.__printed()`.
+test("/pc test never shows the player's real name, on the console or in chat", function()
+    local fresh = ctx.loadAddon()
+    ctx.assertNoRealName(fresh.mocks, function(guard)
+        local sunk = {}
+        fresh.addon:Test(nil, function(line)
+            sunk[#sunk + 1] = line
+            guard:note("console", line)
+        end)
+        fresh.addon:Test()
+        t.truthy(#sunk > 10, "the console report was drawn")
+    end)
+
+    -- The guard is live on this mock set: a line built from the player's name reads as a leak.
+    local probe = ctx.guardRealName(fresh.mocks)
+    probe:note("probe", tostring((fresh.mocks.UnitName("player"))))
+    local leaks = #probe:leaks()
+    probe:restore()
+    t.eq(leaks, 1, "the sentinel answers UnitName(\"player\") on PrettyChat's mock")
+end)
+
 -- ---- the memoized sorted name list (PRETTYCHAT-R-09) -------------
 --
 -- The curated order (PC-LY, item 020's PRC-L01): each defaults entry carries a data-only
