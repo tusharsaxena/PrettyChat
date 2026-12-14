@@ -10,8 +10,8 @@ PrettyChat has two debug surfaces, and both write into the same window:
   each line means.
 
 The console itself is the library's, and its contract lives in LibKa0s's
-[`docs/api/DebugLog/version-23.15.1.5-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-23.15.1.5-docs.md)
-(DebugLog 24 with DebugLogDiagnostics 17, DebugLogGates 2 and DebugLogWindow 5 is the vendored set, from LibKa0s v1.132.0). This page covers
+[`docs/api/DebugLog/version-24.17.2.6-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-24.17.2.6-docs.md)
+(DebugLog 24 with DebugLogDiagnostics 17, DebugLogGates 2 and DebugLogWindow 6 is the vendored set, from LibKa0s v1.133.0). This page covers
 only what PrettyChat adds on top.
 
 ## The console
@@ -38,6 +38,11 @@ What PrettyChat supplies, all in `core/DebugLogSetup.lua`:
   prints the same line.
 - **The sink is `NS.Debug(tag, fmt, ...)`**, bound bare to the library's gated `Debug`. A call with
   the flag off does nothing and allocates nothing.
+
+Since LibKa0s v1.133.0 (DebugLogWindow minor 6) the console's title bar ends Copy, Clear, a minimize mark,
+the gear and close. The mark folds the console to its title bar and expands it back at the height it had.
+The folded state lasts the session (a hide and a show keep it; every `/reload` opens expanded) and is never
+saved. It is the library's, like the rest of the window; PrettyChat passes nothing for it.
 
 On an install without LibKa0s the flag still works and `on` / `off` still confirm. The window is gone,
 and the stub says so once per entry point.

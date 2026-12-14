@@ -114,6 +114,6 @@ Bugs and feature requests are tracked on GitHub: [https://github.com/tusharsaxen
 
 ## Credits
 
-The debug console's copy, clear and close marks, the skin picker's settings mark and the small marks
+The debug console's copy, clear, minimize, expand and close marks, the skin picker's settings mark and the small marks
 beside skinned controls are from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury, licensed under the MIT License.
 Only the icons the addon draws are shipped, with their license beside them.

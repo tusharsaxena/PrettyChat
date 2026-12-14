@@ -28,7 +28,7 @@ works.
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 28 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
-| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load |
+| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
 | FOREVER-1 – 17 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
@@ -977,6 +977,18 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   character's name or realm. **Fail:** a Lua error, a blank control where a mark should be, or your character's name
   in the `/pc test` report.
   Result:
+- **RV-133. A clean load on LibKa0s v1.133.0, and the console folds (2026-12-13 issue batch, RV133-PC).** `/reload`
+  with PrettyChat enabled → no Lua error naming a file under `libs/LibKa0s/`, on Retail and on WoW Forever. `/pc debug`
+  → the console's title bar reads, left to right, Copy, Clear, the minimize mark, the gear and the close x, and the
+  mark draws as a minimize icon, not a blank square or a bare `-`. Hover it → the tip says minimize; click it → the
+  log, the scrollbar, the footer and the resize grip hide and the window shrinks to its title bar, which stays where
+  it was; the mark now draws as the expand icon. Click again → the window comes back at the height it had, its width
+  unchanged. Resize the console with its grip, fold and expand → that height comes back. Fold it, `/pc debug` twice
+  (hide and show) → still folded; `/reload` → it opens expanded. The fold works in combat too. The Copy window carries
+  no minimize mark (a companion, carved out). DebugLogWindow is the one file that moved (minor 6, LK-139); PrettyChat
+  passes nothing for the mark and builds no titled window of its own. **Fail:** a Lua error, a blank square or a bare
+  glyph for the mark, the title bar jumping on the first click, or a lost height.
+  Result:
 
 ## SKIN
 
@@ -1463,3 +1475,5 @@ Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISS
 Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-22, issue #22, 2026-12-14): PANEL-29, new; TEST-3, whose Loot block now carries the category-off line, so its pass mark came off.
 
 Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-23, issue #23, 2026-12-14): OVR-11, OVR-12 and FOREVER-17, new; SLASH-3, SLASH-5 and FOREVER-9, whose counts grew with the fifteen new strings (208 rows, 94 strings), so their pass marks came off. PANEL-23's Tradeskill and Misc lists now continue past the entries it names, and PANEL-24's Tradeskill and Misc tab tooltips name more, but nothing either check names moved, so they keep their passes.
+
+Owed from the 2026-12-13 issue batch's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, M6 minimize rollout, RV133-PC, LibKa0s v1.133.0, 2026-12-14): RV-133, new.
