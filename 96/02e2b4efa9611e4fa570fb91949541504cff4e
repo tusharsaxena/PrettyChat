@@ -1,0 +1,7 @@
+TS-REV (independent review, 2026-12-15): PASS
+- Gate re-run: Retail 759 passed/0 failed/1 skipped; Forever 759/0/1; luacheck 0/0 (74 files); pytest tools/seeds 21 passed.
+- TS-1 data reaches the live render path: NS.RenderSample(fmt, globalName) is called by the Preview (Panel.lua:435), list hover (:523) and both /pc test report lines; not via bus or SavedVariables. Deterministic (fixed word Sample, no names). Panel and render cases go red without PLAIN_SLOTS or without the panel passing the name.
+- PrettyChat has no test mode/simulator, so no marker/strip or fold applies; PLAIN_SLOTS keys are present on both client runs (guard case green under both profiles).
+- nit: the list-hover and report call sites passing globalName are not pinned by a case of their own (only the Preview and the renderer are).
+- nit (deliberate, TS-5 deferred): ERR_ZONE_EXPLORED_XP's zone slot still previews in link green.
+- Smoke rows TEST-9, TEST-10, FOREVER-18, FOREVER-19 have blank Results; docs counts (759, per-file) and smoke index ranges match; no edits under libs/ or tests/_kit/; eol test green; files under 1500 lines.
