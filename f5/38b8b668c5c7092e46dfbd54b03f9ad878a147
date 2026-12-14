@@ -1,0 +1,6 @@
+M6 review (RV133-PC f538b8b): PASS, no defects, no fix commits.
+Payloads: libs/LibKa0s and tests/_kit equal git archive v1.133.0 (07813e50) byte-for-byte (CRLF-normalized); only differences are the declared icon prune (14 icons + CREDITS + license) and media/sounds removed (no sounds line).
+Rulings: D9 console mark delivered by library; D7 Copy window and StaticPopup confirms carved out; no own titled window, no docs list windows against standalone-windows, so no carve-out line needed. No MIN-PC/TB-PC items apply.
+Checked: no addon code or test pins console titleBarOffsets/order/minor; expand+minimise declared (Open Iconic per CREDITS.txt, README credit correct); waiver scoped to CLAUDE.md stem only; API doc version-24.17.2.6 exists at tag; fold is session-only, no SV, non-secure so folds in combat (WidgetsHeader Fold refuses only with secure=true); RV-133 smoke row Result empty; eol attrs ok; US English ok.
+Nit: builder's gate report omitted CLAUDE.md's pytest tools/seeds step (re-run: 21 passed).
+Gate (reviewer re-run): Retail 753 passed/0 failed/1 skipped (754); Forever 753/0/1 (754); luacheck 0/0 in 74 files; pytest tools/seeds 21 passed; 1500-line cap passes in suite.
