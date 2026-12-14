@@ -23,7 +23,7 @@ works.
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 12 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string, the skill-up and progression lines |
-| TEST-1 – 9 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text |
+| TEST-1 – 10 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 28 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers |
@@ -604,6 +604,13 @@ Find the cause before changing anything; a fix that only makes the check pass is
   mount, pet, toy, heirloom, appearance or campsite), record here whether its name arrived in a link's own
   color or as plain text in the format's color. **Fail:** the Preview's slot color and the live line's
   disagree, or a Lua error. Result:
+- **TEST-10. The category-off line under a filter and while stood down (TS-3 of
+  `docs/test-sim/2026-12-14/`).** Untick *Enable Loot*, then `/pc test formatstring LOOT_ITEM_SELF` → the
+  console shows the Loot header, the line "(Enable Loot is off — these formats aren't being applied to live
+  chat)" under it, and the one `LOOT_ITEM_SELF` block. Then `/pc disable` and press General ▸ **Test
+  messages** → the report's second line is the stood-down line "(addon is currently disabled — …)", and the
+  Loot block further down opens with its category-off line. `/pc enable` and tick *Enable Loot* again.
+  **Fail:** a missing line, the two lines in the other order, or a Lua error. Result:
 
 ## RESET
 
@@ -1503,3 +1510,5 @@ Owed from the 2026-12-13 issue batch's re-vendor (Ka0sAddonsCommonTasks `docs/20
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-1, 2026-12-14): TEST-9, new; FOREVER-18, new.
 
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-2, 2026-12-14): FOREVER-19, new.
+
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-3, 2026-12-14): TEST-10, new.

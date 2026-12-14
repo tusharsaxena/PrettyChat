@@ -330,7 +330,7 @@ Total.
 - a reset counts a row by read-back: General.enabled stored false counts 1
 - a visibility equal to the default stores nothing at all
 
-### test_override_report.lua (22)
+### test_override_report.lua (24)
 
 - Test prints a header, a per-category block, and a counted footer
 - Test writes every line to the sink it is given, and nothing to chat
@@ -341,6 +341,8 @@ Total.
 - a filter that matches nothing says so instead of printing an empty report
 - Test warns when the addon is disabled but still previews
 - Test notes a category whose Enable is off, under its header, and still previews
+- the category-off note follows a formatstring filter into its one block
+- stood down with a category off, both notes print, the addon's first
 - an unrenderable override is reported as an error line, not a crash
 - every Test line routes through the [PC] printer
 - /pc test never shows the player's real name, on the console or in chat
@@ -939,7 +941,7 @@ Total.
 | test_render.lua | 16 |
 | test_apply.lua | 11 |
 | test_override.lua | 31 |
-| test_override_report.lua | 22 |
+| test_override_report.lua | 24 |
 | test_database.lua | 30 |
 | test_lifecycle.lua | 12 |
 | test_debuglog.lua | 33 |
@@ -971,4 +973,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **757** |
+| **Total** | **759** |

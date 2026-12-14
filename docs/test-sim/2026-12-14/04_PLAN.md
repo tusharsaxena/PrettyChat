@@ -46,5 +46,9 @@ TEST-10.
 |---|---|---|
 | TS-1 | done | `TS-1: a skill or zone slot previews as plain text, smoke TEST-9 and FOREVER-18` |
 | TS-2 | done | `TS-2: the gate notice on Forever, smoke FOREVER-19` |
-| TS-3 | pending | |
+| TS-3 | done | `TS-3: the category-off note under a filter and while stood down, smoke TEST-10` |
 | TS-4 | pending | |
+
+TS-1's commit carried a malformed README Tests badge (`Tests-%2F_passing`): a regeneration script in a
+scratchpad shared with other runs was rerun without its count argument. Its `docs/test-cases.md` was
+correct (757). TS-3's commit restores the badge, at 759.

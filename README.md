@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-%2F_passing-green)
+![Tests](https://img.shields.io/badge/Tests-759%2F759_passing-green)
 
 ![Pretty Chat: Loot and currency lines you can read at a glance](https://media.forgecdn.net/attachments/2387/578/prettychat-showcase-gif.gif)
 
