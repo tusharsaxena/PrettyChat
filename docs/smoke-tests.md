@@ -30,7 +30,7 @@ works.
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
 | RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
-| FOREVER-1 – 18 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text |
+| FOREVER-1 – 19 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
 
 ## Before you start
@@ -1368,6 +1368,14 @@ for); honor if the character can reach it.
   this client, with First Aid as the skill → the same orange `Sample` in the Preview, the same green after
   the New edit, and the live skill-up line agrees with the Preview. Record the other new lines met live as
   TEST-9 does. **Fail:** as TEST-9. Result:
+- **FOREVER-19. The Categories gate notice (TS-2 of `docs/test-sim/2026-12-14/`).** On Forever with the
+  **WoW Forever** skin, open Categories with *Enable PrettyChat* on and *General visibility* **Always** → no
+  line above the category's Enable. Untick *Enable PrettyChat* → the Enable line, in the skin's warning
+  color and readable on its background. Tick it, then set *General visibility* to **Never**, **Only in
+  combat** and **Only out of combat** in turn → each one's line, as PANEL-10 words them; back to **Always**
+  → gone. With Categories open, `/pc set General.visibility never` → the line appears without a click;
+  `/pc set General.visibility always` → it goes. **Fail:** a missing or stale line, a color that does not
+  read as a warning on the WoW Forever skin, or a Lua error. Result:
 
 ## Non-English client
 
@@ -1493,3 +1501,5 @@ Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISS
 Owed from the 2026-12-13 issue batch's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, M6 minimize rollout, RV133-PC, LibKa0s v1.133.0, 2026-12-14): RV-133, new.
 
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-1, 2026-12-14): TEST-9, new; FOREVER-18, new.
+
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-2, 2026-12-14): FOREVER-19, new.

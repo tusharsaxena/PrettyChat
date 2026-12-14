@@ -45,6 +45,6 @@ TEST-10.
 | Fix | Status | Commit |
 |---|---|---|
 | TS-1 | done | `TS-1: a skill or zone slot previews as plain text, smoke TEST-9 and FOREVER-18` |
-| TS-2 | pending | |
+| TS-2 | done | `TS-2: the gate notice on Forever, smoke FOREVER-19` |
 | TS-3 | pending | |
 | TS-4 | pending | |
