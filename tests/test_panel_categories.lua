@@ -117,17 +117,80 @@ test("a category tab builds a toggle, a secondary strip, and ONE string block", 
     t.truthy(Schema.refreshers["Loot"], "the page registered its refresher")
 end)
 
+--- The category's Enable line (PC-22): the Flow row holding the toggle and "Test this
+--- category", read off the scroll the page drew into.
+local function enableLine(scroll)
+    for i, child in ipairs(scroll.children) do
+        local kids = child.children or {}
+        if child.type == "SimpleGroup" and kids[1] and kids[1].type == "CheckBox"
+            and (kids[1].labelText or ""):find("^Enable ") then
+            return { at = i, row = child, toggle = kids[1], test = kids[2] }
+        end
+    end
+end
+
 test("the category Enable stays ABOVE the tree", function()
     -- It governs every string in the category rather than the one on screen, so it
     -- must not read as part of the selected string's editor.
-    local enableAt, treeAt
+    local line = enableLine(lootScroll)
+    local treeAt
     for i, child in ipairs(lootScroll.children) do
-        if child.type == "CheckBox" and child.labelText == "Enable Loot" then enableAt = i end
         if not treeAt and child.type == "TreeGroup" then treeAt = i end
     end
-    t.truthy(enableAt, "the category toggle is on the page")
+    t.truthy(line and line.toggle.labelText == "Enable Loot", "the category toggle is on the page")
     t.truthy(treeAt, "and so is the tree")
-    t.truthy(enableAt < treeAt, "with the toggle above it")
+    t.truthy(line.at < treeAt, "with the toggle above it")
+end)
+
+-- PC-22: "Test this category" in the right half of the Enable line, the act `/pc test
+-- category <name>` runs, so checking one category needs no trip to General.
+--
+-- red under: the toggle back at full width; the button on a line of its own; a click that
+-- tests everything or the wrong category; a button grayed while only the category is off.
+test("the Enable line pairs the toggle with Test this category", function()
+    local line = enableLine(NS.Helpers.__panelFor("Categories").scroll)
+    t.eq(line.row.layout, "Flow", "one Flow line")
+    t.eq(line.toggle.relativeWidth, 0.5, "the toggle takes the honest half")
+    t.truthy(line.test and line.test.type == "Button", "a button beside it")
+    t.eq(line.test.text, "Test this category", "named for its act")
+    t.eq(line.test.relativeWidth, NS.Helpers.BUTTON_PAIR_REL, "at BUTTON_PAIR_REL")
+    t.eq(line.test.relativeWidth, 0.492, "which is 0.492")
+    t.eq(#line.row.children, 2, "and nothing else on the line")
+
+    env.GameTooltip.lines, env.GameTooltip.text = nil, nil
+    line.test:Fire("OnEnter")
+    t.eq(env.GameTooltip.text, "Test this category", "the tooltip title is the label")
+    t.eq((env.GameTooltip.lines or {})[1],
+        "Write a sample of every Loot format string to the debug console. `/pc test category Loot` "
+        .. "writes the same report there. With Enable Loot off, the report marks its strings as inactive.",
+        "the body names the category, the console, and what off means")
+end)
+
+test("clicking Test this category reports that category to the console", function()
+    local seen
+    local real = addon.TestToConsole
+    addon.TestToConsole = function(_, filter, quiet) seen = { filter = filter, quiet = quiet } end
+    enableLine(NS.Helpers.__panelFor("Categories").scroll).test:Fire("OnClick")
+    addon.TestToConsole = real
+    t.truthy(seen, "the click runs TestToConsole")
+    t.eq(seen.filter and seen.filter.kind, "category", "with the category filter")
+    t.eq(seen.filter and seen.filter.value, "Loot", "for the tab on screen")
+    t.falsy(seen.quiet, "as a report, not the picker's quiet sample")
+end)
+
+test("Test this category stays live with the category off and grays while stood down", function()
+    local function line() return enableLine(NS.Helpers.__panelFor("Categories").scroll) end
+    t.falsy(line().test.disabled, "live by default")
+
+    Schema.Set("Loot.enabled", false)
+    t.falsy(line().test.disabled, "still live with the category off: the report is useful then")
+    Schema.Set("Loot.enabled", true)
+
+    Schema.Set("General.enabled", false)
+    t.truthy(line().test.disabled, "grayed while the addon is stood down")
+    Schema.Set("General.enabled", true)
+    t.falsy(line().test.disabled, "and live again when it stands up")
+    lootBlock = paneParts(stringSplit(lootScroll).pane)
 end)
 
 test("the list offers the strings in the curated order", function()
@@ -605,27 +668,32 @@ test("the per-string Reset button restores both dimensions", function()
 end)
 
 test("disabling the category grays the per-string controls", function()
-    local block  = lootBlock
-    local catBox = byLabel(lootWidgets, "CheckBox", "Enable Loot")
+    -- The open page is REDRAWN by a category Enable write too (PC-21: its tab is grayed), so
+    -- each read takes the editor and the checkbox on screen now rather than the ones drawn before.
+    local function block() return paneParts(stringSplit(lootScroll).pane) end
+    local mark = #env._widgets
+    byLabel(lootWidgets, "CheckBox", "Enable Loot"):Fire("OnValueChanged", false)
+    t.truthy(block().enable.disabled, "the per-string Enable box grays out")
+    t.truthy(block().new.disabled, "the New format box grays out")
 
-    catBox:Fire("OnValueChanged", false)
-    t.truthy(block.enable.disabled, "the per-string Enable box grays out")
-    t.truthy(block.new.disabled, "the New format box grays out")
-
-    catBox:Fire("OnValueChanged", true)
-    t.falsy(block.enable.disabled, "re-enabling restores them")
-    t.falsy(block.new.disabled, "including the format box")
+    byLabel(widgetsSince(env, mark), "CheckBox", "Enable Loot"):Fire("OnValueChanged", true)
+    t.falsy(block().enable.disabled, "re-enabling restores them")
+    t.falsy(block().new.disabled, "including the format box")
+    lootBlock = block()
 end)
 
 test("a master-toggle change refreshes every built page, not just its own", function()
     -- NotifyPanelChange(nil/"General") fans out to all refreshers because
     -- per-string disabled state depends on the master switch.
-    local block = lootBlock
+    -- The open page is REDRAWN by a master write too (PC-20: the gate notice comes and
+    -- goes), so each read takes the editor on screen now rather than the one drawn before.
+    local function block() return paneParts(stringSplit(lootScroll).pane) end
     Schema.Set("General.enabled", false)
-    t.truthy(block.enable.disabled,
+    t.truthy(block().enable.disabled,
         "the Loot page grayed out from a General-page write")
     Schema.Set("General.enabled", true)
-    t.falsy(block.enable.disabled, "and came back")
+    t.falsy(block().enable.disabled, "and came back")
+    lootBlock = block()
 end)
 
 test("a slash-command write re-syncs the open panel", function()
@@ -657,37 +725,231 @@ test("no per-string enable tooltip carries a second-category note", function()
     end
 end)
 
-test("the page says its controls are read only while the master switch is on", function()
-    -- The footnote the strip earns: every switch and every format box on every tab
-    -- is dead while the master Enable is off, and that toggle lives on another
-    -- page. Above the controls, not after them. Item 020 (PRC-L05) names both gates by
-    -- their on-screen labels and says where they are; it stays static and gray.
-    local labels = {}
-    for _, child in ipairs(lootScroll.children) do
-        if child.type == "Label" and child.text then labels[#labels + 1] = child.text end
+-- ---- the gate notice (PC-20, issue #20) ----------------------------------------
+--
+-- Drawn only while a master gate is closed, in the warning color, as the first thing on
+-- the page. Each case takes a fresh instance, so a gate it closes cannot leak into the
+-- shared page the cases above read.
+
+local GATE_NOTES = {
+    disabled    = "Messages are not rewritten while Enable PrettyChat is off (General > Master controls).",
+    never       = "Messages are not rewritten while General visibility is Never (General > Master controls).",
+    inCombat    = "Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls).",
+    outOfCombat = "Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls).",
+}
+
+--- A fresh instance with its Categories page shown, and a reader for the page's labels.
+local function gatePage()
+    local g = ctx.loadAddon()
+    local f = dofile(ctx.root .. "/tests/panel_fixture.lua")(g.NS)
+    local frame = f.panelFrame(g.env, "Categories")
+    frame:Show()
+    local function labels()
+        local out = {}
+        for _, child in ipairs(g.NS.Helpers.__panelFor("Categories").scroll.children) do
+            if child.type == "Label" and child.text then out[#out + 1] = child.text end
+        end
+        return out
     end
-    local note = "Messages are rewritten only while Enable PrettyChat is on and General "
-        .. "visibility allows it (General > Master controls)."
-    t.truthy(labels[1] and labels[1]:find(L[note], 1, true), "the note is the first thing on the page")
-    t.truthy(labels[1]:find(NS.Const.Color.gray, 1, true), "and it is still gray")
+    return g, frame, labels
+end
+
+--- The page's label carrying "Master controls", or nil.
+local function noticeOf(labels)
+    for _, text in ipairs(labels()) do
+        if text:find("Master controls", 1, true) then return text end
+    end
+end
+
+test("the gate notice is left out while both master gates are open", function()
+    -- red under: the static footnote item 020 drew on every tab whatever the gates said.
+    local g, _, labels = gatePage()
+    t.truthy(g.addon:IsAddonEnabled(), "a fresh profile has the addon on")
+    t.eq(g.addon:GetVisibility(), "always", "and visibility Always")
+    t.falsy(noticeOf(labels), "so the page carries no gate notice")
 end)
 
-test("the footnote stands one row gap off the controls under it, and no note sits flush", function()
+test("each closed gate draws its own notice, first on the page and in the warning color", function()
+    -- red under: a notice for a gate that is open, a combat mode worded as off, the note gray
+    -- kept, or the notice drawn under the controls rather than above them.
+    local cases = {
+        { path = "General.enabled",    value = false,         key = "disabled" },
+        { path = "General.visibility", value = "never",       key = "never" },
+        { path = "General.visibility", value = "inCombat",    key = "inCombat" },
+        { path = "General.visibility", value = "outOfCombat", key = "outOfCombat" },
+    }
+    for _, case in ipairs(cases) do
+        local g, _, labels = gatePage()
+        g.NS.Schema.Set(case.path, case.value)
+        local first = labels()[1]
+        t.truthy(first and first:find(g.NS.L[GATE_NOTES[case.key]], 1, true),
+            case.key .. ": the notice is the first thing on the page: " .. tostring(first))
+        t.truthy(first:find(g.NS.PanelEscape("pc.warn"), 1, true), case.key .. ": in the warning color")
+        t.falsy(first:find(g.NS.PanelEscape("pc.note"), 1, true), case.key .. ": not the note gray")
+        g.NS.Schema.Set(case.path, case.path == "General.enabled" and true or "always")
+        t.falsy(noticeOf(labels), case.key .. ": and it goes when the gate opens again")
+    end
+end)
+
+test("Enable off wins over a closed visibility in the notice's words", function()
+    local g, _, labels = gatePage()
+    g.NS.Schema.Set("General.visibility", "never")
+    g.NS.Schema.Set("General.enabled", false)
+    local notices = 0
+    for _, text in ipairs(labels()) do
+        if text:find("Master controls", 1, true) then notices = notices + 1 end
+    end
+    t.eq(notices, 1, "one notice, never two")
+    t.truthy(noticeOf(labels):find(GATE_NOTES.disabled, 1, true), "and it names Enable PrettyChat")
+end)
+
+test("the warning color is the skin's sem.warn, orange on Ka0s Default", function()
+    local g = ctx.loadAddon()
+    t.eq(g.NS.SKIN_TOKENS["pc.warn"].follow, "sem.warn", "pc.warn follows the library's warning role")
+    t.eq(g.NS.SKIN_FALLBACK["pc.warn"][1], 1, "its Ka0s Default copy is sem.warn's orange")
+    t.eq(g.NS.SKIN_FALLBACK["pc.warn"][2], 0.5)
+    t.eq(g.NS.SKIN_FALLBACK["pc.warn"][3], 0)
+end)
+
+test("a gate write while the page is hidden redraws it on its next show, not before", function()
+    -- red under: no mark (the notice missing until a tab click), or a hidden page redrawn on
+    -- the write. The library's dirty flag is what SetRenderer's OnShow honors.
+    local g, frame, labels = gatePage()
+    local mark = #g.env._widgets
+    frame:Hide()
+    g.NS.Schema.Set("General.visibility", "inCombat")
+    t.eq(#g.env._widgets, mark, "nothing is drawn while the page is off screen")
+    frame:Show()
+    t.truthy(noticeOf(labels), "and the next show draws the notice")
+end)
+
+test("a General write that moves no gate leaves the page alone", function()
+    -- red under: every addon-wide notify (the console toggle, a profile event with the same
+    -- gates) rebuilding the page, which would reset a scroll for nothing.
+    local g = gatePage()
+    local mark = #g.env._widgets
+    g.NS.Schema.NotifyPanelChange("General")
+    g.NS.Schema.NotifyPanelChange()
+    t.eq(#g.env._widgets, mark, "no widget was acquired: the page was not redrawn")
+end)
+
+test("the notice stands one row gap off the controls under it, and no note sits flush", function()
     -- LibKa0s#127 (kit revision 72's flushNotes): a note on a host-drawn control gets ROW_VSPACER
     -- under it, once. The library records the spacers it makes; this mock's LibStub is a builder
     -- the kit cannot read, so the predicate is handed over. red under: the gap dropped (a flush
     -- note), or a hand AddSpacer kept beside TextRow's gapBelow (two spacers, 16 px).
-    local Opt = env.LibStub("LibKa0s-Options-1.0")
-    local isSpacer = Opt.__isSpacer
-    t.eq(#ctx.flushNotes(lootScroll, nil, isSpacer), 0, "no note sits flush on the control below it")
-    local kids, at = lootScroll.children, nil
+    local g = gatePage()
+    g.NS.Schema.Set("General.enabled", false)
+    local scroll = g.NS.Helpers.__panelFor("Categories").scroll
+    local isSpacer = g.env.LibStub("LibKa0s-Options-1.0").__isSpacer
+    t.eq(#ctx.flushNotes(scroll, nil, isSpacer), 0, "no note sits flush on the control below it")
+    local kids, at = scroll.children, nil
     for i, child in ipairs(kids) do
         if child.type == "Label" and child.text and child.text:find("Master controls", 1, true) then at = i break end
     end
-    t.truthy(at, "the footnote is on the page")
+    t.truthy(at, "the notice is on the page")
     t.truthy(isSpacer(kids[at + 1]), "a library spacer follows it")
-    t.eq(kids[at + 1].height, NS.Helpers.ROW_VSPACER, "one row gap tall")
+    t.eq(kids[at + 1].height, g.NS.Helpers.ROW_VSPACER, "one row gap tall")
     t.falsy(isSpacer(kids[at + 2]), "and only one")
+end)
+
+-- ---- PC-21: a disabled category's tab is grayed ------------------------------------
+--
+-- The strip's `muted` (LibKa0s OptionsTabs minor 19): the library dims the label after it is
+-- measured (its own suite, test_options_tabs_muted.lua, pins the font and the alpha; this mock's
+-- FontString is inert). This suite pins the host's half: the flag it hands the strip, the raw label
+-- beside it, and when the strip is drawn again.
+
+--- A fresh Categories page whose strip specs are recorded: `last()` answers name -> the tab spec
+--- of the most recent draw, and `draws()` how many draws there were.
+local function mutedPage()
+    local g, frame = gatePage()
+    local H = g.NS.Helpers
+    local real, specs = H.TabStrip, {}
+    H.TabStrip = function(c, spec)
+        specs[#specs + 1] = spec
+        return real(c, spec)
+    end
+    -- Redrawn once under the spy, the way a tab click draws it.
+    H.RefreshPanel(H.__panelFor("Categories"), true)
+    local function last()
+        local out = {}
+        for _, tab in ipairs((specs[#specs] or {}).tabs or {}) do out[tab.key] = tab end
+        return out
+    end
+    return g, frame, last, function() return #specs end
+end
+
+test("PC-21: every tab is plain while every category is on", function()
+    local _, _, last = mutedPage()
+    local n = 0
+    for name, tab in pairs(last()) do
+        n = n + 1
+        t.eq(tab.muted, false, name .. " is not muted")
+        t.eq(tab.label, name, name .. " keeps its raw label, no color escape")
+    end
+    t.eq(n, 8, "all eight tabs")
+end)
+
+test("PC-21: a category's Enable write grays its tab on the open page, and on again restores it", function()
+    -- red under: the plain `label = name` strip, or a strip that redraws only on a tab click.
+    local g, _, last, draws = mutedPage()
+    local before = draws()
+    g.NS.Schema.Set("Honor.enabled", false)
+    t.eq(draws(), before + 1, "the write redrew the strip once")
+    local tabs = last()
+    t.eq(tabs.Honor.muted, true, "Honor's tab is muted at once")
+    t.eq(tabs.Honor.label, "Honor", "with its label unchanged")
+    for name, tab in pairs(tabs) do
+        if name ~= "Honor" then t.eq(tab.muted, false, name .. " stays plain") end
+    end
+    t.eq(g.NS.Helpers.__panelFor("Categories").activeTab, "Loot", "and the page stays on Loot")
+    g.NS.Schema.Set("Honor.enabled", true)
+    t.eq(last().Honor.muted, false, "on again, Honor is plain")
+end)
+
+test("PC-21: muting the selected tab keeps it selected and keeps the string on screen", function()
+    -- red under: a redraw that loses ctx.activeTab or the activeSubTab selection.
+    local g, _, last = mutedPage()
+    local pc = g.NS.Helpers.__panelFor("Categories")
+    local tree = stringTreeOf(pc.scroll)
+    local second = tree.tree[2].value
+    tree:Fire("OnGroupSelected", second)
+    t.eq(pc.activeSubTab.Loot, second, "the second Loot string is on screen")
+    g.NS.Schema.Set("Loot.enabled", false)
+    t.eq(pc.activeTab, "Loot", "Loot is still the selected tab")
+    t.eq(last().Loot.muted, true, "and it is muted")
+    t.eq(pc.activeSubTab.Loot, second, "the same string is still selected")
+    t.truthy(paneParts(stringSplit(pc.scroll).pane).new, "and its editor is drawn")
+end)
+
+test("PC-21: a write while the page is hidden grays the tab on its next show", function()
+    local g, frame, last, draws = mutedPage()
+    local before = draws()
+    frame:Hide()
+    g.NS.Schema.Set("Misc.enabled", false)
+    t.eq(draws(), before, "nothing is drawn while the page is off screen")
+    frame:Show()
+    t.eq(last().Misc.muted, true, "and the next show draws Misc muted")
+end)
+
+test("PC-21: a category reset restores its tab", function()
+    -- `/pc reset <cat>` and the page's Defaults go through Schema.ResetRows, which notifies the
+    -- one category; the redraw has to follow that path too, not only Schema.Set.
+    local g, _, last = mutedPage()
+    g.NS.Schema.Set("Money.enabled", false)
+    t.eq(last().Money.muted, true, "Money muted")
+    g.NS.Schema.ResetRows(g.NS.Schema.RowsByCategory("Money"), "Money")
+    t.eq(last().Money.muted, false, "and plain again after the reset")
+end)
+
+test("PC-21: a string or format write leaves the strip alone", function()
+    -- red under: a category notify that redraws the page whatever moved.
+    local g, _, _, draws = mutedPage()
+    local name = g.NS.SortedStringNames("Loot")[1]
+    local before = draws()
+    g.NS.Schema.Set("Loot." .. name .. ".enabled", false)
+    t.eq(draws(), before, "the strip was not redrawn")
 end)
 
 -- ---- item 020's words on this page (PRC-L07/L08/L09/L13/L14) --------------------
@@ -743,8 +1005,10 @@ test("every category tab carries a tooltip naming what it covers", function()
         Experience = "XP from kills and quests, by rest state, solo, group or raid. Quest-reward and "
             .. "exploration XP lines are under Misc.",
         Honor = "Honor you earn.",
-        Tradeskill = "Professions: crafting (yours and others') and opening locks.",
-        Misc = "Quest-reward XP and zone exploration XP.",
+        Tradeskill = "Professions: crafting (yours and others'), opening locks, skill-ups, and recipes "
+            .. "learned or discovered.",
+        Misc = "Quest-reward XP, zones explored, spells and abilities learned, and collection adds "
+            .. "(mounts, pets, toys, heirlooms, appearances, campsites).",
     }
     local n = 0
     for _, b in ipairs(tabButtons("Categories")) do

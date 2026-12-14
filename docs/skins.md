@@ -13,12 +13,14 @@ with no host code: the settings chrome, tab strips and composed rows, the combat
 console and its copy window, the Skin tab and the first-run picker. What is the host's:
 
 - **The seam.** `core/SkinSetup.lua` registers the owner at file load with its read and write seams
-  (`NS.SkinChoice`, `NS.WriteSkinChoice`, both through `NS.Schema`) and four owner tokens. `pc.note`
+  (`NS.SkinChoice`, `NS.WriteSkinChoice`, both through `NS.Schema`) and five owner tokens. `pc.note`
   and `pc.tipNote` are the `#aaaaaa` gray the settings notes and the list tooltip's lines drew, exact
   under Ka0s Default and following `text.muted` and `gtip.subtle` in every other skin (decisions X1,
   X2 and X12). `pc.reportLabel` and `pc.reportHead` are the `/pc test` report's green labels and gold
   category header in the debug console, `#40ff40` and `#ffd700` under Ka0s Default and following
-  `sem.good` and `text.heading` in every other skin (owner ruling U-25, 2026-11-20). With the library absent its facade answers every name from `NS.SKIN_FALLBACK`, which
+  `sem.good` and `text.heading` in every other skin (owner ruling U-25, 2026-11-20). `pc.warn` is the
+  Categories gate notice, `sem.warn`'s orange (`#ff8000`) under Ka0s Default and following `sem.warn` in
+  every other skin (PC-20). With the library absent its facade answers every name from `NS.SKIN_FALLBACK`, which
   `tests/test_skinsetup.lua` holds to the library's values.
 - **The choice.** Eight profile keys under `skin.*`: `source`, `skin` (a new profile's is
   `NS.DEFAULT_SKIN`, `Skin:DefaultSkin()`: WoW Forever on the Forever client, Ka0s Default on Retail;
@@ -31,8 +33,10 @@ console and its copy window, the Skin tab and the first-run picker. What is the 
   row on General's Skin tab, carrying `noReapply` so a skin write skips the format re-apply
   ([schema.md](schema.md#row-kinds)). `NS.ApplySkinChoice()` applies the whole stored choice after
   `AceDB:New` and first on every profile event (`core/PrettyChat.lua`).
-- **What the host paints.** The settings notes (the GLOBALNAME caption, the Categories footnote, the
-  landing page's alias row) read `NS.PanelEscape("pc.note")`: the skin's `pc.note` while the Scope
+- **What the host paints.** The settings notes (the GLOBALNAME caption and the landing page's alias
+  row) read `NS.PanelEscape("pc.note")`, and the Categories gate notice, drawn only while a master gate
+  is closed, reads `NS.PanelEscape("pc.warn")` (PC-20), which follows `sem.warn` and whose Ka0s Default
+  copy is that token's orange: the skin's `pc.note` while the Scope
   skins the panel, and the token's Ka0s Default copy (`#aaaaaa`) while **Ignore settings panel** is
   ticked, so they stay in the client's look with the rest of the page. The list entry's GameTooltip
   lines read `pc.tipNote` and the title `gtip.value` whatever the Scope says, and the tooltip frame

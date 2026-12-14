@@ -1,7 +1,7 @@
 -- tests/prose_waivers.lua -- the per-file, per-word waivers the kit's prose gate reads
 -- (tests/_kit/test_prose.lua, localization-§5).
 --
--- WHAT IS WAIVED, AND WHY IT IS NOT THIS REPO'S ENGLISH TO CORRECT. Every entry below is inside
+-- WHAT IS WAIVED, AND WHY IT IS NOT THIS REPO'S ENGLISH TO CORRECT. Every entry below but one is inside
 -- `GlobalStrings/`, the dump of Blizzard's own GlobalStrings extracted from the client
 -- (`GlobalStrings/GlobalStrings.lua:1` says so) and cut into chunks by
 -- `tools/split_globalstrings.py`. The spellings are the game's English arriving whole:
@@ -21,8 +21,16 @@
 -- regenerated from Retail 12.1.5.70783 (tools/seeds/globalstrings.py apply, bundle
 -- docs/seed-research/2026-11-15-retail/): the same four words, the chunk boundaries moved, so each
 -- word now sits in the chunk listed below, and still nothing outside `GlobalStrings/`.
+--
+-- ONE ENTRY OUTSIDE `GlobalStrings/`: a library's catalog name. LibKa0s v1.133.0 (DebugLogWindow
+-- minor 6) draws the debug console's minimize mark from `libs/LibKa0s/media/icons/minimise.tga`,
+-- cataloged under `minimise`. CLAUDE.md's `LibKa0s icons:` declaration (library-stack-§7) names it so
+-- the prune keeps that file; the kit's parser and LibKa0s tools/prune-icons.lua match the name against
+-- the catalog, so `minimize` there is an unknown name. CLAUDE.md is waived for that stem and nothing
+-- else; this addon's own prose spells the word `minimize`.
 return {
     waived = {
+        ["CLAUDE.md"] = { ["minimis"] = true },
         ["GlobalStrings/GlobalStrings.lua"] = {
             ["amongst"] = true, ["cancelled"] = true, ["grey"] = true, ["travelling"] = true,
         },

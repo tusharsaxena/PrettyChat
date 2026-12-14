@@ -19,7 +19,7 @@ lua tests/run.lua --list   # print the test-case inventory (runs nothing)
 
 ```
 tests/
-  _kit/              -- VENDORED, never edited (kit revision 74, LibKa0s v1.131.1):
+  _kit/              -- VENDORED, never edited (kit revision 75, LibKa0s v1.133.0):
                      --   the framework: framework.lua, asserts.lua, inventory.lua, loader.lua,
                      --     latch.lua, secrets.lua, glyphs.lua, bindings_xml.lua, flush_notes.lua;
                      --   the mocks: mock_base.lua, mock_record.lua, mock_events.lua, mock_ids.lua,
@@ -138,7 +138,7 @@ Two kit suites, new at kit revision 50 (`skinning-§1`), declared in `tests/run.
 ## The 1500-line cap gate
 
 `tests/_kit/test_layout_cap.lua` — the kit's gate since LibKa0s v1.55.0 (kit revision 25), and still
-the gate in the vendored LibKa0s v1.131.1 (kit revision 74), declared in `tests/run.lua` as
+the gate in the vendored LibKa0s v1.133.0 (kit revision 75), declared in `tests/run.lua` as
 `{ name = "test_layout_cap", dir = "tests/_kit/" }` — compares two things: every authored
 `.lua` git tracks, and the census under *Files over the 1500-line cap* in
 [ARCHITECTURE.md](ARCHITECTURE.md). It reads them in both directions, so a file that crosses the
@@ -187,6 +187,10 @@ for a generated dump of the client's strings. A new British spelling in any of t
 spelling in a file the waiver does not name, still reddens. The kit also offers a folder-wide
 `Kit.prose.exempt`; it is not used, because §5 forbids a whole-file waiver and no register row
 ratifies one.
+
+One waiver sits outside `GlobalStrings/`: `CLAUDE.md`, for one word stem and nothing else, because its
+`LibKa0s icons:` line must name the debug console's minimize mark by the library's British-spelled catalog
+name (LibKa0s v1.133.0, DebugLogWindow minor 6). The waiver file names the stem and says why.
 
 ## The no-blanket-suppression gate
 

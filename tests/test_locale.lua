@@ -146,7 +146,7 @@ end)
 -- next run, which is the whole point of the pass.
 -- ---------------------------------------------------------------------
 
--- `defaults/Defaults.lua` is the addon's DATA table — 79 rows of Blizzard global
+-- `defaults/Defaults.lua` is the addon's DATA table — 94 rows of Blizzard global
 -- name, English display label and replacement format string — and the format
 -- strings are content the player edits, not prose the addon speaks. Scanning it
 -- would report every color-escaped default as an unrouted sentence. It is

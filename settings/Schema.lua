@@ -787,10 +787,20 @@ function Schema.NotifyPanelChange(category)
     -- traced once per distinct error (debug-logging-§8, Diagnosis: errors caught).
     if category == "General" or category == nil then
         for name, fn in pairs(Schema.refreshers) do runRefresher(name, fn) end
+        -- The Categories page's gate notice (PC-20) and muted tabs (PC-21) are drawn at render
+        -- time, so a General.enabled or General.visibility change, or a batched reset or profile
+        -- event that moves a <Cat>.enabled, needs that page redrawn rather than refreshed in
+        -- place. Asked on every addon-wide notify, and it acts only when what the page drew no
+        -- longer matches the settings.
+        if NS.Config and NS.Config.RefreshCategoriesPage then NS.Config.RefreshCategoriesPage() end
         return
     end
     local fn = Schema.refreshers[category]
     if fn then runRefresher(category, fn) end
+    -- A <Cat>.enabled write grays or restores that category's tab, and the strip is drawn at
+    -- render time too (PC-21). Asked after the in-place refresher, and it acts only when the muted
+    -- tabs the page drew no longer match the settings, so a string or format write redraws nothing.
+    if NS.Config and NS.Config.RefreshCategoriesPage then NS.Config.RefreshCategoriesPage() end
 end
 
 -- Schema.ApplyDefault restores ONE row, through the same single write seam a panel

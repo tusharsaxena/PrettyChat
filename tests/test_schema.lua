@@ -445,8 +445,8 @@ local PARTITION = {
         { tab = "Reputation", category = "Reputation", rows = 29 },
         { tab = "Experience", category = "Experience", rows = 41 },
         { tab = "Honor",      category = "Honor",      rows = 13 },
-        { tab = "Tradeskill", category = "Tradeskill", rows = 17 },
-        { tab = "Misc",       category = "Misc",       rows =  5 },
+        { tab = "Tradeskill", category = "Tradeskill", rows = 27 },
+        { tab = "Misc",       category = "Misc",       rows = 25 },
     } },
 }
 

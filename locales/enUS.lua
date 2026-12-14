@@ -49,7 +49,11 @@ local enUS = {
     -- than a schema path segment, so unlike the category names interpolated
     -- below it is fully translatable.
     "Categories",
-    "Messages are rewritten only while Enable PrettyChat is on and General visibility allows it (General > Master controls).",
+    -- The gate notice, drawn only while a master gate is closed (PC-20): one line per closed gate.
+    "Messages are not rewritten while Enable PrettyChat is off (General > Master controls).",
+    "Messages are not rewritten while General visibility is Never (General > Master controls).",
+    "Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls).",
+    "Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls).",
     -- The eight tab tooltips (item 020): what each tab covers, and where the look-alikes went.
     "Item pickups, your own and group loot, bonus rolls, refunds. Crafted items are under Tradeskill.",
     "Currency gained and lost. Currency refunds are under Loot.",
@@ -57,8 +61,8 @@ local enUS = {
     "Faction standing going up and down.",
     "XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Misc.",
     "Honor you earn.",
-    "Professions: crafting (yours and others') and opening locks.",
-    "Quest-reward XP and zone exploration XP.",
+    "Professions: crafting (yours and others'), opening locks, skill-ups, and recipes learned or discovered.",
+    "Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites).",
     -- The page's Defaults tooltip. The button resets every tab (options-ui-§13), and the
     -- tooltip lists what that is: the switches and ticks as well as the formats (settings
     -- rework 2026-12-09, P3).
@@ -82,6 +86,10 @@ local enUS = {
     -- Each dependent row's tooltip ends on the row it needs, with a location when that
     -- row is on another page (options-ui-§21, Dependent rows; settings rework 2026-12-09, P4).
     "Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say. Needs Enable PrettyChat (General > Master controls).",
+    -- "Test this category", beside each category's Enable (PC-22): the act `/pc test category`
+    -- runs, for the tab on screen. Three placeholders, all the category.
+    "Test this category",
+    "Write a sample of every %s format string to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its strings as inactive.",
     -- Per-string row. Each tooltip title is its control's label, so a label is one key.
     "Rewrite this message",
     "Rewrite this message. When off, Blizzard's original wording is used. Needs Enable %s.",
@@ -165,6 +173,8 @@ local enUS = {
     -- The `/pc test` report's own lines (modules/Override.lua).
     "sample of every format string (preview ignores enable toggles):",
     "(addon is currently disabled — these formats aren't being applied to live chat)",
+    -- Under a category's header while that category's own Enable is off (PC-22).
+    "(Enable %s is off — these formats aren't being applied to live chat)",
     "(no matching strings)",
     -- The report's row labels and footer (PCS-18): one footer key per plural form.
     "Name: ",

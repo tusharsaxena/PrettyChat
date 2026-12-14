@@ -6,11 +6,11 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-736%2F736_passing-green)
+![Tests](https://img.shields.io/badge/Tests-753%2F753_passing-green)
 
 ![Pretty Chat: Loot and currency lines you can read at a glance](https://media.forgecdn.net/attachments/2387/578/prettychat-showcase-gif.gif)
 
-World of Warcraft tells you about loot, currency, gold, reputation, experience, honor and crafting in a stream of sentences that all look alike. PrettyChat rewrites them. The information doesn't change, but it's laid out and color-coded, so you can find the line you actually cared about while the chat window scrolls past you.
+World of Warcraft tells you about loot, currency, gold, reputation, experience, honor, crafting and skill-ups, new spells and collection unlocks in a stream of sentences that all look alike. PrettyChat rewrites them. The information doesn't change, but it's laid out and color-coded, so you can find the line you actually cared about while the chat window scrolls past you.
 
 You can switch off, reword or recolor any message type, either in the in-game settings panel or from chat with `/pc`.
 
@@ -40,14 +40,14 @@ There's nothing to place or lock, because your chat window is the display. The n
 
 Changing how a message reads happens on the **Categories** page.
 
-- Find the message. Pick a tab across the top (Loot, Currency, Money and so on), then a line from the list on the left. Hover a tab to see which messages it holds, or a line to see the game's own version filled in with sample values. The editor shows the game's wording in **Original** and yours in **New**.
+- Find the message. Pick a tab across the top (Loot, Currency, Money and so on), then a line from the list on the left. Hover a tab to see which messages it holds, or a line to see the game's own version filled in with sample values. A tab whose category switch is off is grayed, so you can see which categories are off without opening them. The editor shows the game's wording in **Original** and yours in **New**.
 - Write your version in **New**. The **Preview** box updates as you type. Each `%s` previews as the word *Sample* in a green item link's color, so you can see what color your text picks up after the slot. Colors are part of the wording: to recolor a line, edit its `|cffRRGGBB…|r` codes in the same box.
 - Keep the placeholders. The `%s` and `%d` are the slots the game fills with the item name and the amount. You can stop before the original's last one, and the line comes out without whatever it carried. You can't add one, change one's type or reorder them. If you try, PrettyChat won't save your version and prints both sets of placeholders so you can see where yours differs.
-- Try the whole set. `/pc test` writes every message to the debug console twice, the game's version above yours, and leaves one line in chat saying how many it wrote. The **Test messages** button on the General page's **Master controls** tab does the same. Add `category Loot` or `formatstring LOOT_ITEM_SELF` to the command to narrow it.
+- Try the whole set. `/pc test` writes every message to the debug console twice, the game's version above yours, and leaves one line in chat saying how many it wrote. The **Test messages** button on the General page's **Master controls** tab does the same. Add `category Loot` or `formatstring LOOT_ITEM_SELF` to the command to narrow it. Each Categories tab has a **Test this category** button beside its Enable switch that writes just that category, and says so when the category is switched off.
 
 PrettyChat puts nothing on your screen, so it has no test mode. The Preview box and `/pc test` are how you check your wording before real loot arrives.
 
-Your version is only used while three switches are on: **Enable PrettyChat** on the General page's **Master controls** tab, the category's switch on its tab, and the message's own **Rewrite this message**. Turn any of them off and the game's original comes back, with your wording still saved. A control that depends on another says so in its tooltip. The **General visibility** dropdown next to the master switch can limit PrettyChat to combat or to the time outside it, or turn it off.
+Your version is only used while three switches are on: **Enable PrettyChat** on the General page's **Master controls** tab, the category's switch on its tab, and the message's own **Rewrite this message**. Turn any of them off and the game's original comes back, with your wording still saved. A control that depends on another says so in its tooltip. The **General visibility** dropdown next to the master switch can limit PrettyChat to combat or to the time outside it, or turn it off. While either one holds PrettyChat back, the Categories page says so in an orange line at the top.
 
 The first time you log in on a profile, a small window asks you to pick a skin. The skin sets the look of the debug console and, if you want, the settings pages, which keep the game's own look until you say otherwise. It never touches your chat lines. `/pc skin` opens the picker again while PrettyChat is switched on. Since PrettyChat has no window of its own, the debug console opens beside the picker with a sample of every line PrettyChat rewrites, and the eye button hides and shows it. Picking a skin previews it at once, **Apply** keeps it, and closing without applying puts back the old skin and the console as they were. The General page's **Skin** tab also sets the skin, the font and its outline. With EllesmereUI installed, PrettyChat can wear its look instead.
 
@@ -114,6 +114,6 @@ Bugs and feature requests are tracked on GitHub: [https://github.com/tusharsaxen
 
 ## Credits
 
-The debug console's copy, clear and close marks, the skin picker's settings mark and the small marks
+The debug console's copy, clear, minimize, expand and close marks, the skin picker's settings mark and the small marks
 beside skinned controls are from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury, licensed under the MIT License.
 Only the icons the addon draws are shipped, with their license beside them.

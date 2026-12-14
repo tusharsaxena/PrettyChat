@@ -379,3 +379,28 @@ test("defaults are declared only in defaults/Profile.lua", function()
     t.truthy(scanned > 5, "the scan read the addon's authored sources")
     t.eq(table.concat(hits, "\n"), "", "no default literal outside defaults/Profile.lua")
 end)
+
+-- PC-23 (issue #23): the skill-up line. The client carries the same sentence under two keys,
+-- SKILL_RANK_UP and ERR_SKILL_UP_SI, and which one a given skill-up prints through was never
+-- probed, so both are rewritten, with one default between them: the player sees one look
+-- whichever key fires. The progression lines sit where the owner ruled (option B): the
+-- tradeskill family on Tradeskill, exploration, learning and collection adds on Misc.
+test("PC-23: the skill-up line is rewritten under both of its keys, with one default", function()
+    local rank = NS.Defaults.Tradeskill.strings.SKILL_RANK_UP
+    local err  = NS.Defaults.Tradeskill.strings.ERR_SKILL_UP_SI
+    t.truthy(rank, "Tradeskill carries SKILL_RANK_UP")
+    t.truthy(err, "Tradeskill carries ERR_SKILL_UP_SI")
+    t.eq(rank and rank.default, err and err.default, "both keys share one default format")
+    local home = {
+        Tradeskill = { "SKILL_RANK_UP", "ERR_SKILL_UP_SI", "ERR_SKILL_GAINED_S", "ERR_LEARN_RECIPE_S",
+                       "ERR_PROFESSIONS_RECIPE_DISCOVERY_S" },
+        Misc = { "ERR_ZONE_EXPLORED", "ERR_LEARN_SPELL_S", "ERR_LEARN_ABILITY_S", "ERR_LEARN_PASSIVE_S",
+                 "ERR_LEARN_MOUNT_S", "ERR_LEARN_COMPANION_S", "ERR_LEARN_TOY_S", "ERR_LEARN_HEIRLOOM_S",
+                 "ERR_LEARN_TRANSMOG_S", "ERR_LEARN_WARBAND_SCENE_S" },
+    }
+    for category, names in pairs(home) do
+        for _, name in ipairs(names) do
+            t.truthy(NS.Defaults[category].strings[name], ("%s lives on %s"):format(name, category))
+        end
+    end
+end)

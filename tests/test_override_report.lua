@@ -182,6 +182,35 @@ test("Test warns when the addon is disabled but still previews", function()
     addon:ResetAll()
 end)
 
+-- PC-22: the Categories tab's "Test this category" tooltip promises that a category whose own
+-- Enable is off has its strings reported as inactive. The block still renders every string.
+--
+-- red under: no note under the header of a disabled category; a note on an enabled one.
+test("Test notes a category whose Enable is off, under its header, and still previews", function()
+    addon:ResetAll()
+    local at = mark()
+    addon:Test({ kind = "category", value = cat })
+    t.eq(countPlain(lines(env, at), "is off"), 0, "an enabled category carries no note")
+
+    Schema.Set(cat .. ".enabled", false)
+    at = mark()
+    addon:Test({ kind = "category", value = cat })
+    local out = lines(env, at)
+    local head
+    for i, line in ipairs(out) do
+        if line:find("Category: " .. cat, 1, true) then head = i end
+    end
+    t.truthy(head, "the category block is still written")
+    t.truthy(out[head + 1]:find("(Enable " .. cat .. " is off", 1, true),
+        "the line under its header says the category is off")
+    t.truthy(out[head + 1]:find("aren't being applied to live chat", 1, true),
+        "and that its strings are inactive in live chat")
+    local strings = 0
+    for _ in pairs(NS.Defaults[cat].strings) do strings = strings + 1 end
+    t.eq(countMatching(out, "Name: "), strings, "and every string still renders")
+    addon:ResetAll()
+end)
+
 test("an unrenderable override is reported as an error line, not a crash", function()
     -- Written straight into the DB rather than through Schema.Set, because the
     -- write gate (PC-R-01) refuses this format now. The case is about what the
@@ -207,6 +236,31 @@ test("every Test line routes through the [PC] printer", function()
     for _, line in ipairs(lines(env, at)) do
         t.truthy(line:sub(1, #NS.PREFIX) == NS.PREFIX, "line carries the [PC] prefix")
     end
+end)
+
+-- LibKa0s#138 (kit revision 75): a test mode never names the player. `/pc test` (and the skin
+-- picker's console sample, which is the same report) renders every `%s` as the bare placeholder,
+-- so it names nobody; this pins that, on both sinks, with the player's name readers answering the
+-- kit's sentinel. The console sink is a host closure the recorder cannot see, so each line is
+-- noted; the chat lines reach the guard through `M.__printed()`.
+test("/pc test never shows the player's real name, on the console or in chat", function()
+    local fresh = ctx.loadAddon()
+    ctx.assertNoRealName(fresh.mocks, function(guard)
+        local sunk = {}
+        fresh.addon:Test(nil, function(line)
+            sunk[#sunk + 1] = line
+            guard:note("console", line)
+        end)
+        fresh.addon:Test()
+        t.truthy(#sunk > 10, "the console report was drawn")
+    end)
+
+    -- The guard is live on this mock set: a line built from the player's name reads as a leak.
+    local probe = ctx.guardRealName(fresh.mocks)
+    probe:note("probe", tostring((fresh.mocks.UnitName("player"))))
+    local leaks = #probe:leaks()
+    probe:restore()
+    t.eq(leaks, 1, "the sentinel answers UnitName(\"player\") on PrettyChat's mock")
 end)
 
 -- ---- the memoized sorted name list (PRETTYCHAT-R-09) -------------
@@ -266,9 +320,15 @@ local CURATED = {
     Tradeskill = {
         "LOOT_ITEM_CREATED_SELF", "LOOT_ITEM_CREATED_SELF_MULTIPLE", "CREATED_ITEM",
         "CREATED_ITEM_MULTIPLE", "TRADESKILL_LOG_FIRSTPERSON", "TRADESKILL_LOG_THIRDPERSON",
-        "OPEN_LOCK_SELF", "OPEN_LOCK_OTHER",
+        "OPEN_LOCK_SELF", "OPEN_LOCK_OTHER", "SKILL_RANK_UP", "ERR_SKILL_UP_SI", "ERR_SKILL_GAINED_S",
+        "ERR_LEARN_RECIPE_S", "ERR_PROFESSIONS_RECIPE_DISCOVERY_S",
     },
-    Misc = { "ERR_QUEST_REWARD_EXP_I", "ERR_ZONE_EXPLORED_XP" },
+    Misc = {
+        "ERR_QUEST_REWARD_EXP_I", "ERR_ZONE_EXPLORED_XP", "ERR_ZONE_EXPLORED",
+        "ERR_LEARN_SPELL_S", "ERR_LEARN_ABILITY_S", "ERR_LEARN_PASSIVE_S",
+        "ERR_LEARN_MOUNT_S", "ERR_LEARN_COMPANION_S", "ERR_LEARN_TOY_S", "ERR_LEARN_HEIRLOOM_S",
+        "ERR_LEARN_TRANSMOG_S", "ERR_LEARN_WARBAND_SCENE_S",
+    },
 }
 
 local function sortedKeys(category)

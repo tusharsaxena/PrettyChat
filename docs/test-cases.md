@@ -189,7 +189,7 @@ Total.
 - every printed literal in the report and slash files is an L key, syntax or residue
 - the brand name is one literal in shipped source, and no addonName is hand-typed
 
-### test_defaults.lua (18)
+### test_defaults.lua (19)
 
 - the defaults table is non-empty and carries real entries
 - every defaults category appears in CATEGORY_ORDER
@@ -209,6 +209,7 @@ Total.
 - every string registration has both of its schema rows
 - each format row's schema default is the defaults-table default
 - defaults are declared only in defaults/Profile.lua
+- PC-23: the skill-up line is rewritten under both of its keys, with one default
 
 ### test_schema.lua (49)
 
@@ -326,7 +327,7 @@ Total.
 - a reset counts a row by read-back: General.enabled stored false counts 1
 - a visibility equal to the default stores nothing at all
 
-### test_override_report.lua (20)
+### test_override_report.lua (22)
 
 - Test prints a header, a per-category block, and a counted footer
 - Test writes every line to the sink it is given, and nothing to chat
@@ -336,8 +337,10 @@ Total.
 - a formatstring filter narrows the report to one string
 - a filter that matches nothing says so instead of printing an empty report
 - Test warns when the addon is disabled but still previews
+- Test notes a category whose Enable is off, under its header, and still previews
 - an unrenderable override is reported as an error line, not a crash
 - every Test line routes through the [PC] printer
+- /pc test never shows the player's real name, on the console or in chat
 - the curated order names every shipped string exactly once
 - SortedStringNames ranks by order, then GLOBALNAME, and puts unranked names last
 - the /pc test report lists each category's strings in the curated order
@@ -615,10 +618,13 @@ Total.
 - the landing logo is hidden when its group goes back to AceGUI's pool
 - the parent page shows the TOC tagline
 
-### test_panel_categories.lua (29)
+### test_panel_categories.lua (43)
 
 - a category tab builds a toggle, a secondary strip, and ONE string block
 - the category Enable stays ABOVE the tree
+- the Enable line pairs the toggle with Test this category
+- clicking Test this category reports that category to the console
+- Test this category stays live with the category off and grays while stood down
 - the list offers the strings in the curated order
 - the tree is handed one row per string, keyed by GLOBALNAME
 - hovering a list entry shows its label, its GLOBALNAME and the original rendered
@@ -640,8 +646,19 @@ Total.
 - a master-toggle change refreshes every built page, not just its own
 - a slash-command write re-syncs the open panel
 - no per-string enable tooltip carries a second-category note
-- the page says its controls are read only while the master switch is on
-- the footnote stands one row gap off the controls under it, and no note sits flush
+- the gate notice is left out while both master gates are open
+- each closed gate draws its own notice, first on the page and in the warning color
+- Enable off wins over a closed visibility in the notice's words
+- the warning color is the skin's sem.warn, orange on Ka0s Default
+- a gate write while the page is hidden redraws it on its next show, not before
+- a General write that moves no gate leaves the page alone
+- the notice stands one row gap off the controls under it, and no note sits flush
+- PC-21: every tab is plain while every category is on
+- PC-21: a category's Enable write grays its tab on the open page, and on again restores it
+- PC-21: muting the selected tab keeps it selected and keeps the string on screen
+- PC-21: a write while the page is hidden grays the tab on its next show
+- PC-21: a category reset restores its tab
+- PC-21: a string or format write leaves the strip alone
 - the editor's controls say what they do, and their tooltip titles match
 - the category toggle's tooltip says what off means
 - every category tab carries a tooltip naming what it covers
@@ -878,7 +895,7 @@ Total.
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
 - skin switch: the GLOBALNAME caption changes
-- skin switch: the Categories footnote changes
+- skin switch: the Categories gate notice changes
 - skin switch: the landing page's alias row changes
 - skin switch: the list hover's title and body changes
 - skin switch: the list hover's title and body changes with the Scope ignored
@@ -913,12 +930,12 @@ Total.
 | test_mediasetup.lua | 11 |
 | test_util.lua | 8 |
 | test_locale.lua | 14 |
-| test_defaults.lua | 18 |
+| test_defaults.lua | 19 |
 | test_schema.lua | 49 |
 | test_render.lua | 13 |
 | test_apply.lua | 11 |
 | test_override.lua | 31 |
-| test_override_report.lua | 20 |
+| test_override_report.lua | 22 |
 | test_database.lua | 30 |
 | test_lifecycle.lua | 12 |
 | test_debuglog.lua | 33 |
@@ -928,7 +945,7 @@ Total.
 | test_disabled.lua | 18 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 31 |
-| test_panel_categories.lua | 29 |
+| test_panel_categories.lua | 43 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
@@ -950,4 +967,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **736** |
+| **Total** | **753** |

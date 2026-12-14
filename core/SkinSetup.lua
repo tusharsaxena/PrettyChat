@@ -105,9 +105,15 @@ local LABEL = NS.BRAND_NAME
 -- the role token: the labels `sem.good`, the category header `text.heading`. The gray placeholder
 -- and error lines read `pc.note` (text.muted) and the white note() lines drop their escape for the
 -- console's own `log.text` (modules/Override.lua, reportPalette).
+--
+-- The Categories page's gate notice (PC-20, issue #20): drawn only while Enable PrettyChat is off or
+-- General visibility is not Always, in the warning color rather than the note gray. `pc.warn` follows
+-- the library's `sem.warn`, and its `default` is that token's Ka0s Default copy, so the notice is the
+-- same orange on Ka0s Default and while the Scope ignores the settings panel (NS.PanelEscape).
 NS.SKIN_TOKENS = {
     ["pc.note"]        = { default = { 170 / 255, 170 / 255, 170 / 255, 1 }, follow = "text.muted" },
     ["pc.tipNote"]     = { default = { 170 / 255, 170 / 255, 170 / 255, 1 }, follow = "gtip.subtle" },
+    ["pc.warn"]        = { default = { 1, 0.5, 0, 1 }, follow = "sem.warn" },
     ["pc.reportLabel"] = { default = { 64 / 255, 1, 64 / 255, 1 }, follow = "sem.good" },
     ["pc.reportHead"]  = { default = { 1, 215 / 255, 0, 1 }, follow = "text.heading" },
 }
