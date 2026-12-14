@@ -432,7 +432,7 @@ local function buildStringRow(pane, category, globalName, refreshers)
         newInput:SetText(((current or ""):gsub("|", "||")))  -- parenthesized: no count
         newInput:SetDisabled(not (addonEnabled and catEnabled and strEnabled))
 
-        local rendered, err = NS.RenderSample(current)
+        local rendered, err = NS.RenderSample(current, globalName)
         previewInput:SetText(rendered or tostring(err))
     end
 
@@ -520,7 +520,7 @@ local function showStringTooltip(owner, catData, globalName)
     local original = NS.OriginalFormat(PrettyChat, globalName)
     local body = note .. L["(original not available)"] .. Color.reset
     if original ~= nil then
-        local rendered, err = NS.RenderSample(original)
+        local rendered, err = NS.RenderSample(original, globalName)
         body = rendered or (note .. tostring(err) .. Color.reset)
     end
     local r, g, b = NS.SkinColor("gtip.line")

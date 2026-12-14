@@ -3,7 +3,8 @@ local _, NS = ...
 -- modules/Override.lua — the override pipeline, PrettyChat's one feature module. Owns the enable-cascade
 -- predicates, the ApplyStrings engine that rewrites _G[GLOBALNAME], the reset paths, and
 -- the sample-render / Test engine. Methods hang off the shared PrettyChat AceAddon object
--- created in core/PrettyChat.lua; NS.RenderSample is published for the panel's Preview row.
+-- created in core/PrettyChat.lua; NS.RenderSample (with its PLAIN_SLOTS hint) is published for
+-- the panel's Preview row and list hover.
 
 local PrettyChat = LibStub("AceAddon-3.0"):GetAddon("PrettyChat")
 
@@ -541,6 +542,22 @@ local CLASS_SAMPLE = {
     float  = 1.5,
 }
 
+-- THE SLOTS THAT ARRIVE AS PLAIN TEXT, per string (TS-1 of 2026-12-14). A skill or
+-- zone name is not a link: live, it draws in whatever color the format sets before
+-- its slot, so the link-green placeholder above previews it wrong. Keyed by global
+-- name, each listing the conversion indexes that take the bare word `Sample`
+-- instead. Only the keys where the plain argument is certain; a slot that may carry
+-- a spell, recipe or collectible link keeps the link placeholder until an in-game
+-- check (smoke TEST-9) shows otherwise.
+local PLAIN_SLOTS = {
+    SKILL_RANK_UP      = { 1 },
+    ERR_SKILL_UP_SI    = { 1 },
+    ERR_SKILL_GAINED_S = { 1 },
+    ERR_ZONE_EXPLORED  = { 1 },
+}
+NS.PLAIN_SLOTS = PLAIN_SLOTS
+local PLAIN_SAMPLE = "Sample"
+
 -- The one conversion whose class does not preview usefully: `%c` is an int like
 -- every other integer conversion, and the class sample 42 renders as `*`. 65
 -- renders as `A`, which is what a player reading a sample line expects to see.
@@ -611,13 +628,21 @@ end
 -- Placeholder values typed to match each conversion, read off the one walk
 -- above. An unrecognized conversion gets a string, which is what it got before:
 -- string.format will raise on it either way, and the Preview reports that raise.
-local function buildSampleArgs(fmt)
+local function buildSampleArgs(fmt, globalName)
     local seq = NS.ConversionSequence(fmt)
     local args = {}
     -- Every slot filled, including the gaps a bare `%3$s` leaves: without this
     -- string.format would receive nils for slots 1 and 2.
     for i = 1, seq.n do
         args[i] = TYPE_SAMPLE[seq.types[i]] or CLASS_SAMPLE[seq[i]] or "?"
+    end
+    -- A string's plain-text slots take the bare word (PLAIN_SLOTS). Only a slot the
+    -- walk read as a string: a reworded format that moved its %s keeps a typed arg.
+    local plain = globalName and PLAIN_SLOTS[globalName]
+    if plain then
+        for _, i in ipairs(plain) do
+            if seq[i] == "string" then args[i] = PLAIN_SAMPLE end
+        end
     end
     return args, seq.n
 end
@@ -629,12 +654,13 @@ NS.SampleArgs = buildSampleArgs
 
 -- Render a single format string with synthesized sample args, returning
 -- the rendered line (or nil + error message on string.format failure).
--- Shared by `PrettyChat:Test()` and the per-string sample row in the
--- settings panel — keeps both in lockstep on placeholder choices and
--- positional-arg handling.
-function NS.RenderSample(fmt)
+-- Shared by `PrettyChat:Test()`, the settings panel's per-string Preview and
+-- list hover, and the diagnostics render check — keeps them in lockstep on
+-- placeholder choices and positional-arg handling. `globalName` is optional: the
+-- string the format belongs to, which picks its plain-text slots (PLAIN_SLOTS).
+function NS.RenderSample(fmt, globalName)
     if type(fmt) ~= "string" or fmt == "" then return nil, "(empty format)" end
-    local args, n = buildSampleArgs(fmt)
+    local args, n = buildSampleArgs(fmt, globalName)
     local ok, result = pcall(string.format, fmt, unpack(args, 1, n))
     if ok then return result end
     return nil, result
@@ -643,8 +669,8 @@ end
 -- Render one format string for the report, turning a string.format failure into a
 -- gray `(error: ...)` line rather than letting it propagate. Second return is the
 -- errored flag, which feeds the report's error tally.
-local function renderOrError(pal, fmt)
-    local rendered, err = NS.RenderSample(fmt)
+local function renderOrError(pal, fmt, globalName)
+    local rendered, err = NS.RenderSample(fmt, globalName)
     if rendered then return rendered, false end
     return paint(pal.muted, "(error: " .. tostring(err) .. ")"), true
 end
@@ -705,11 +731,11 @@ local function printStringRow(emit, pal, addon, category, globalName)
     -- nothing to render, and RenderSample would call it an empty format.
     local origFmt = NS.OriginalFormat(addon, globalName)
     local origLine, origErr = paint(pal.muted, L["(original not available)"]), false
-    if origFmt ~= nil then origLine, origErr = renderOrError(pal, origFmt) end
+    if origFmt ~= nil then origLine, origErr = renderOrError(pal, origFmt, globalName) end
     emit(paint(pal.label, L["Original: "]) .. origLine)
 
     local newFmt = addon:GetStringValue(category, globalName)
-    local newLine, newErr = renderOrError(pal, newFmt)
+    local newLine, newErr = renderOrError(pal, newFmt, globalName)
     emit(paint(pal.label, L["Formatted: "]) .. newLine)
 
     emit("")
