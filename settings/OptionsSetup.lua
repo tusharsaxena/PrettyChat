@@ -169,6 +169,9 @@ if not lib then
             return { key = "Appearance", label = "Skin", render = function() end }
         end,
         AppearanceRows       = function() return nil end,
+        -- The Window tab's fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9). Without the
+        -- library there is no window to fade, and no row is drawn: an empty list.
+        FadeRows             = function() return {} end,
         -- The first-run skin picker (LibKa0s v1.79.0, OptionsSkinPicker minor 1).
         -- SkinPicker draws nothing and answers nil (never the live one's second value,
         -- "queued": there is no queue); HideSkinPicker is a no-op.
@@ -367,8 +370,9 @@ NS.Helpers = lib:New({
     -- leaving as an absence:
     --
     --   colorDecode / colorEncode — this addon has no color rows at all. The schema
-    --     is bool and string only, so there is no stored color shape to declare.
-    --   scheduleTimer             — no color pickers and no sliders, so nothing reaches it.
+    --     is bool, string and number only, so there is no stored color shape to declare.
+    --   scheduleTimer             — no color pickers, and the Window tab's two sliders (FF-2)
+    --     commit on release, never live, so nothing reaches it.
     --   afterRestoreAll — the global reset is PrettyChat:ResetAll, which wipes the
     --     profile in one pass; the library's row-by-row RestoreAllDefaults is not on
     --     the path (see settings/Panel.lua), so there is nothing to run after it.

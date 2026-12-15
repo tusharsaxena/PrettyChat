@@ -211,9 +211,10 @@ test("the General page draws a strip whose first tab is Master controls", functi
     -- page the rule was written for. Dies if the page goes back to RenderRows or
     -- if the group is renamed out from under the afterGroup hook.
     -- Two tabs since PC-01: the library's Skin tab (key "Appearance", skinning-§3) follows it,
-    -- last, because this page has no Keybindings tab.
-    t.eq(table.concat(tabNames("General"), ","), "Master controls,Skin",
-        "Master controls first, by its canonical name, then the Skin tab")
+    -- last, because this page has no Keybindings tab. Three since FF-2 (LibKa0s#98): the
+    -- Window tab's fade rows sit between them (standard v2.133.0).
+    t.eq(table.concat(tabNames("General"), ","), "Master controls,Window,Skin",
+        "Master controls first, by its canonical name, then Window, then the Skin tab")
     t.eq(NS.Helpers.__panelFor("General").activeTab, "Master controls",
         "and the page opens on it")
 end)
@@ -228,8 +229,8 @@ end)
 test("both pages' strips read in their pinned order, by name", function()
     generalPanel:Show()
     categoriesPanel:Show()
-    t.eq(table.concat(tabNames("General"), ","), "Master controls,Skin",
-        "General: Master controls, then the Skin tab")
+    t.eq(table.concat(tabNames("General"), ","), "Master controls,Window,Skin",
+        "General: Master controls, the Window tab, then the Skin tab")
     t.eq(table.concat(tabNames("Categories"), ","),
         "Loot,Currency,Money,Reputation,Experience,Honor,Tradeskill,Misc",
         "Categories: the eight message families, in the order docs/settings-panel.md lists them")

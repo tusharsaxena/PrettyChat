@@ -199,13 +199,21 @@ test("exactly one addon-wide row exists, under the virtual General category", fu
     -- minor 7. There is exactly one declaration of each.
     -- Twelve General rows: the block's four, then the Skin tab's eight skin.* rows (seven since the
     -- skinning rollout's PC-01, skin.outline the eighth at LibKa0s v1.82.0), which are General-page
-    -- settings but no part of the block.
-    local block, skin = 0, 0
+    -- settings but no part of the block. Fifteen since FF-2: the Window tab's three window.* rows
+    -- (LibKa0s#98) are General-page settings too, and no part of the block either.
+    local block, skin, window = 0, 0, 0
     for _, r in ipairs(Schema.RowsByCategory("General")) do
-        if r.kind == "skin" then skin = skin + 1 else block = block + 1 end
+        if r.kind == "skin" then
+            skin = skin + 1
+        elseif r.kind == "window" then
+            window = window + 1
+        else
+            block = block + 1
+        end
     end
     t.eq(block, 4, "and General hosts the whole block")
     t.eq(skin, 8, "beside the Skin tab's eight rows")
+    t.eq(window, 3, "and the Window tab's three")
 end)
 
 test("the Master controls block is the composed one, in canonical order", function()
@@ -432,10 +440,12 @@ end)
 --
 -- The General page's second tab (PC-01) is the Skin tab: its group is "Appearance", the key
 -- O.AppearanceTab answers (labeled "Skin"), and its eight skin.* rows (skin.outline since v1.82.0) are stored under the same
--- virtual category, so a tab is counted by its category AND its group.
+-- virtual category, so a tab is counted by its category AND its group. The Window tab (FF-2,
+-- LibKa0s#98) sits between them, its three window.* rows stored under the same category too.
 local PARTITION = {
     { page = "General", tabs = {
         { tab = "Master controls", category = "General", rows = 4 },
+        { tab = "Window",          category = "General", rows = 3 },
         { tab = "Appearance",      category = "General", rows = 8 },
     } },
     { page = "Categories", tabs = {
@@ -591,6 +601,10 @@ test("seam: a format write renders its [Set] value through the shared formatter"
 end)
 
 test("seam: a session-only write refreshes the panel but re-applies nothing", function()
+    -- From a closed console, so the Show is a real transition. Since LibKa0s v1.134.0 the console
+    -- shows through the fader (DebugLog minor 25), and a Show of a console already on screen is a
+    -- no-op there, as in the client; the mock alone re-fired OnShow for it.
+    seam.NS.DebugLog:Hide()
     local ok, err, lines, passes, notifies = observed(function()
         SS.Set("state.debugConsole", true)
         SS.Set("state.debugConsole", false)
@@ -715,13 +729,14 @@ end)
 
 test("seam: the schema passes the library's shape check with nothing to report (JC-13)", function()
     -- Every row a table with a path, a known type, one of the two pages and a group,
+    -- (number since FF-2: the Window tab's two duration sliders, LibKa0s#98),
     -- and no path declared twice. No `defaultsRoot`: the rows are not path-mapped, so
     -- the per-kind resolver in runValidation stays the resolution check.
     local printed = {}
     local origPrint = seam.NS.Print
     seam.NS.Print = function(line) printed[#printed + 1] = line end
     local errors, resolved, missing = seam.NS.SchemaRuntime.Validate({
-        types = { bool = true, string = true },
+        types = { bool = true, string = true, number = true },
         pages = { General = true, Categories = true },
     })
     seam.NS.Print = origPrint

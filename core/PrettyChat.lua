@@ -44,6 +44,15 @@ function PrettyChat:OnInitialize()
     -- profile's skin. RegisterOwner ran at file load with Ka0s Default.
     NS.ApplySkinChoice()
 
+    -- The fade (LibKa0s#98): the library's windows this addon shows (the debug console, its copy
+    -- window) read the General > Window tab's settings through this owner. A function, so it is
+    -- read at every show and hide and a profile switch or reset needs nothing else. Right after the
+    -- store exists, before anything can show a window. No library, nothing to fade.
+    local W = LibStub("LibKa0s-Widgets-1.0", true)
+    if W and W.RegisterFade then
+        W.RegisterFade(addonName, function() return self.db.profile.window end)
+    end
+
     -- PROFILE CALLBACKS, and this addon had none.
     --
     -- Every override this addon applies is READ from db.profile and WRITTEN onto a

@@ -185,6 +185,10 @@ Kit.run{
         -- The Profiles page and what a profile act has to reach. After the two panel suites
         -- because it is the last page in the rail and reads the panel through the same seams.
         "test_profiles",
+        -- The General page's Window tab and the fade it configures (LibKa0s#98, FF-2): the
+        -- window.* rows, their place in the strip, and the debug console following them. After
+        -- test_profiles because it drives the same General page and a profile reset.
+        "test_window_tab",
         -- The LibKa0s-Skin-1.0 seam (core/SkinSetup.lua): the owner, the skin.* rows, the
         -- General page's Skin tab, the profile events and the degraded facade. After the panel
         -- and Profiles suites because it drives the same General page and profile callbacks.

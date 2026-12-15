@@ -510,9 +510,14 @@ for _, category in ipairs(CATEGORY_ORDER) do
     end
 end
 
+-- General ▸ Window: the window.* rows, built by settings/SchemaWindow.lua from the library's
+-- FadeRows (LibKa0s#98). Declared after the message categories and before Skin, so the General
+-- page's groups read in strip order: Master controls (spliced in at the head), Window, Skin.
+Schema.InstallWindowRows(addRow)
+
 -- General ▸ Skin: the skin.* rows, built by settings/SchemaSkin.lua. Declared AFTER the message
--- categories, so the General page's groups read in strip order, Master controls (spliced in at the
--- head) and then Skin.
+-- categories and the Window rows, so the General page's groups read in strip order, Master
+-- controls (spliced in at the head), Window and then Skin.
 Schema.InstallSkinRows(addRow)
 
 -- ONE GLOBAL, ONE REGISTRATION (PRETTYCHAT-R-02). Two categories registering the
@@ -559,7 +564,8 @@ local function minimapDefaultDeclared()
     return (type(minimap) == "table" and minimap.hide ~= nil) and true or false
 end
 
-local SKIN_DEFAULTS = NS.ProfileDefaults.profile.skin
+local SKIN_DEFAULTS   = NS.ProfileDefaults.profile.skin
+local WINDOW_DEFAULTS = NS.ProfileDefaults.profile.window
 
 -- Per-kind resolvers, so the dispatch below is a table lookup rather than a
 -- ladder. A kind absent from this table falls through to the per-string arm,
@@ -575,6 +581,8 @@ local BACKING_DEFAULT = {
     minimap_button   = minimapDefaultDeclared,
     -- The skin rows (General ▸ Skin): declared in defaults/Profile.lua's profile.skin.
     skin             = function(row) return SKIN_DEFAULTS[row.leaf] ~= nil end,
+    -- The Window tab's fade rows (General ▸ Window): declared in defaults/Profile.lua's profile.window.
+    window           = function(row) return WINDOW_DEFAULTS[row.leaf] ~= nil end,
     category_enabled = function(row) return NS.Defaults[row.category] ~= nil end,
 }
 

@@ -29,6 +29,10 @@
 -- paths each: five on Tradeskill (the skill-up line under both of its keys, a new skill, a recipe
 -- learned, a recipe discovered) and ten on Misc (a zone explored, the spell, ability and passive
 -- learned lines, and six collection adds). New keys with defaults; no existing path or default moved.
+--
+-- FF-2 (Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER/, LibKa0s#98) ADDS the three
+-- window.* paths, the General > Window tab's fade, stored at db.profile.window (defaults/Profile.lua),
+-- with the library's defaults. New keys with defaults; no existing path or default moved.
 local CLIENT_SKIN = dofile(_G.PC_TEST.root .. "/tests/_kit/mock_client.lua").current() == "forever"
     and "forever" or "ka0s"
 
@@ -241,4 +245,7 @@ return {
     ["skin.texture"] = "",
     ["skin.outline"] = "hud",
     ["skin.pickerSeen"] = false,
+    ["window.fade"] = true,
+    ["window.fadeIn"] = 0.2,
+    ["window.fadeOut"] = 0.2,
 }

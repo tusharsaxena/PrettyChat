@@ -66,9 +66,22 @@ NS.GeneralDefaults = {
 -- and `pickerSeen`, whether the first-run skin picker was closed on this profile (false on every
 -- profile, old and new: owner ruling O3). New keys with defaults, so AceDB merges them into every
 -- existing profile and no migration is owed.
+--
+-- `window` is the General > Window tab's fade (LibKa0s#98, calls C1 and C2 of Ka0sAddonsCommonTasks
+-- docs/2026-12-15-FADE_AND_FOLDED_MARKER/): whether this addon's windows fade in and out, and how
+-- long each takes in seconds (0 = at once). The library's defaults, `lib.FadeDefaults()` of
+-- LibKa0s-Options-1.0 (tests/test_window_tab.lua holds the two equal); typed here because this is
+-- the one declaration site and a degraded install has no library to ask. Profile-scoped and
+-- additive like `skin`: no migration. PrettyChat has no window of its own; the debug console and
+-- its copy window read this through W.RegisterFade (core/PrettyChat.lua).
 NS.ProfileDefaults = {
     profile = {
         categories = {},
+        window = {
+            fade    = true,
+            fadeIn  = 0.2,
+            fadeOut = 0.2,
+        },
         skin = {
             source      = "ka0s",
             skin        = NS.DEFAULT_SKIN or "ka0s",

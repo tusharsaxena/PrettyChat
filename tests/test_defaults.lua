@@ -310,6 +310,10 @@ local MASTER_ROWS = 4
 -- exceptions, the font and texture overrides, the font outline (LibKa0s v1.82.0) and pickerSeen. Written out for the reason the block
 -- above is: their defaults live in defaults/Profile.lua's profile.skin, not in NS.Defaults.
 local SKIN_ROWS = 8
+-- The Window tab's three window.* rows (settings/SchemaWindow.lua, FF-2, LibKa0s#98): the fade switch
+-- and its two durations. Written out for the same reason: their defaults live in defaults/Profile.lua's
+-- profile.window, and the rows are the library's O.FadeRows.
+local WINDOW_ROWS = 3
 
 test("the schema builds exactly the rows the defaults imply", function()
     -- the Master controls block + 1 row per backed category + 2 rows per string
@@ -318,7 +322,7 @@ test("the schema builds exactly the rows the defaults imply", function()
     for _, c in ipairs(ORDER) do
         if NS.Defaults[c] then backedCategories = backedCategories + 1 end
     end
-    local expected = MASTER_ROWS + SKIN_ROWS + backedCategories + (#entries * 2)
+    local expected = MASTER_ROWS + SKIN_ROWS + WINDOW_ROWS + backedCategories + (#entries * 2)
 
     local actual = 0
     for _, c in ipairs(ORDER) do

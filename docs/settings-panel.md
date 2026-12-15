@@ -6,7 +6,7 @@
 
 | Page | Covers |
 |------|--------|
-| **General** | Two tabs. **Master controls**: the master **Enable PrettyChat** switch (turn it off and every message goes back to its original wording), a **General visibility** dropdown (*Always*, *Only in combat*, *Only out of combat*, *Never* — a second master switch, so you can have PrettyChat only while you are fighting), a **Debug console** toggle (shows or hides a small on-screen log window for troubleshooting), a **Minimap button** toggle (show or hide PrettyChat's button on the minimap), a **Test messages** button that previews every message into that console, and **Reset all settings**. **Skin**: the look of PrettyChat's settings pages and debug console, from the Ka0s skins or EllesmereUI, with a font and texture of your own and the choice to leave the settings panel or the fonts as the game draws them. |
+| **General** | Three tabs. **Master controls**: the master **Enable PrettyChat** switch (turn it off and every message goes back to its original wording), a **General visibility** dropdown (*Always*, *Only in combat*, *Only out of combat*, *Never* — a second master switch, so you can have PrettyChat only while you are fighting), a **Debug console** toggle (shows or hides a small on-screen log window for troubleshooting), a **Minimap button** toggle (show or hide PrettyChat's button on the minimap), a **Test messages** button that previews every message into that console, and **Reset all settings**. **Window**: whether PrettyChat's windows (the debug console and its copy window) fade in when they open and out when they close, and how long each fade takes. **Skin**: the look of PrettyChat's settings pages and debug console, from the Ka0s skins or EllesmereUI, with a font and texture of your own and the choice to leave the settings panel or the fonts as the game draws them. |
 | **Categories** | Everything PrettyChat rewrites, one tab per kind of message — and inside each, a list of that kind's messages down the left, so you pick the line you want to change instead of scrolling past twenty of them. |
 | **Profiles** | Ace3's standard profile controls: switch to another profile, create one, copy settings from one, reset or delete one, and choose whether a character, class, realm or faction gets its own. Every setting on the other two pages belongs to the active profile; the minimap button does not. |
 
@@ -14,7 +14,7 @@
 
 | Page | Primary tabs (strip order) | Secondary tabs | Rows |
 |---|---|---|---|
-| `General` | `Master controls` (4), `Skin` (7) | — | 11 |
+| `General` | `Master controls` (4), `Window` (3), `Skin` (8) | — | 15 |
 | `Categories` | Loot (35), Currency (9), Money (17), Reputation (29), Experience (41), Honor (13), Tradeskill (27), Misc (25) | one per format string: Loot 17, Currency 4, Money 8, Reputation 14, Experience 20, Honor 6, Tradeskill 13, Misc 12 | 196 |
 
 Row counts are schema rows (`Schema.RowsByCategory`), i.e. one category `enabled` plus two per format string, and are pinned by the page/tab partition case in `tests/test_schema.lua`. Every tab's controls are the same shape, so the numbers are the only thing that differs between them. **Every row carries a `page` and a `group`** — the group IS the tab it is drawn under — which `tests/test_schema.lua` also pins; a page whose rows carry no group is reported by the library and rendered strip-less.
@@ -23,7 +23,7 @@ The primary strip is `H.TabStrip`'s. The string list beside the editor is AceGUI
 
 The `General` page drew **no strip at all** until this pass: one group, one row, `H.RenderRows`. A one-group page draws a one-tab strip as of `OptionsWidgets` minor 13, and this page is why the rule matters — it was the page that read as broken beside `Categories` rather than as simpler.
 
-This doc covers: the canvas-layout framework, the unified per-page header, the `General` page's `Master controls` tab, its `Skin` tab and the first-run skin picker, the `Categories` page's two strips, what each category tab covers, the `Profiles` page, the per-string editor, the Test messages button, and the color palette.
+This doc covers: the canvas-layout framework, the unified per-page header, the `General` page's `Master controls` tab, its `Window` tab, its `Skin` tab and the first-run skin picker, the `Categories` page's two strips, what each category tab covers, the `Profiles` page, the per-string editor, the Test messages button, and the color palette.
 
 ## Canvas-layout framework
 
@@ -162,9 +162,34 @@ The entry that selects a string *is* its name, which is why the `Heading` each b
 
 **The Defaults button** in the header is **page-wide** (`options-ui-§13`: a page's Defaults MUST NOT narrow to the visible tab). Clicking it asks first: `PrettyChat:ConfirmResetCategories()` raises the `PRETTYCHAT_RESET_CATEGORIES` StaticPopup ("Restore every category tab to its defaults? Each category's Enable switch, and every message's Rewrite this message tick and format, go back to how they shipped. Your edits in every category are discarded.", Yes/No, Escape dismisses), and nothing changes until Accept runs `PrettyChat:ResetCategoriesPage()`, which hands `Schema.ResetRows` the rows of every message category (`CATEGORY_ORDER` minus the virtual `General`) as one batch: one `ApplyStrings` pass and one `[Set] reset Categories: N rows` line. The canvas's `OnDefault` forwards to the same `defaultsOnClick`, so the Settings window's footer control reaches the same body, but **without** the popup: Blizzard's own Defaults dialog has already asked, and a second confirmation would make the player answer twice. The handler tells the two paths apart by argument count: the library calls the header button's handler as `onClick(widget, event, ...)` and the footer forwarder as `defaultsOnClick()` with no arguments. The library refuses both in combat, and the popup's press and `OnAccept` refuse again through `O.RefuseInCombat`, so a popup left open into a pull resets nothing. Its tooltip lists what it resets (`options-ui-§13`; settings rework 2026-12-09, P3): "Restore every category tab to its defaults: each category's Enable switch, and every message's Rewrite this message tick and format." Per-row reset is preserved via the per-string `Reset message` button (see below), and the master `Reset all settings` on General has the popup.
 
+## The `Window` tab
+
+The General page's second tab (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks
+`docs/2026-12-15-FADE_AND_FOLDED_MARKER/`). Its three rows are the library's `O.FadeRows`
+(OptionsAppearance minor 9), taken in `settings/SchemaWindow.lua` and stored at `db.profile.window`
+([schema.md](schema.md#row-kinds)); the words, the range and the order are the library's, and only the
+stored path and the get/set pair are this addon's. It is drawn by `H.RenderTabbedSchema` like
+Master controls, from the rows' group, `Window`, and sits between Master controls and Skin because the
+rows are declared there (standard v2.133.0 puts it after the schema-drawn General tabs and before Skin).
+
+| Control | Stored path | Wire-up |
+|---------|-------------|---------|
+| **Fade windows and displays** | `window.fade` (default on) | Whether this addon's windows fade in when they open and out when they close. Off, they show and hide at once. |
+| **Fade-in duration (s)** | `window.fadeIn` (default 0.2) | A slider, 0 to 1 s in 0.05 steps; 0 shows at once. Grayed while the fade is off. |
+| **Fade-out duration (s)** | `window.fadeOut` (default 0.2) | The same range; 0 hides at once. Grayed while the fade is off. |
+
+The library reads them through `W.RegisterFade("PrettyChat", ...)`, which `core/PrettyChat.lua`'s
+`OnInitialize` points at `db.profile.window` right after AceDB exists. It is read at every show and
+hide, so a write, a profile switch or a reset takes effect on the next open or close with nothing else
+to tell. **PrettyChat builds no window of its own** (it is frameless, above), so what follows the
+setting is the library's windows it shows: the debug console and the console's copy window, which
+fade both ways. The first-run skin picker fades in only (OptionsSkinPicker minor 14). Escape still closes
+a window at once. The rows carry `noReapply`, so a write here re-applies no chat string; the panel
+refresh is what grays and un-grays the sliders.
+
 ## The `Skin` tab and the first-run skin picker
 
-The General page's second tab is the library's own (`O.AppearanceTab`, skinning-§3), handed to
+The General page's third tab is the library's own (`O.AppearanceTab`, skinning-§3), handed to
 `H.RenderTabbedSchema` through `opts.tabs` in `settings/Panel.lua`'s `GENERAL_OPTS`. Its key,
 `Appearance`, is the group of the eight `skipRender` `skin.*` rows ([schema.md](schema.md#row-kinds)),
 so the host tab replaces that group's tab. This page has no Keybindings tab (PrettyChat binds no key),
