@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-759%2F759_passing-green)
+![Tests](https://img.shields.io/badge/Tests-768%2F768_passing-green)
 
 ![Pretty Chat: Loot and currency lines you can read at a glance](https://media.forgecdn.net/attachments/2387/578/prettychat-showcase-gif.gif)
 
@@ -70,7 +70,7 @@ Switching a message off puts the original template back and keeps your wording f
 | Can I change the colors? | Yes, by editing the `\|cffRRGGBB…\|r` codes in the message's **New** box. There's no separate color picker. From chat (`/pc set`) you have to double every `\|` to `\|\|`. |
 | Can I preview edits while PrettyChat is switched off? | Yes. `/pc test` asks you to turn the addon back on, but each message's **Preview** and the General page's **Test messages** button keep working. |
 | Where are my settings saved? | In a profile. Every character starts on the shared **Default** profile, so one configuration covers all of them. The **Profiles** page lets you create more, switch between them, copy one into another, and give a character, class, realm or faction its own. From chat, `/pc profile` lists your profiles and `/pc profile Name` switches to one you already have. The minimap button's shown or hidden choice isn't part of a profile, so switching never moves it. |
-| What's the **Debug console** for? Do I need it? | No. It shows `/pc test` output and helps when you file a bug. `/pc debug` (or the General-page toggle) opens it. Logging is off by default, session-only and reset on every reload; [Reporting a bug](#reporting-a-bug) says how to turn it on. |
+| What's the **Debug console** for? Do I need it? | No. It shows `/pc test` output and helps when you file a bug. `/pc debug` (or the General-page toggle) opens it. It fades in and out; the General page's **Window** tab turns the fade off or sets how long it takes. Logging is off by default, session-only and reset on every reload; [Reporting a bug](#reporting-a-bug) says how to turn it on. |
 
 ## Troubleshooting
 

@@ -18,7 +18,7 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 29 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category |
+| PANEL-1 – 30 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
@@ -26,11 +26,11 @@ works.
 | TEST-1 – 10 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
-| DIAG-1 – 28 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers |
+| DIAG-1 – 33 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
 | RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
-| FOREVER-1 – 19 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice |
+| FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
 
 ## Before you start
@@ -125,15 +125,17 @@ Find the cause before changing anything; a fix that only makes the check pass is
 - **SLASH-2. Bare `/pc` and an unknown verb.** `/pc`, then `/pc` followed by a few spaces → each opens
   the settings panel on the Ka0s Pretty Chat landing page, as `/pc config` does, and prints no help.
   `/pc bogus` → `unknown command 'bogus'` and then the help index. Result: pass (owner-marked 2026-10-10)
-- **SLASH-3. `/pc list`.** → `Available settings`, then nine bracketed group headings and 208 setting
-  rows, 218 lines in all: `[General]` first with its four Master controls rows and then its eight
+- **SLASH-3. `/pc list`.** → `Available settings`, then nine bracketed group headings and 211 setting
+  rows, 221 lines in all: `[General]` first with its four Master controls rows, then its three `window.*`
+  rows (`window.fade`, `window.fadeIn`, `window.fadeOut`) and then its eight
   `skin.*` rows (`skin.source`, `skin.skin`, `skin.ignorePanel`, `skin.ignoreFonts`, `skin.font`,
   `skin.texture`, `skin.outline`, `skin.pickerSeen`), then `[Loot]` and the rest in category order, each
   category its `.enabled` row and then an `.enabled` and a `.format` row per string. (Amended by PC-05 of
   the skinning rollout, 2026-10-29: the seven skin rows. Re-opened by PC-01 of
   Ka0sAddonsCommonTasks `docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK/`, 2026-10-30: `skin.outline` the eighth; it passed with
-  seven on 2026-10-30. Amended by PC-23, 2026-12-14: 178 rows and 188 lines before its fifteen strings.)
-  Result: pending (amended 2026-12-14 at PC-23; passed with 178 rows, owner reported 2026-10-31)
+  seven on 2026-10-30. Amended by PC-23, 2026-12-14: 178 rows and 188 lines before its fifteen strings.
+  Amended by FF-2, 2026-12-15: 208 rows and 218 lines before the three window rows.)
+  Result: pending (amended 2026-12-15 at FF-2; passed with 178 rows, owner reported 2026-10-31)
 - **SLASH-4. `/pc list <Category>`.** `/pc list loot`, `/pc list LOOT`, `/pc list Loot` → three
   identical Loot listings. `/pc list nope` → `unknown category 'nope'. Valid: General, Loot, Currency, …`.
   Result: pass (owner-marked 2026-10-10)
@@ -215,12 +217,12 @@ Find the cause before changing anything; a fix that only makes the check pass is
   page of either addon. **Fail:** the landing body is drawing its own logo again instead of
   `H.BuildLandingPage`, or the library's `OnRelease` is no longer set (AceGUI pools that frame across
   every addon). Result: pass (owner-marked 2026-10-10)
-- **PANEL-7. The General page.** Open General → two tabs, **Master controls** and then **Skin** (SKIN-2
-  covers the second), in the same band and art as the Categories strip, and on Master controls: *Enable PrettyChat · General visibility*, then *Debug
+- **PANEL-7. The General page.** Open General → three tabs, **Master controls**, **Window** and then **Skin** (PANEL-30
+  covers the second, SKIN-2 the third), in the same band and art as the Categories strip, and on Master controls: *Enable PrettyChat · General visibility*, then *Debug
   console · Minimap button* on one line (the frameless packing, LibKa0s v1.77.0), then **Test messages** · **Reset all settings** on one row with Test messages on the
   left. The paired controls sit at a true 50/50, and nothing but the strip is above them. **Fail:** no
   strip; a tab named `General`; Test messages or Reset missing; the button reading a bare **Test**; Test messages and Reset on separate rows; the Skin tab
-  missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab.) Result: pass (owner-marked 2026-12-10)
+  missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab; by FF-2, 2026-12-15: the Window tab.) Result:
 - **PANEL-8. The Categories tab strip.** Open Categories → eight tabs in the order Loot, Currency,
   Money, Reputation, Experience, Honor, Tradeskill, Misc (the order `/pc list` and `/pc test` print).
   The selected tab reads as attached to the page and does not highlight on hover; the others do. Click
@@ -374,6 +376,16 @@ Find the cause before changing anything; a fix that only makes the check pass is
   skin like *Reset message* below it. **Fail:** the button on a line of its own, a clipped label or button,
   a report for another category or for all of them, a button grayed while only the category is off, or a
   Lua error. Result:
+- **PANEL-30. The Window tab (FF-2, LibKa0s#98).** On both clients, open General → the strip reads
+  **Master controls**, **Window**, **Skin**, in that order. Click **Window** → three rows: *Fade windows and
+  displays* (ticked), *Fade-in duration (s)* and *Fade-out duration (s)*, each slider at 0.2, running 0 to 1 in
+  0.05 steps. Hover each → a tooltip that says what it does (0 shows or hides at once). Untick the fade → both
+  sliders gray out; tick it → they come back. Drag *Fade-in duration (s)* to 0.5 → `/pc get window.fadeIn`
+  prints 0.5; `/reload` → still 0.5, still on the Window tab's slider. Switch to another profile on the Profiles
+  page → the new profile's values show; switch back. Header **Defaults** on General, or *Reset all settings*,
+  accepted → all three back to on, 0.2, 0.2. **Fail:** the tab missing or out of order, a row missing or worded
+  differently, sliders that stay live while the fade is off, a value lost on `/reload`, or a Lua error.
+  Result:
 
 ## PROFILE
 
@@ -867,6 +879,26 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
 - **DIAG-28. The report names Charts (LibKa0s v1.84.0).** `/pc diagnostics` → the identity header's
   library list carries `Charts` between `Toast` and `Media`, and no line raises an error. **Fail:** the
   name is missing, or the report stops early. Result:
+- **DIAG-29. The console fades in and out at the Window tab's durations (FF-2, LibKa0s#98).** On both
+  clients, set General ▸ Window *Fade-in duration (s)* and *Fade-out duration (s)* to 1. `/pc debug` → the
+  console fades in over about a second, to full strength; `/pc debug` → it fades out over about a second, then
+  is gone, and the General page's *Debug console* box clears the moment the fade-out starts. Put both back to
+  0.2 → the fades are short again. **Fail:** a console that appears or vanishes at once with the fade on, one
+  that stays faint, or a Lua error. Result:
+- **DIAG-30. A second press during the fade-out reverses it (FF-2).** With both durations at 1, open the
+  console, then `/pc debug` twice in quick succession (or untick and tick *Debug console*) → the fade-out
+  turns round partway and the console comes back to full strength, never hiding; the checkbox ends ticked.
+  **Fail:** the console hides anyway, flickers to invisible and back, or ends faint. Result:
+- **DIAG-31. 0 s means at once (FF-2).** Set both durations to 0 → `/pc debug` shows the console at once and
+  `/pc debug` hides it at once, with no fade either way. Put both back to 0.2. **Fail:** any fade at 0, or a Lua
+  error. Result:
+- **DIAG-32. The fade off (FF-2).** Untick *Fade windows and displays* → the console and its Copy window show
+  and hide at once, whatever the sliders say. Tick it → they fade again. **Fail:** a fade while the setting is
+  off, or none once it is back on. Result:
+- **DIAG-33. The console's copy window follows the setting (FF-2).** With the fade on and both durations at
+  1, open the console and press its Copy button → the copy window fades in over about a second; close it with
+  its x → it fades out. Escape closes it at once. **Fail:** no fade on the copy window while the console fades,
+  or a Lua error. Result:
 
 ## DEGRADED
 
@@ -1391,6 +1423,8 @@ for); honor if the character can reach it.
   → gone. With Categories open, `/pc set General.visibility never` → the line appears without a click;
   `/pc set General.visibility always` → it goes. **Fail:** a missing or stale line, a color that does not
   read as a warning on the WoW Forever skin, or a Lua error. Result:
+- **FOREVER-20. The Window tab and the console's fade (FF-2, LibKa0s#98).** On Forever, PANEL-30, then
+  DIAG-29 to DIAG-33, on this client and the WoW Forever skin. **Fail:** as those checks. Result:
 
 ## Non-English client
 
@@ -1522,3 +1556,5 @@ Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-2, 2026
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-3, 2026-12-14): TEST-10, new.
 
 Owed from the fade and folded marker run's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, FF-1, LibKa0s v1.134.0, 2026-12-15): RV-134, new.
+
+Owed from the fade and folded marker run (Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, FF-2, LibKa0s#98, 2026-12-15): PANEL-30, DIAG-29 to DIAG-33 and FOREVER-20, new; PANEL-7, whose General strip now reads three tabs (Window between Master controls and Skin), so its pass mark came off. SLASH-3's counts grew by the three window rows (211 rows, 221 lines); it was already pending.

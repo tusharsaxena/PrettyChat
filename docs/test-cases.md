@@ -723,6 +723,18 @@ Total.
 - /pc profile refuses to switch in combat, and still lists
 - /pc profile answers while the addon is disabled, and can bring it back up
 
+### test_window_tab.lua (9)
+
+- Window tab: profile.window carries the library's fade defaults
+- Window tab: three General rows from O.FadeRows, in the library's order and words
+- Window tab: the General strip reads Master controls, Window, Skin
+- Window tab: a write reaches the fader's config for this owner
+- Window tab: the two sliders are disabled while the fade is off
+- Window tab: a profile reset puts the three defaults back
+- Window tab: the console fades out over the configured time, then hides
+- Window tab: the console fades in to full strength, and a show mid fade-out reverses it
+- Window tab: with the fade off, or at 0 s, the console hides at once
+
 ### test_skinsetup.lua (25)
 
 - Skin seam: the owner is the folder name, and NS.Skin is its facade
@@ -955,6 +967,7 @@ Total.
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
+| test_window_tab.lua | 9 |
 | test_skinsetup.lua | 25 |
 | test_skin_outline.lua | 11 |
 | test_skin_surfaces.lua | 11 |
@@ -973,4 +986,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **759** |
+| **Total** | **768** |

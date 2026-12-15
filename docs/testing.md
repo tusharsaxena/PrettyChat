@@ -46,6 +46,7 @@ tests/
   test_debug_coverage.lua -- per-CONCERN: the debug console's content (docs/debug.md, Coverage)
   test_flow_report.lua -- per-CONCERN: every settings page and tab opened under a recording geterrorhandler,
                      --   so OptionsFlow minor 4's stray-row report (LibKa0s v1.130.0) can be seen headless
+  test_window_tab.lua -- per-CONCERN: the General > Window tab's fade rows and the debug console following them
 ```
 
 - `run.lua` builds the shared table with `Kit.expose` and hands the ordered suite list to `Kit.run`. `t.eq` / `t.truthy` / `t.falsy` / `t.nilv` are **aliases** onto `Kit.assertEqual` / `assertTrue` / `assertFalse` / `assertNil`, so the failure messages and the caller-line reporting are the kit's everywhere; `neq` is the one the kit does not carry and is a thin `Kit.fail` wrapper.
@@ -253,6 +254,21 @@ and builds or paints no menu that marks a selection (its dropdowns are AceGUI se
 launcher menu is the client's). A new simulation, `W.Dropdown`, `W.ContextMenu` or painted selection fails the
 guard until it arrives with the tests the rule asks for. Each suite opens with a case proving its matcher can
 see a hit, and fails rather than passes when `git ls-files` cannot run.
+
+### `tests/test_window_tab.lua` — the Window tab and the fade
+
+The General > Window tab (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`):
+the `window.*` defaults equal the library's `lib.FadeDefaults()`, the three rows are `O.FadeRows`'s (label, type,
+default and range compared field by field), the General strip reads Master controls, Window, Skin, a write reaches
+`W.FadeConfig("PrettyChat")` (the `RegisterFade` wiring), the two sliders gray while the fade is off, and a profile
+reset puts the defaults back. PrettyChat builds no window of its own, so the fade itself is characterized on the
+library window it shows, the debug console. Kit revision 76 sets `LIBKA0S_FADE_MODE = "instant"`, so every fade
+in every other suite completes inside its show or hide call and their end-state assertions did not move; the
+console cases switch to `W.FadeMode("live")`, step the ramp with `W.FadeStep(seconds)` and put the kit's mode
+back with an explicit `W.FadeMode(nil)` and `W.FadeFinish()`. They assert the end states: a fade-out that reads
+closed from its start and hides only after the configured time with the resting alpha put back, a fade-in to
+full strength, a show during a fade-out that reverses it, and the switch off or a 0 s duration acting at once.
+Each case names what turns it red.
 
 ### `tests/test_disabled.lua` — the stand-down conformance suite
 

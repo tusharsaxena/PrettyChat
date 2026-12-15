@@ -370,8 +370,9 @@ NS.Helpers = lib:New({
     -- leaving as an absence:
     --
     --   colorDecode / colorEncode — this addon has no color rows at all. The schema
-    --     is bool and string only, so there is no stored color shape to declare.
-    --   scheduleTimer             — no color pickers and no sliders, so nothing reaches it.
+    --     is bool, string and number only, so there is no stored color shape to declare.
+    --   scheduleTimer             — no color pickers, and the Window tab's two sliders (FF-2)
+    --     commit on release, never live, so nothing reaches it.
     --   afterRestoreAll — the global reset is PrettyChat:ResetAll, which wipes the
     --     profile in one pass; the library's row-by-row RestoreAllDefaults is not on
     --     the path (see settings/Panel.lua), so there is nothing to run after it.
