@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-753%2F753_passing-green)
+![Tests](https://img.shields.io/badge/Tests-759%2F759_passing-green)
 
 ![Pretty Chat: Loot and currency lines you can read at a glance](https://media.forgecdn.net/attachments/2387/578/prettychat-showcase-gif.gif)
 
@@ -41,7 +41,7 @@ There's nothing to place or lock, because your chat window is the display. The n
 Changing how a message reads happens on the **Categories** page.
 
 - Find the message. Pick a tab across the top (Loot, Currency, Money and so on), then a line from the list on the left. Hover a tab to see which messages it holds, or a line to see the game's own version filled in with sample values. A tab whose category switch is off is grayed, so you can see which categories are off without opening them. The editor shows the game's wording in **Original** and yours in **New**.
-- Write your version in **New**. The **Preview** box updates as you type. Each `%s` previews as the word *Sample* in a green item link's color, so you can see what color your text picks up after the slot. Colors are part of the wording: to recolor a line, edit its `|cffRRGGBB…|r` codes in the same box.
+- Write your version in **New**. The **Preview** box updates as you type. Each `%s` previews as the word *Sample* in a green item link's color, so you can see what color your text picks up after the slot. A skill or zone name is not a link, so its *Sample* takes your own color, as the live line will. Colors are part of the wording: to recolor a line, edit its `|cffRRGGBB…|r` codes in the same box.
 - Keep the placeholders. The `%s` and `%d` are the slots the game fills with the item name and the amount. You can stop before the original's last one, and the line comes out without whatever it carried. You can't add one, change one's type or reorder them. If you try, PrettyChat won't save your version and prints both sets of placeholders so you can see where yours differs.
 - Try the whole set. `/pc test` writes every message to the debug console twice, the game's version above yours, and leaves one line in chat saying how many it wrote. The **Test messages** button on the General page's **Master controls** tab does the same. Add `category Loot` or `formatstring LOOT_ITEM_SELF` to the command to narrow it. Each Categories tab has a **Test this category** button beside its Enable switch that writes just that category, and says so when the category is switched off.
 

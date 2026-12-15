@@ -23,14 +23,14 @@ works.
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 12 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string, the skill-up and progression lines |
-| TEST-1 – 8 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s` |
+| TEST-1 – 10 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 28 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
 | RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
-| FOREVER-1 – 17 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up |
+| FOREVER-1 – 19 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
 
 ## Before you start
@@ -594,6 +594,23 @@ Find the cause before changing anything; a fix that only makes the check pass is
   shows the item link in its quality color, and `and more` is colored the same way the Preview showed it.
   Restore the string with **Reset message**. **Fail:** the Preview shows `and more` in green while the live
   line does not (or the reverse), or `Sample` draws with a visible `|c` or `|r`. Result: pass (owner-marked 2026-12-10)
+- **TEST-9. A skill or zone name previews as plain text (TS-1 of `docs/test-sim/2026-12-14/`).** In
+  Categories ▸ Tradeskill select **Skill Up** (`SKILL_RANK_UP`) → the **Preview** shows `Sample` in the
+  orange the default gives the skill name, not in the uncommon-item green a link slot shows. Set **New** to
+  `|cff00ff00%s|r rose to %d` (type it in the panel) → the Preview's `Sample` turns green with it. Hover
+  the entry in the list → the tooltip's Blizzard original shows `Sample` uncolored, not green. Skill up any
+  profession → the live line draws the skill name in the color the Preview showed. Restore the string with
+  **Reset message**. Then, for each other new line you meet live (a spell, ability, recipe, discovery,
+  mount, pet, toy, heirloom, appearance or campsite), record here whether its name arrived in a link's own
+  color or as plain text in the format's color. **Fail:** the Preview's slot color and the live line's
+  disagree, or a Lua error. Result:
+- **TEST-10. The category-off line under a filter and while stood down (TS-3 of
+  `docs/test-sim/2026-12-14/`).** Untick *Enable Loot*, then `/pc test formatstring LOOT_ITEM_SELF` → the
+  console shows the Loot header, the line "(Enable Loot is off — these formats aren't being applied to live
+  chat)" under it, and the one `LOOT_ITEM_SELF` block. Then `/pc disable` and press General ▸ **Test
+  messages** → the report's second line is the stood-down line "(addon is currently disabled — …)", and the
+  Loot block further down opens with its category-off line. `/pc enable` and tick *Enable Loot* again.
+  **Fail:** a missing line, the two lines in the other order, or a Lua error. Result:
 
 ## RESET
 
@@ -1354,6 +1371,18 @@ for); honor if the character can reach it.
 - **FOREVER-17. A First Aid skill-up (PC-23, issue #23).** On Forever, train First Aid and make a bandage
   until the skill rises → `Tradeskill | Skill Up | First Aid | <rank>` in chat, with no Lua error, and
   OVR-11's key check recorded for this client. Result:
+- **FOREVER-18. A skill name previews as plain text (TS-1 of `docs/test-sim/2026-12-14/`).** TEST-9 on
+  this client, with First Aid as the skill → the same orange `Sample` in the Preview, the same green after
+  the New edit, and the live skill-up line agrees with the Preview. Record the other new lines met live as
+  TEST-9 does. **Fail:** as TEST-9. Result:
+- **FOREVER-19. The Categories gate notice (TS-2 of `docs/test-sim/2026-12-14/`).** On Forever with the
+  **WoW Forever** skin, open Categories with *Enable PrettyChat* on and *General visibility* **Always** → no
+  line above the category's Enable. Untick *Enable PrettyChat* → the Enable line, in the skin's warning
+  color and readable on its background. Tick it, then set *General visibility* to **Never**, **Only in
+  combat** and **Only out of combat** in turn → each one's line, as PANEL-10 words them; back to **Always**
+  → gone. With Categories open, `/pc set General.visibility never` → the line appears without a click;
+  `/pc set General.visibility always` → it goes. **Fail:** a missing or stale line, a color that does not
+  read as a warning on the WoW Forever skin, or a Lua error. Result:
 
 ## Non-English client
 
@@ -1477,3 +1506,9 @@ Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISS
 Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PC-23, issue #23, 2026-12-14): OVR-11, OVR-12 and FOREVER-17, new; SLASH-3, SLASH-5 and FOREVER-9, whose counts grew with the fifteen new strings (208 rows, 94 strings), so their pass marks came off. PANEL-23's Tradeskill and Misc lists now continue past the entries it names, and PANEL-24's Tradeskill and Misc tab tooltips name more, but nothing either check names moved, so they keep their passes.
 
 Owed from the 2026-12-13 issue batch's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, M6 minimize rollout, RV133-PC, LibKa0s v1.133.0, 2026-12-14): RV-133, new.
+
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-1, 2026-12-14): TEST-9, new; FOREVER-18, new.
+
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-2, 2026-12-14): FOREVER-19, new.
+
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-3, 2026-12-14): TEST-10, new.

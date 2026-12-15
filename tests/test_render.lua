@@ -99,3 +99,49 @@ test("a real Blizzard-style default renders without error", function()
     t.truthy(fmt, "found a Loot format default")
     t.truthy(render(fmt), "real default renders")
 end)
+
+-- ---- plain-text slots (TS-1 of 2026-12-14) ------------------------------------
+--
+-- A skill or zone name reaches its slot as plain text, so it draws in whatever color the
+-- format sets before it. The Preview has to show that, or a recolored skill name previews green.
+
+test("a plain-text slot previews in the format's own color (TS-1 of 2026-12-14)", function()
+    -- red under: the builder ignoring the global name, which renders today's
+    -- `|cfff6b26b|cff1eff00Sample|r` and previews the skill name in link green.
+    local fmt = inst.NS.Defaults.Tradeskill.strings.SKILL_RANK_UP.default
+    local rendered = render(fmt, "SKILL_RANK_UP")
+    t.truthy(rendered:find("|cfff6b26bSample|cffffffff", 1, true),
+        "the skill name takes the default's orange: " .. tostring(rendered))
+    t.falsy(rendered:find("|cff1eff00", 1, true), "and no link green anywhere")
+end)
+
+test("a link slot and a nameless render keep the link placeholder", function()
+    local recipe = inst.NS.Defaults.Tradeskill.strings.ERR_LEARN_RECIPE_S.default
+    t.truthy(render(recipe, "ERR_LEARN_RECIPE_S"):find("|cff1eff00Sample|r", 1, true),
+        "a recipe arrives as a link, so it previews in link green")
+    local skill = inst.NS.Defaults.Tradeskill.strings.SKILL_RANK_UP.default
+    t.truthy(render(skill):find("|cff1eff00Sample|r", 1, true),
+        "with no name (the write gate, the diagnostics count) nothing changes")
+end)
+
+test("every plain-slot hint names a shipped string and one of its %s slots", function()
+    -- red under: a renamed key or a reworded default the hint table was not updated for.
+    local NS = inst.NS
+    local plain = NS.PLAIN_SLOTS
+    t.truthy(plain, "the hint table is published")
+    local n = 0
+    for globalName, slots in pairs(plain) do
+        n = n + 1
+        local default
+        for _, cat in pairs(NS.Defaults) do
+            local e = type(cat) == "table" and cat.strings and cat.strings[globalName]
+            if e then default = e.default end
+        end
+        t.truthy(default, globalName .. " is a shipped string")
+        local seq = NS.ConversionSequence(default or "")
+        for _, i in ipairs(slots) do
+            t.eq(seq[i], "string", globalName .. " slot " .. i .. " is a %s")
+        end
+    end
+    t.eq(n, 4, "the four certain plain-text keys")
+end)

@@ -211,6 +211,50 @@ test("Test notes a category whose Enable is off, under its header, and still pre
     addon:ResetAll()
 end)
 
+-- TS-3 of docs/test-sim/2026-12-14/: the category-off note in the two states the case above
+-- does not reach. Both describe shipped behavior; each was shown red by breaking the
+-- condition it pins (testing-§12), then restored.
+--
+-- red under: the note gated on the `category` filter kind (a formatstring filter loses it).
+test("the category-off note follows a formatstring filter into its one block", function()
+    addon:ResetAll()
+    Schema.Set(cat .. ".enabled", false)
+    local at = mark()
+    addon:Test({ kind = "formatstring", value = g })
+    local out = lines(env, at)
+    addon:ResetAll()
+    local head
+    for i, line in ipairs(out) do
+        if line:find("Category: " .. cat, 1, true) then head = i end
+    end
+    t.truthy(head, "the one category block is written")
+    t.truthy(out[head + 1] and out[head + 1]:find("(Enable " .. cat .. " is off", 1, true),
+        "the line under its header says the category is off")
+    t.eq(countMatching(out, "Name: "), 1, "and the one filtered string renders")
+end)
+
+-- red under: the category note written above its header, or the stood-down line moved below
+-- the category blocks.
+test("stood down with a category off, both notes print, the addon's first", function()
+    addon:ResetAll()
+    Schema.Set("General.enabled", false)
+    Schema.Set(cat .. ".enabled", false)
+    local at = mark()
+    addon:Test({ kind = "category", value = cat })
+    local out = lines(env, at)
+    addon:ResetAll()
+    t.truthy(out[2] and out[2]:find("addon is currently disabled", 1, true),
+        "the stood-down line follows the report's header")
+    local head
+    for i, line in ipairs(out) do
+        if line:find("Category: " .. cat, 1, true) then head = i end
+    end
+    t.truthy(head and head > 2, "the category block comes after it")
+    t.truthy(out[head + 1] and out[head + 1]:find("(Enable " .. cat .. " is off", 1, true),
+        "and opens with the category-off line")
+    t.eq(countPlain(out, "is off"), 1, "one category-off line, for the one category off")
+end)
+
 test("an unrenderable override is reported as an error line, not a crash", function()
     -- Written straight into the DB rather than through Schema.Set, because the
     -- write gate (PC-R-01) refuses this format now. The case is about what the

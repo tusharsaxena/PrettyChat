@@ -263,7 +263,7 @@ Total.
 - seam, library absent: a category reset and the format gate still work
 - the stored setting paths and their defaults match the pinned snapshot
 
-### test_render.lua (13)
+### test_render.lua (16)
 
 - renders basic %s + %d and collapses %% escapes
 - positional %n$s formats degrade gracefully under stock Lua
@@ -278,6 +278,9 @@ Total.
 - %% is not mistaken for a conversion next to a real one
 - a non-string format is rejected like an empty one
 - a real Blizzard-style default renders without error
+- a plain-text slot previews in the format's own color (TS-1 of 2026-12-14)
+- a link slot and a nameless render keep the link placeholder
+- every plain-slot hint names a shipped string and one of its %s slots
 
 ### test_apply.lua (11)
 
@@ -327,7 +330,7 @@ Total.
 - a reset counts a row by read-back: General.enabled stored false counts 1
 - a visibility equal to the default stores nothing at all
 
-### test_override_report.lua (22)
+### test_override_report.lua (24)
 
 - Test prints a header, a per-category block, and a counted footer
 - Test writes every line to the sink it is given, and nothing to chat
@@ -338,6 +341,8 @@ Total.
 - a filter that matches nothing says so instead of printing an empty report
 - Test warns when the addon is disabled but still previews
 - Test notes a category whose Enable is off, under its header, and still previews
+- the category-off note follows a formatstring filter into its one block
+- stood down with a category off, both notes print, the addon's first
 - an unrenderable override is reported as an error line, not a crash
 - every Test line routes through the [PC] printer
 - /pc test never shows the player's real name, on the console or in chat
@@ -618,7 +623,7 @@ Total.
 - the landing logo is hidden when its group goes back to AceGUI's pool
 - the parent page shows the TOC tagline
 
-### test_panel_categories.lua (43)
+### test_panel_categories.lua (44)
 
 - a category tab builds a toggle, a secondary strip, and ONE string block
 - the category Enable stays ABOVE the tree
@@ -640,6 +645,7 @@ Total.
 - the New box hands Schema.Set exactly (path, value)
 - a cleared New box committed with Enter stores nothing (PC-R-02)
 - the Preview box renders the live format with sample arguments
+- the Preview of a skill-up line shows the skill name in the format's color (TS-1 of 2026-12-14)
 - the Preview box surfaces an unrenderable format instead of blanking
 - the per-string Reset button restores both dimensions
 - disabling the category grays the per-string controls
@@ -932,10 +938,10 @@ Total.
 | test_locale.lua | 14 |
 | test_defaults.lua | 19 |
 | test_schema.lua | 49 |
-| test_render.lua | 13 |
+| test_render.lua | 16 |
 | test_apply.lua | 11 |
 | test_override.lua | 31 |
-| test_override_report.lua | 22 |
+| test_override_report.lua | 24 |
 | test_database.lua | 30 |
 | test_lifecycle.lua | 12 |
 | test_debuglog.lua | 33 |
@@ -945,7 +951,7 @@ Total.
 | test_disabled.lua | 18 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 31 |
-| test_panel_categories.lua | 43 |
+| test_panel_categories.lua | 44 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
@@ -967,4 +973,4 @@ Total.
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | Skipped | 1 |
-| **Total** | **753** |
+| **Total** | **759** |

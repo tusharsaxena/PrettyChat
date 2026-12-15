@@ -630,6 +630,33 @@ test("the Preview box renders the live format with sample arguments", function()
     lootBlock  = paneParts(stringSplit(lootScroll).pane)
 end)
 
+test("the Preview of a skill-up line shows the skill name in the format's color (TS-1 of 2026-12-14)", function()
+    -- red under: the Preview calling NS.RenderSample without the string's global name, which
+    -- renders the plain-text skill slot in link green (`|cfff6b26b|cff1eff00Sample|r`).
+    local pageCtx = NS.Helpers.__panelFor("Categories")
+    pageCtx.activeTab = "Tradeskill"
+    NS.Helpers.RefreshPanel(pageCtx, true)
+    local index
+    for i, globalName in ipairs(sortedNames("Tradeskill")) do
+        if globalName == "SKILL_RANK_UP" then index = i break end
+    end
+    t.truthy(index, "the Tradeskill page lists Skill Up")
+    selectEntry("Categories", index)
+    local text = paneParts(stringSplit(pageCtx.scroll).pane).preview.text or ""
+
+    -- Back to Loot's first row, which is the block every case below reads. Restored
+    -- before asserting, so a red run here does not cascade into the cases after it.
+    pageCtx.activeTab = "Loot"
+    NS.Helpers.RefreshPanel(pageCtx, true)
+    selectEntry("Categories", 1)
+    lootScroll = pageCtx.scroll
+    lootBlock  = paneParts(stringSplit(lootScroll).pane)
+
+    t.truthy(text:find("|cfff6b26bSample|cffffffff", 1, true),
+        "the skill name previews in the default's orange: " .. text)
+    t.falsy(text:find("|cff1eff00", 1, true), "and not in link green")
+end)
+
 test("the Preview box surfaces an unrenderable format instead of blanking", function()
     -- Seeded into the DB rather than typed into the box: the write gate (PC-R-01)
     -- refuses `%y` now, and a refused write leaves the default in place — so
