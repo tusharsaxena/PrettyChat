@@ -591,6 +591,10 @@ test("seam: a format write renders its [Set] value through the shared formatter"
 end)
 
 test("seam: a session-only write refreshes the panel but re-applies nothing", function()
+    -- From a closed console, so the Show is a real transition. Since LibKa0s v1.134.0 the console
+    -- shows through the fader (DebugLog minor 25), and a Show of a console already on screen is a
+    -- no-op there, as in the client; the mock alone re-fired OnShow for it.
+    seam.NS.DebugLog:Hide()
     local ok, err, lines, passes, notifies = observed(function()
         SS.Set("state.debugConsole", true)
         SS.Set("state.debugConsole", false)

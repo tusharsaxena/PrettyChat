@@ -28,7 +28,7 @@ works.
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 28 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
-| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold |
+| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
 | FOREVER-1 – 19 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
@@ -1006,6 +1006,14 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   passes nothing for the mark and builds no titled window of its own. **Fail:** a Lua error, a blank square or a bare
   glyph for the mark, the title bar jumping on the first click, or a lost height.
   Result:
+- **RV-134. A clean load on LibKa0s v1.134.0, and the console fades (fade and folded marker run, FF-1).** `/reload`
+  with PrettyChat enabled → no Lua error naming a file under `libs/LibKa0s/`, on Retail and on WoW Forever. `/pc debug`
+  → the console fades in over about a fifth of a second rather than appearing at once; `/pc debug` again → it fades
+  out, then is gone. Open it, press its Copy button → the copy window fades in; close it with its x → it fades out.
+  Escape on either window still closes it at once. The console's fold (RV-133) still works. DebugLog (minor 25) and
+  the copy window (WidgetsCopyWindow minor 9) moved; PrettyChat routes nothing of its own here. **Fail:** a Lua error,
+  a window that never appears or never goes, or one left on screen at partial strength.
+  Result:
 
 ## SKIN
 
@@ -1512,3 +1520,5 @@ Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-1, 2026
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-2, 2026-12-14): FOREVER-19, new.
 
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-14/`, TS-3, 2026-12-14): TEST-10, new.
+
+Owed from the fade and folded marker run's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, FF-1, LibKa0s v1.134.0, 2026-12-15): RV-134, new.

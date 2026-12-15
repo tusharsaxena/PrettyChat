@@ -10,8 +10,8 @@ PrettyChat has two debug surfaces, and both write into the same window:
   each line means.
 
 The console itself is the library's, and its contract lives in LibKa0s's
-[`docs/api/DebugLog/version-24.17.2.6-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-24.17.2.6-docs.md)
-(DebugLog 24 with DebugLogDiagnostics 17, DebugLogGates 2 and DebugLogWindow 6 is the vendored set, from LibKa0s v1.133.0). This page covers
+[`docs/api/DebugLog/version-25.17.2.6-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-25.17.2.6-docs.md)
+(DebugLog 25 with DebugLogDiagnostics 17, DebugLogGates 2 and DebugLogWindow 6 is the vendored set, from LibKa0s v1.134.0). This page covers
 only what PrettyChat adds on top.
 
 ## The console
@@ -43,6 +43,12 @@ Since LibKa0s v1.133.0 (DebugLogWindow minor 6) the console's title bar ends Cop
 the gear and close. The mark folds the console to its title bar and expands it back at the height it had.
 The folded state lasts the session (a hide and a show keep it; every `/reload` opens expanded) and is never
 saved. It is the library's, like the rest of the window; PrettyChat passes nothing for it.
+
+Since LibKa0s v1.134.0 (DebugLog minor 25) the console fades in when it opens and out when it closes, through
+the library's fader, and its copy window does the same. Escape still closes either at once. The console's
+`IsShown` is the logical state: a console fading out already reads closed, so the General page's **Debug
+console** checkbox clears the moment you close the window, and a second `/pc debug` during the fade-out
+brings it back.
 
 On an install without LibKa0s the flag still works and `on` / `off` still confirm. The window is gone,
 and the stub says so once per entry point.
