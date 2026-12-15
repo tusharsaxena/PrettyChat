@@ -1,0 +1,8 @@
+FF-REV PrettyChat (master..e652266): PASS, no defects.
+- Frameless: the only CreateFrame sites are the combat watcher event frame and the Categories tree fit watcher; no own window or HUD display to route.
+- W.RegisterFade(addonName, fn -> db.profile.window) in OnInitialize; console/copy window follow it; DebugLog IsShown consumers (state.debugConsole row, picker eye, diagnostics) read the logical state.
+- Window tab on General between Master controls and Skin, rows from O.FadeRows (labels, 0-1 s / 0.05, defaults on/0.2/0.2), disabledIf wired via owner, resets with the profile (header Defaults = ResetAll).
+- No W.Fold or hand-built folded mode word; FF-3 correctly skipped.
+- Mutation check: removing RegisterFade turns 5 test_window_tab cases red.
+- libs/LibKa0s identical to v1.134.0 apart from the declared icon prune; tests/_kit identical.
+- Gate: retail 768 passed / 1 skipped, forever 768 passed / 1 skipped, luacheck 0/0; badge 768/768 and test-cases total 768 right; new files CRLF; new smoke rows blank; no .lua over 1500 lines.
