@@ -396,8 +396,10 @@ reach are reasoned in [global-strings.md](./global-strings.md#the-cap-exemption)
 turns the suite red, and so does a row for a file that has fallen back under the cap or been
 deleted. The figure in that column is a measurement, not a claim about today.
 
-**The 1000-1500 band is on notice, not in breach.** Measured 2026-12-08, no file is in it. Every
-occupant so far left by a pure-move peel: `settings/Schema.lua` (`FX-PC-SIZE`, into
+**The 1000-1500 band is on notice, not in breach.** Measured 2026-12-16, two files are in it, both
+grown there by the Categories page work since 2.0.0 (PC-20 to PC-22, TS-1): `tests/test_panel_categories.lua`
+(1076) and `settings/Panel.lua` (1059). Every earlier
+occupant left by a pure-move peel: `settings/Schema.lua` (`FX-PC-SIZE`, into
 `settings/SchemaStub.lua` and `settings/SchemaSkin.lua`), `tests/test_panel.lua` (into
 `tests/test_panel_categories.lua` and `tests/panel_fixture.lua`) and `tests/test_override.lua` (1003,
 PCS-22: its `Test` preview-engine cases into `tests/test_override_report.lua`). The generated chunks are cut

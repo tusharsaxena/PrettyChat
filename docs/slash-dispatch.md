@@ -12,6 +12,7 @@ This doc covers: the dispatch shape, the full command reference, and the `||` â†
 local COMMANDS = {
     {"help",     "...", function()     Sl:PrintHelp()   end},
     {"config",   "...", function()     PrettyChat:OpenConfig() end},
+    {"skin",     "...", function()     NS.RunSkinVerb() end},
     {"version",  "...", function()     Sl:CliVersion()  end},
     {"list",     "...", function(rest) listSettings(rest) end},
     {"get",      "...", function(rest) Sl:CliGet(rest)  end},
