@@ -1,0 +1,7 @@
+TS2 review (independent, 2026-12-16): PASS
+- Gate re-run: retail and forever, serial and --jobs auto: 770 passed, 0 failed, 1 skipped (16 shards); luacheck 0/0 in 76 files.
+- Red-under verified by mutation in a scratch copy: report reveal reading the physical frame fails case (a); consoleShown reading the frame fails case (b); enter always re-sampling fails case (b) and two Skin preview cases.
+- No new display data, ids or sample names (frameless addon, no simulator); the console report labels itself (bundle's recorded call).
+- docs/test-cases.md byte-identical to --list on both clients; badge 770/770; TEST-11/TEST-12 Results blank and on the pending list; index rows updated.
+- No edits under libs/ or tests/_kit/; working tree clean; file cap and eol suites green.
+- Nit (left): test_window_tab.lua case (b) message 'the console built no frame' states the failure rather than the expectation.
