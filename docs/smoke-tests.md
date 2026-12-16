@@ -23,14 +23,14 @@ works.
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 12 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string, the skill-up and progression lines |
-| TEST-1 – 11 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade |
+| TEST-1 – 12 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 33 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
 | RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
-| FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade; TEST-11 is written for both clients and runs here as well |
+| FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade; TEST-11 and TEST-12 are written for both clients and run here as well |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
 
 ## Before you start
@@ -633,6 +633,17 @@ Find the cause before changing anything; a fix that only makes the check pass is
   lit, and the sample is written once. Close the picker and put both durations back to 0.2. **Fail:** a
   report that lands in a console that then hides, a second sample, an eye lit over a closed console (or
   dim over an open one), or a Lua error. Result:
+- **TEST-12. Which link-slot PC-23 lines arrive plain, recorded (TS-2 of `docs/test-sim/2026-12-16/`).** A
+  record row, on both clients, kept open across play. For each of `ERR_LEARN_SPELL_S`,
+  `ERR_LEARN_ABILITY_S`, `ERR_LEARN_PASSIVE_S`, `ERR_LEARN_RECIPE_S`, `ERR_PROFESSIONS_RECIPE_DISCOVERY_S`,
+  `ERR_LEARN_MOUNT_S`, `ERR_LEARN_COMPANION_S`, `ERR_LEARN_TOY_S`, `ERR_LEARN_HEIRLOOM_S`,
+  `ERR_LEARN_TRANSMOG_S` and `ERR_LEARN_WARBAND_SCENE_S` you meet live (a learned spell, ability, passive,
+  recipe or discovery, a mount, pet, toy, heirloom, appearance or campsite), look at the name in the line:
+  in a link's own color (a link) or in the format's color (plain text). Write `<KEY>: link` or
+  `<KEY>: plain` in the Result, with the client. A line never met stays unrecorded; Forever may never fire
+  the collection adds (OVR-12). **Fail:** a key whose name arrives plain while its Categories **Preview**
+  shows it in the uncommon-item green; record it, and it becomes a `PLAIN_SLOTS` change
+  (`modules/Override.lua`) for the owner. Result:
 
 ## RESET
 
@@ -1579,3 +1590,5 @@ Owed from the fade and folded marker run (Ka0sAddonsCommonTasks `docs/2026-12-15
 Owed from owner feedback round 8b's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`, R8B-RV1, LibKa0s v1.135.0, 2026-12-16): RV-135, new.
 
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-16/`, TS-1, 2026-12-16): TEST-11, new, on both clients.
+
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-16/`, TS-2, 2026-12-16): TEST-12, new, on both clients, a record row.

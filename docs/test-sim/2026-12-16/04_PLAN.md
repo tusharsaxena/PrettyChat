@@ -50,4 +50,4 @@ neither a test mode nor a simulator), smoke ids TEST-11 and TEST-12, both writte
 | Fix | Status | Commit |
 |---|---|---|
 | TS-1 | done | `TS2-1: the preview report and the picker's eye through the console's fade, smoke TEST-11` |
-| TS-2 | pending | |
+| TS-2 | done | `TS2-2: record which link-slot PC-23 lines arrive plain, smoke TEST-12` |
