@@ -11,6 +11,8 @@ It runs under stock Lua 5.1 with no WoW client, loading the vendored library fil
 ```sh
 lua tests/run.lua          # run every suite (exits non-zero on failure)
 KA0S_KIT_CLIENT=forever lua tests/run.lua   # the same, under the kit's WoW Forever profile
+lua tests/run.lua --jobs auto   # sharded: every suite stands on its own (Retail)
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto   # and on WoW Forever
 lua tests/run.lua --list   # print the test-case inventory (runs nothing)
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # static analysis (config in .luacheckrc)
 ```
@@ -66,9 +68,17 @@ tests/
 
 What the mocks deliberately do *not* model is layout: they answer "which widget, seeded from what, wired to which schema path", never where anything lands on screen. Rendering, fonts, skinning, taint and live chat stay in the [smoke-test suite](./smoke-tests.md).
 
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs of the same runner, each with `--shard I/N`. Every shard loads every suite file, so whatever a suite publishes at load time is there, but it runs only its own contiguous slice of the suite list in `tests/run.lua`. `auto` picks N from the machine, so the slice boundaries move from one machine to the next, and **every suite has to stand on its own**: it may not lean on state an earlier suite left behind, and it must not leave behind state a later one would trip on. The kit's only hook is `afterSuite`; there is no before-suite hook.
+
+This suite needs no helper for it. `ctx.loadAddon()` builds a fresh, fully-booted, isolated instance on a fresh mock (see `loader.lua` above), and every suite builds its own, when its file loads or per case, rather than sharing one with another suite, so no setting, skin choice or frame crosses a suite boundary. Every shard loads the suite files in the same order, so what each file builds at load time is the same in every shard. A new suite keeps that shape: it builds what it reads, and never reads an instance or a global some earlier suite set up.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the number of entries in the suite list in `tests/run.lua` and I the suite's place in it (add `KA0S_KIT_CLIENT=forever` for the Forever profile). The gate's `--jobs auto` lines are what catch a new order dependency, but `auto` picks a different N under load, so a green `auto` run alone does not prove a suite stands on its own; the `--shard I/N` sweep does.
+
 ## The gate
 
-`lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua` and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` must all be green before any commit. The addon serves Retail and WoW Forever, so the suite gates under both kit profiles (clients-§6), and the kit's missing-globals suite checks the tracked source against both clients' API sets. Lint config is `.luacheckrc` (`std=lua51`; excludes `libs/`, `GlobalStrings/`, `tests/_kit/`, `docs/audits`, `docs/reviews`). The suites register named `test(name, fn)` cases; the `Tests` badge in the README badge row shows the pass/total.
+`lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua`, the same two with `--jobs auto` (see [Suite order and `--jobs`](#suite-order-and---jobs)) and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` must all be green before any commit. The addon serves Retail and WoW Forever, so the suite gates under both kit profiles (clients-§6), and the kit's missing-globals suite checks the tracked source against both clients' API sets. Lint config is `.luacheckrc` (`std=lua51`; excludes `libs/`, `GlobalStrings/`, `tests/_kit/`, `docs/audits`, `docs/reviews`). The suites register named `test(name, fn)` cases; the `Tests` badge in the README badge row shows the pass/total.
 
 Every commit also runs the seed validator's own tests: `python3 -m pytest -q tools/seeds` (standard-library `unittest` cases, no network), the fourth line of the root `CLAUDE.md` gate since SF-GATE-01 and of [validate-seeds.md](./validate-seeds.md)'s `## Gate`. They are not counted in the badge.
 
