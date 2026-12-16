@@ -11,6 +11,8 @@ It runs under stock Lua 5.1 with no WoW client, loading the vendored library fil
 ```sh
 lua tests/run.lua          # run every suite (exits non-zero on failure)
 KA0S_KIT_CLIENT=forever lua tests/run.lua   # the same, under the kit's WoW Forever profile
+lua tests/run.lua --jobs auto   # sharded: every suite stands on its own (Retail)
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto   # and on WoW Forever
 lua tests/run.lua --list   # print the test-case inventory (runs nothing)
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # static analysis (config in .luacheckrc)
 ```
@@ -57,7 +59,7 @@ tests/
   - **distinct `CreateFontString` / `CreateTexture` objects.** The base aliases them onto the frame itself — a divergence its own README documents as deliberate — and the debug console hangs three FontStrings off one title bar, so an aliased one would make `frame.debugToggle.text` read back the window *title*;
   - `Show()`/`Hide()` **fire** the OnShow/OnHide scripts and hooks; the base tracks visibility only, and every settings page builds its body on first show;
   - a **recording** `DEFAULT_CHAT_FRAME`; the base's stub frame answers `AddMessage` from its metatable and keeps nothing, which would silence every chat assertion in the suite;
-  - `AceAddon:NewAddon`, wrapped rather than replaced. Since kit revision 17 the wrapper calls the kit's own `NewAddon` with the name and the mixin list, so the kit names the object, registers it for every `GetAddon` call PrettyChat's own files make (`grep -rn 'GetAddon(' core modules settings`: eight files on 2026-11-06, `settings/OptionsSetup.lua` through the addon object), and embeds AceConsole, whose `RegisterChatCommand` records into `AceConsole.commands` and runs through `AceConsole:__slash`. The wrapper keeps one thing of its own: AceConsole's `Print` shape landing in this environment's chat frame, because the kit's mixin writes to the harness process's never-set `DEFAULT_CHAT_FRAME`, and a failed reclaim that printed nothing would let the reclaim cases read a stale `[PC]` line and pass;
+  - `AceAddon:NewAddon`, wrapped rather than replaced. Since kit revision 17 the wrapper calls the kit's own `NewAddon` with the name and the mixin list, so the kit names the object, registers it for every `GetAddon` call PrettyChat's own files make (`grep -rn 'GetAddon(' core modules settings`: nine files on 2026-12-16, `settings/OptionsSetup.lua` through the addon object), and embeds AceConsole, whose `RegisterChatCommand` records into `AceConsole.commands` and runs through `AceConsole:__slash`. The wrapper keeps one thing of its own: AceConsole's `Print` shape landing in this environment's chat frame, because the kit's mixin writes to the harness process's never-set `DEFAULT_CHAT_FRAME`, and a failed reclaim that printed nothing would let the reclaim cases read a stale `[PC]` line and pass;
   - `SettingsPanel = nil`, so the private category-tree walk takes its guarded fallback rather than "succeeding" against a stub that answers every method;
   - `C_AddOns` / `GetAddOnMetadata`, deliberately absent from the base so the `core/EnvSetup.lua` seam's library-absent fallback branch stays drivable;
   - `AceDBOptions-3.0`, `AceConfig-3.0` and `AceConfigDialog-3.0`, the Profiles page's libraries, which the base omits. The dialog **counts** its `Open` calls, which is how `tests/test_profiles.lua` tells a page that redrew from one that did not.
@@ -66,13 +68,21 @@ tests/
 
 What the mocks deliberately do *not* model is layout: they answer "which widget, seeded from what, wired to which schema path", never where anything lands on screen. Rendering, fonts, skinning, taint and live chat stay in the [smoke-test suite](./smoke-tests.md).
 
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs of the same runner, each with `--shard I/N`. Every shard loads every suite file, so whatever a suite publishes at load time is there, but it runs only its own contiguous slice of the suite list in `tests/run.lua`. `auto` picks N from the machine, so the slice boundaries move from one machine to the next, and **every suite has to stand on its own**: it may not lean on state an earlier suite left behind, and it must not leave behind state a later one would trip on. The kit's only hook is `afterSuite`; there is no before-suite hook.
+
+This suite needs no helper for it. `ctx.loadAddon()` builds a fresh, fully-booted, isolated instance on a fresh mock (see `loader.lua` above), and every suite builds its own, when its file loads or per case, rather than sharing one with another suite, so no setting, skin choice or frame crosses a suite boundary. Every shard loads the suite files in the same order, so what each file builds at load time is the same in every shard. A new suite keeps that shape: it builds what it reads, and never reads an instance or a global some earlier suite set up.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the number of entries in the suite list in `tests/run.lua` and I the suite's place in it (add `KA0S_KIT_CLIENT=forever` for the Forever profile). The gate's `--jobs auto` lines are what catch a new order dependency, but `auto` picks a different N under load, so a green `auto` run alone does not prove a suite stands on its own; the `--shard I/N` sweep does.
+
 ## The gate
 
-`lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua` and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` must all be green before any commit. The addon serves Retail and WoW Forever, so the suite gates under both kit profiles (clients-§6), and the kit's missing-globals suite checks the tracked source against both clients' API sets. Lint config is `.luacheckrc` (`std=lua51`; excludes `libs/`, `GlobalStrings/`, `tests/_kit/`, `docs/audits`, `docs/reviews`). The suites register named `test(name, fn)` cases; the `Tests` badge in the README badge row shows the pass/total.
+`lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua`, the same two with `--jobs auto` (see [Suite order and `--jobs`](#suite-order-and---jobs)) and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` must all be green before any commit. The addon serves Retail and WoW Forever, so the suite gates under both kit profiles (clients-§6), and the kit's missing-globals suite checks the tracked source against both clients' API sets. Lint config is `.luacheckrc` (`std=lua51`; excludes `libs/`, `GlobalStrings/`, `tests/_kit/`, `docs/audits`, `docs/reviews`). The suites register named `test(name, fn)` cases; the `Tests` badge in the README badge row shows the pass/total.
 
 Every commit also runs the seed validator's own tests: `python3 -m pytest -q tools/seeds` (standard-library `unittest` cases, no network), the fourth line of the root `CLAUDE.md` gate since SF-GATE-01 and of [validate-seeds.md](./validate-seeds.md)'s `## Gate`. They are not counted in the badge.
 
-**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure covers 74 files as measured on 2026-12-09 (luacheck's own `in N files` total) rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
+**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure covers 76 files as measured on 2026-12-16 (luacheck's own `in N files` total) rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
 
 ```sh
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck . --formatter plain | tail -1     # and read the file count it reports
@@ -268,7 +278,11 @@ console cases switch to `W.FadeMode("live")`, step the ramp with `W.FadeStep(sec
 back with an explicit `W.FadeMode(nil)` and `W.FadeFinish()`. They assert the end states: a fade-out that reads
 closed from its start and hides only after the configured time with the resting alpha put back, a fade-in to
 full strength, a show during a fade-out that reverses it, and the switch off or a 0 s duration acting at once.
-Each case names what turns it red.
+Two more put the one-shot previews on the fade's path (TS-1 of `docs/test-sim/2026-12-16/`): a report
+(`PrettyChat:TestToConsole`, the act behind `/pc test`, Test messages and Test this category) asked for during
+the fade-out turns it round and its lines land in the console at full strength, and the skin picker's eye
+(`NS.SkinPreview`) reads the console closed from the start of a fade-out, then its `enter` reverses the fade
+without writing the sample a second time. Each case names what turns it red.
 
 ### `tests/test_disabled.lua` — the stand-down conformance suite
 

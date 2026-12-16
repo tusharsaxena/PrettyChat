@@ -29,7 +29,7 @@ Every library the addon uses is **vendored and committed** under `libs/` and lis
 - `AceConfig-3.0` (with its `AceConfigRegistry-3.0`, `AceConfigCmd-3.0` and `AceConfigDialog-3.0`
   parts) and `AceDBOptions-3.0` serve the **Profiles page** and nothing else (`options-ui-§3`,
   `settings/Profiles.lua`). They are the same Ace3 release as the rest of the Ace libraries here
-  (AceConfig-3.0 minor 3, AceDBOptions-3.0 minor 15). `settings/Profiles.lua` resolves all four it
+  (AceConfig-3.0 minor 3, AceDBOptions-3.0 minor 17). `settings/Profiles.lua` resolves all four it
   needs with `LibStub(…, true)`, so an install missing any of them loses that page and nothing else.
   Ace3: WoWUIDev/Ace3@ac3d1225 (untagged master; LibKa0s#76).
 - The broker pair is the **launcher's** (`launcher-§1`), not LibKa0s's: `core/LauncherSetup.lua`
