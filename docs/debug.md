@@ -48,7 +48,8 @@ Since LibKa0s v1.134.0 (DebugLog minor 25) the console fades in when it opens an
 the library's fader, and its copy window does the same. Escape still closes either at once. The console's
 `IsShown` is the logical state: a console fading out already reads closed, so the General page's **Debug
 console** checkbox clears the moment you close the window, and a second `/pc debug` during the fade-out
-brings it back.
+brings it back. A report (`/pc test`, **Test messages**, **Test this category**) and the skin picker's eye
+open the console through the same fade, and one asked for during a fade-out turns it round.
 
 On an install without LibKa0s the flag still works and `on` / `off` still confirm. The window is gone,
 and the stub says so once per entry point.

@@ -7,7 +7,9 @@
 -- defaults/Profile.lua, and W.RegisterFade(addonName, ...) pointed at the same table, so the
 -- library-built windows it shows (the debug console and its copy window) follow the player's
 -- choice. The cases drive the console through the kit's fade modes: "instant" (the kit's default
--- headless) for end states, "live" with W.FadeStep for a fade under way.
+-- headless) for end states, "live" with W.FadeStep for a fade under way. The last two cases (TS-1 of
+-- docs/test-sim/2026-12-16/) put the one-shot previews on that path: a report (TestToConsole)
+-- asked for mid fade-out, and the skin picker's eye (NS.SkinPreview) reading and reversing one.
 --
 -- Every case builds its own instance (tests/loader.lua), so no case inherits another's profile.
 
@@ -194,5 +196,58 @@ test("Window tab: with the fade off, or at 0 s, the console hides at once", func
         inst.NS.DebugLog:Show()
         t.eq(W.FadeIsFading(f), nil, "0 s shows at once")
         t.eq(W.FaderOf(f):Alpha(), 1)
+    end)
+end)
+
+-- ── the one-shot previews reach the console through the fader (TS2-1) ────────────────────────
+
+test("Window tab: a report asked for during the console's fade-out reverses it and lands its lines", function()
+    -- red under: a report reveal that reads the frame's physical IsShown (the console is still on
+    -- screen mid fade-out, so the Show is skipped and the fade-out hides the report), or a
+    -- TestToConsole that writes the report somewhere other than the console.
+    local inst, W = live()
+    local f = consoleFrame(inst)
+    withMode(W, "live", function()
+        inst.NS.DebugLog:Hide()
+        W.FadeStep(0.1)
+        t.eq(W.FadeIsFading(f), "out", "the console is fading out")
+        inst.addon:TestToConsole({ kind = "category", value = "Loot" })
+        t.eq(W.FadeIsFading(f), "in", "the report turns the fade round")
+        t.truthy(inst.NS.DebugLog:IsShown(), "the console reads open")
+        W.FadeStep(1)
+        t.truthy(f:IsShown(), "still on screen once the fade ends")
+        t.eq(W.FaderOf(f):Alpha(), 1, "at full strength")
+        t.truthy(inst.NS.DebugLog:FindLine("Category: Loot"), "the report's lines landed in the console")
+    end)
+end)
+
+test("Window tab: the picker's eye reads the console closed mid fade-out, and its enter reverses without a second sample", function()
+    -- red under: the eye's state read from the frame (it would answer open while the console
+    -- fades out, so the eye stays lit over a closing console), or an enter that re-samples a
+    -- console this showing already filled.
+    local inst, W = live()
+    local NS = inst.NS
+    NS.HideSkinPicker()
+    NS.DebugLog:Hide()
+    NS.DebugLog:Clear()
+    local eye = NS.SkinPreview
+    eye.enter()
+    t.truthy(eye.isActive(), "the enter opened the console")
+    t.truthy(NS.DebugLog:FindLine("sample of every format string"), "with the sample")
+    local f = NS.DebugLog._frameForTest
+    t.truthy(f ~= nil, "the console built no frame")
+    local lines = NS.DebugLog:BufferSize()
+    withMode(W, "live", function()
+        eye.exit()
+        t.falsy(eye.isActive(), "the eye reads off from the start of the fade-out")
+        t.falsy(eye.isShown(), "and the console not shown")
+        t.truthy(f:IsShown(), "while the frame is still on screen")
+        W.FadeStep(0.1)
+        eye.enter()
+        t.eq(W.FadeIsFading(f), "in", "the enter turns the fade round")
+        t.truthy(eye.isActive(), "the eye reads on")
+        W.FadeStep(1)
+        t.eq(W.FaderOf(f):Alpha(), 1, "back at full strength")
+        t.eq(NS.DebugLog:BufferSize(), lines, "the sample was not written twice")
     end)
 end)

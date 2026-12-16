@@ -268,7 +268,11 @@ console cases switch to `W.FadeMode("live")`, step the ramp with `W.FadeStep(sec
 back with an explicit `W.FadeMode(nil)` and `W.FadeFinish()`. They assert the end states: a fade-out that reads
 closed from its start and hides only after the configured time with the resting alpha put back, a fade-in to
 full strength, a show during a fade-out that reverses it, and the switch off or a 0 s duration acting at once.
-Each case names what turns it red.
+Two more put the one-shot previews on the fade's path (TS-1 of `docs/test-sim/2026-12-16/`): a report
+(`PrettyChat:TestToConsole`, the act behind `/pc test`, Test messages and Test this category) asked for during
+the fade-out turns it round and its lines land in the console at full strength, and the skin picker's eye
+(`NS.SkinPreview`) reads the console closed from the start of a fade-out, then its `enter` reverses the fade
+without writing the sample a second time. Each case names what turns it red.
 
 ### `tests/test_disabled.lua` — the stand-down conformance suite
 
