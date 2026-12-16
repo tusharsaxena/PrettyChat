@@ -222,7 +222,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   console · Minimap button* on one line (the frameless packing, LibKa0s v1.77.0), then **Test messages** · **Reset all settings** on one row with Test messages on the
   left. The paired controls sit at a true 50/50, and nothing but the strip is above them. **Fail:** no
   strip; a tab named `General`; Test messages or Reset missing; the button reading a bare **Test**; Test messages and Reset on separate rows; the Skin tab
-  missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab; by FF-2, 2026-12-15: the Window tab.) Result:
+  missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab; by FF-2, 2026-12-15: the Window tab.) Result: pass (owner-marked 2026-12-16)
 - **PANEL-8. The Categories tab strip.** Open Categories → eight tabs in the order Loot, Currency,
   Money, Reputation, Experience, Honor, Tradeskill, Misc (the order `/pc list` and `/pc test` print).
   The selected tab reads as attached to the page and does not highlight on hover; the others do. Click
@@ -251,7 +251,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   panel** unticked → still orange. Hover *Enable Loot* → its tooltip ends "Needs Enable PrettyChat (General
   > Master controls)."; hover the editor's *Rewrite this message* → "Needs Enable Loot."; hover *New* →
   "Needs Rewrite this message.". **Fail:** a line while both gates are open, a gray line, two lines, a
-  combat mode worded as off, or a line that needs a tab click to appear. Result:
+  combat mode worded as off, or a line that needs a tab click to appear. Result: pass (owner-marked 2026-12-16)
 - **PANEL-11. The string list.** Categories ▸ Loot → below *Enable Loot*, a bordered two-pane box
   (AceGUI's `TreeGroup`, as in any AceConfig window). The 200px left pane lists 17 entries by friendly
   name in the curated order PANEL-23 spells out, and the selected one carries a highlight bar. The right pane holds one editor
@@ -352,7 +352,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   profile whose visibility is **Only out of combat**, then open Categories → that profile's line. Showing
   the debug console with `/pc debug` and closing it with its × while Categories is open redraws nothing (the selected string and the list's
   scroll stay put). **Fail:** a line that is stale until a tab click or `/reload`, a Lua error, or the
-  page jumping back to the first string after a write that moved no gate. Result:
+  page jumping back to the first string after a write that moved no gate. Result: pass (owner-marked 2026-12-16)
 - **PANEL-28. A disabled category's tab is grayed (PC-21, issue #21).** On both clients, open Categories ▸ Loot
   with every category on → all eight tabs read plain. Select the second string in the list, then uncheck
   **Enable Loot** → the Loot tab's label grays at once, Loot stays the selected tab (raised and brighter than
@@ -362,7 +362,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   `/pc set Misc.enabled false`, then open Categories → Misc is gray on first sight. Switch to a skin other
   than Ka0s Default and back: the grayed tab stays gray under each. Editing a format or toggling **Rewrite
   this message** redraws nothing (the list's scroll stays put). **Fail:** a tab that stays plain until a tab
-  click or `/reload`, a selected disabled tab that looks unselected, tabs shifting width, or a Lua error. Result:
+  click or `/reload`, a selected disabled tab that looks unselected, tabs shifting width, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **PANEL-29. Test this category beside Enable (PC-22, issue #22).** On both clients, open Categories ▸ Loot →
   the first line holds *Enable Loot* in the left half and a **Test this category** button in the right half,
   on one line, with the button's right edge clear of the scroll bar. Walk every tab → *Enable Reputation* and
@@ -375,7 +375,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   grays; `/pc enable` → it is live again. Switch to a skin other than Ka0s Default → the button wears the
   skin like *Reset message* below it. **Fail:** the button on a line of its own, a clipped label or button,
   a report for another category or for all of them, a button grayed while only the category is off, or a
-  Lua error. Result:
+  Lua error. Result: pass (owner-marked 2026-12-16)
 - **PANEL-30. The Window tab (FF-2, LibKa0s#98).** On both clients, open General → the strip reads
   **Master controls**, **Window**, **Skin**, in that order. Click **Window** → three rows: *Fade windows and
   displays* (ticked), *Fade-in duration (s)* and *Fade-out duration (s)*, each slider at 0.2, running 0 to 1 in
@@ -385,7 +385,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   page → the new profile's values show; switch back. Header **Defaults** on General, or *Reset all settings*,
   accepted → all three back to on, 0.2, 0.2. **Fail:** the tab missing or out of order, a row missing or worded
   differently, sliders that stay live while the fade is off, a value lost on `/reload`, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## PROFILE
 
@@ -544,7 +544,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   (`Tradeskill | Recipe | + …`) and, on Retail, make a profession discovery (`Tradeskill | Discovery | + …`).
   Categories ▸ Tradeskill lists the old eight and then *Skill Up*, *Skill Up (Alternate)*, *Skill Gained*,
   *Recipe Learned*, *Recipe Discovered*; hovering the Tradeskill tab names skill-ups and recipes. **Fail:**
-  the stock sentence with every Tradeskill switch on, a raw placeholder, or a Lua error. Result:
+  the stock sentence with every Tradeskill switch on, a raw placeholder, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **OVR-12. Exploration, learning and collection lines on Misc (PC-23, issue #23).** Discover a new
   subzone that gives no XP (or at max level) → `Discovery | <zone>`; learn a spell, ability or passive from
   a trainer or a level-up → `Learned | Spell | + …` (or *Ability*, *Passive*), one line per spell, never
@@ -555,7 +555,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   client's strings but those systems may never fire them; that is not a failure. Categories ▸ Misc lists
   *Quest Reward XP*, *Zone Explored XP*, *Zone Explored*, the three *Learned* rows and the six *Collected*
   rows; hovering the Misc tab names them. **Fail:** a stock sentence with Misc on, a raw placeholder, a
-  line that wraps where the stock one did not, or a Lua error. Result:
+  line that wraps where the stock one did not, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## TEST
 
@@ -615,14 +615,14 @@ Find the cause before changing anything; a fix that only makes the check pass is
   **Reset message**. Then, for each other new line you meet live (a spell, ability, recipe, discovery,
   mount, pet, toy, heirloom, appearance or campsite), record here whether its name arrived in a link's own
   color or as plain text in the format's color. **Fail:** the Preview's slot color and the live line's
-  disagree, or a Lua error. Result:
+  disagree, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **TEST-10. The category-off line under a filter and while stood down (TS-3 of
   `docs/test-sim/2026-12-14/`).** Untick *Enable Loot*, then `/pc test formatstring LOOT_ITEM_SELF` → the
   console shows the Loot header, the line "(Enable Loot is off — these formats aren't being applied to live
   chat)" under it, and the one `LOOT_ITEM_SELF` block. Then `/pc disable` and press General ▸ **Test
   messages** → the report's second line is the stood-down line "(addon is currently disabled — …)", and the
   Loot block further down opens with its category-off line. `/pc enable` and tick *Enable Loot* again.
-  **Fail:** a missing line, the two lines in the other order, or a Lua error. Result:
+  **Fail:** a missing line, the two lines in the other order, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## RESET
 
@@ -884,21 +884,21 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   console fades in over about a second, to full strength; `/pc debug` → it fades out over about a second, then
   is gone, and the General page's *Debug console* box clears the moment the fade-out starts. Put both back to
   0.2 → the fades are short again. **Fail:** a console that appears or vanishes at once with the fade on, one
-  that stays faint, or a Lua error. Result:
+  that stays faint, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **DIAG-30. A second press during the fade-out reverses it (FF-2).** With both durations at 1, open the
   console, then `/pc debug` twice in quick succession (or untick and tick *Debug console*) → the fade-out
   turns round partway and the console comes back to full strength, never hiding; the checkbox ends ticked.
-  **Fail:** the console hides anyway, flickers to invisible and back, or ends faint. Result:
+  **Fail:** the console hides anyway, flickers to invisible and back, or ends faint. Result: pass (owner-marked 2026-12-16)
 - **DIAG-31. 0 s means at once (FF-2).** Set both durations to 0 → `/pc debug` shows the console at once and
   `/pc debug` hides it at once, with no fade either way. Put both back to 0.2. **Fail:** any fade at 0, or a Lua
-  error. Result:
+  error. Result: pass (owner-marked 2026-12-16)
 - **DIAG-32. The fade off (FF-2).** Untick *Fade windows and displays* → the console and its Copy window show
   and hide at once, whatever the sliders say. Tick it → they fade again. **Fail:** a fade while the setting is
-  off, or none once it is back on. Result:
+  off, or none once it is back on. Result: pass (owner-marked 2026-12-16)
 - **DIAG-33. The console's copy window follows the setting (FF-2).** With the fade on and both durations at
   1, open the console and press its Copy button → the copy window fades in over about a second; close it with
   its x → it fades out. Escape closes it at once. **Fail:** no fade on the copy window while the console fades,
-  or a Lua error. Result:
+  or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## DEGRADED
 
@@ -1008,7 +1008,7 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   (PC-20: the notice is drawn only then), open Categories → the gate notice
   stands one row gap off *Enable Loot*, as before (now `TextRow`'s `gapBelow`). `/pc test` and `/pc debug` behave as
   before. **Fail:** a Lua error, a blank control where a mark should be, or the footnote sitting flush on the checkbox.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **RV-130. A clean load on LibKa0s v1.130.0 (2026-12-09 addon polish, P4).** `/reload` with PrettyChat enabled → no
   Lua error naming a file under `libs/LibKa0s/`. Open `/pc config` → General (Master controls and the Skin tab), then
   Categories and each of its eight tabs, then Profiles → no Lua error report on any page: the flow engine (OptionsFlow
@@ -1025,7 +1025,7 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   (SkinEUI moved). `/pc test` → the console report shows the green placeholder word in every `%s`, never your
   character's name or realm. **Fail:** a Lua error, a blank control where a mark should be, or your character's name
   in the `/pc test` report.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **RV-133. A clean load on LibKa0s v1.133.0, and the console folds (2026-12-13 issue batch, RV133-PC).** `/reload`
   with PrettyChat enabled → no Lua error naming a file under `libs/LibKa0s/`, on Retail and on WoW Forever. `/pc debug`
   → the console's title bar reads, left to right, Copy, Clear, the minimize mark, the gear and the close x, and the
@@ -1037,7 +1037,7 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   no minimize mark (a companion, carved out). DebugLogWindow is the one file that moved (minor 6, LK-139); PrettyChat
   passes nothing for the mark and builds no titled window of its own. **Fail:** a Lua error, a blank square or a bare
   glyph for the mark, the title bar jumping on the first click, or a lost height.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **RV-134. A clean load on LibKa0s v1.134.0, and the console fades (fade and folded marker run, FF-1).** `/reload`
   with PrettyChat enabled → no Lua error naming a file under `libs/LibKa0s/`, on Retail and on WoW Forever. `/pc debug`
   → the console fades in over about a fifth of a second rather than appearing at once; `/pc debug` again → it fades
@@ -1045,14 +1045,14 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   Escape on either window still closes it at once. The console's fold (RV-133) still works. DebugLog (minor 25) and
   the copy window (WidgetsCopyWindow minor 9) moved; PrettyChat routes nothing of its own here. **Fail:** a Lua error,
   a window that never appears or never goes, or one left on screen at partial strength.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **RV-135. A clean load on LibKa0s v1.135.0, and the console's grip is unchanged (owner feedback round 8b, R8B-RV1).**
   `/reload` with PrettyChat enabled → no Lua error naming a file under `libs/LibKa0s/`, on Retail and on WoW Forever.
   `/pc debug` → the console's bottom-right resize grip shows and drags the window bigger and smaller as before; fold and
   expand it → the grip comes back. The console has no lock, so v1.135.0's locked-grip rule (Core minor 22) does not
   reach it, and PrettyChat builds no resizable window of its own. Core (22), Widgets (33), WidgetsHeader (7) and
   OptionsComposeMaster (4) moved. **Fail:** a Lua error, a missing grip, or a grip that no longer resizes.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## SKIN
 
@@ -1417,11 +1417,11 @@ for); honor if the character can reach it.
   left open after Apply. Result: pass (owner-marked 2026-12-10)
 - **FOREVER-17. A First Aid skill-up (PC-23, issue #23).** On Forever, train First Aid and make a bandage
   until the skill rises → `Tradeskill | Skill Up | First Aid | <rank>` in chat, with no Lua error, and
-  OVR-11's key check recorded for this client. Result:
+  OVR-11's key check recorded for this client. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-18. A skill name previews as plain text (TS-1 of `docs/test-sim/2026-12-14/`).** TEST-9 on
   this client, with First Aid as the skill → the same orange `Sample` in the Preview, the same green after
   the New edit, and the live skill-up line agrees with the Preview. Record the other new lines met live as
-  TEST-9 does. **Fail:** as TEST-9. Result:
+  TEST-9 does. **Fail:** as TEST-9. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-19. The Categories gate notice (TS-2 of `docs/test-sim/2026-12-14/`).** On Forever with the
   **WoW Forever** skin, open Categories with *Enable PrettyChat* on and *General visibility* **Always** → no
   line above the category's Enable. Untick *Enable PrettyChat* → the Enable line, in the skin's warning
@@ -1429,9 +1429,9 @@ for); honor if the character can reach it.
   combat** and **Only out of combat** in turn → each one's line, as PANEL-10 words them; back to **Always**
   → gone. With Categories open, `/pc set General.visibility never` → the line appears without a click;
   `/pc set General.visibility always` → it goes. **Fail:** a missing or stale line, a color that does not
-  read as a warning on the WoW Forever skin, or a Lua error. Result:
+  read as a warning on the WoW Forever skin, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **FOREVER-20. The Window tab and the console's fade (FF-2, LibKa0s#98).** On Forever, PANEL-30, then
-  DIAG-29 to DIAG-33, on this client and the WoW Forever skin. **Fail:** as those checks. Result:
+  DIAG-29 to DIAG-33, on this client and the WoW Forever skin. **Fail:** as those checks. Result: pass (owner-marked 2026-12-16)
 
 ## Non-English client
 
