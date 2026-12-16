@@ -57,7 +57,7 @@ installed, at runtime or at build time.
 ## 2. Development — the contributor toolchain
 
 This is the set you need to run the gate (`lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua`,
-`~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` and `python3 -m pytest -q tools/seeds`) and the complexity
+the same two with `--jobs auto`, `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` and `python3 -m pytest -q tools/seeds`) and the complexity
 report. Install all of it; it is small.
 
 ### Lua 5.1 — a hard version requirement, not a preference
@@ -77,7 +77,7 @@ ahead of it. Do not "upgrade" to make the version banner look modern.
 | | |
 |---|---|
 | **Version** | **Any recent.** Verified here with 1.2.0; the config uses nothing version-specific, so pinning would be false precision. |
-| **Why** | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` is one of the four green-gate commands (`CLAUDE.md`, "Green gate before every commit"; `docs/testing.md`, "The gate"). Its configuration is `.luacheckrc` (`std = "lua51"`, with `libs/`, `GlobalStrings/`, the vendored `tests/_kit/` and the frozen `docs/audits/`, `docs/reviews/` bundles excluded; the rest of `tests/` is in lint scope). |
+| **Why** | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` is one of the six green-gate commands (`CLAUDE.md`, "Green gate before every commit"; `docs/testing.md`, "The gate"). Its configuration is `.luacheckrc` (`std = "lua51"`, with `libs/`, `GlobalStrings/`, the vendored `tests/_kit/` and the frozen `docs/audits/`, `docs/reviews/` bundles excluded; the rest of `tests/` is in lint scope). |
 | **Install** | `sudo apt install -y lua5.1 luarocks && sudo luarocks install luacheck` |
 | **Verify** | `luacheck --version` |
 
@@ -147,6 +147,9 @@ dates for you. It does not make the addon non-compliant, and it is never a commi
 
 - **A WoW client** is not needed for the headless suite; it is needed only for the manual
   [smoke tests](./docs/smoke-tests.md).
+- **`nproc`** (coreutils) is optional: `--jobs auto` asks it how many shards to run
+  (`tests/_kit/framework.lua`'s `cpuCount`, falling back to `sysctl -n hw.ncpu`). Without either,
+  `auto` runs one shard, which is still a valid gate run.
 - **The sibling `../LibKa0s` checkout** is not a dependency — the library is vendored and committed.
   It is needed only to *re-vendor* or to run the vendor-sync diffs above; without it those checks
   skip.
@@ -205,17 +208,19 @@ install locally to package this addon.
 
 ## 4. Am I set up correctly?
 
-Run these from the repo root. All five should be green.
+Run these from the repo root. All seven should be green.
 
 ```sh
 lua tests/run.lua                                     # headless suite — exits non-zero on failure
 KA0S_KIT_CLIENT=forever lua tests/run.lua             # the same suite under the Forever kit profile
+lua tests/run.lua --jobs auto                         # sharded across child runs, Retail — same counts as the serial run
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto  # and sharded under the Forever profile
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # lint (config: .luacheckrc)
 python3 -m pytest -q tools/seeds                      # the seed validator's own tests, no network
 bash tests/_kit/run-automated-tests.sh --suite complexity   # sighted complexity report (automated-tests-§3)
 ```
 
-The first four are the **commit gate**; the fifth is a **release** checkpoint and never gates a
+The first six are the **commit gate**; the seventh is a **release** checkpoint and never gates a
 commit. What each one covers, and how to read its output, is in
 [`docs/testing.md`](./docs/testing.md).
 
