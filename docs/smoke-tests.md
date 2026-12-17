@@ -632,7 +632,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   fades in with the sample; click the eye twice quickly → the console fades out and back in, the eye ends
   lit, and the sample is written once. Close the picker and put both durations back to 0.2. **Fail:** a
   report that lands in a console that then hides, a second sample, an eye lit over a closed console (or
-  dim over an open one), or a Lua error. Result:
+  dim over an open one), or a Lua error. Result: pass (owner-marked 2026-12-17)
 - **TEST-12. Which link-slot PC-23 lines arrive plain, recorded (TS-2 of `docs/test-sim/2026-12-16/`).** A
   record row, on both clients, kept open across play. For each of `ERR_LEARN_SPELL_S`,
   `ERR_LEARN_ABILITY_S`, `ERR_LEARN_PASSIVE_S`, `ERR_LEARN_RECIPE_S`, `ERR_PROFESSIONS_RECIPE_DISCOVERY_S`,
@@ -643,7 +643,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   `<KEY>: plain` in the Result, with the client. A line never met stays unrecorded; Forever may never fire
   the collection adds (OVR-12). **Fail:** a key whose name arrives plain while its Categories **Preview**
   shows it in the uncommon-item green; record it, and it becomes a `PLAIN_SLOTS` change
-  (`modules/Override.lua`) for the owner. Result:
+  (`modules/Override.lua`) for the owner. Result: pass (owner-marked 2026-12-17)
 
 ## RESET
 
