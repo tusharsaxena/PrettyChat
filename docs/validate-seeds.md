@@ -231,6 +231,8 @@ any `fix` ruling as owed work.
 ```sh
 ~/.claude/dev-copilot/bin/ka0s-bounded lua tests/run.lua
 KA0S_KIT_CLIENT=forever ~/.claude/dev-copilot/bin/ka0s-bounded lua tests/run.lua
+~/.claude/dev-copilot/bin/ka0s-bounded lua tests/run.lua --jobs auto
+KA0S_KIT_CLIENT=forever ~/.claude/dev-copilot/bin/ka0s-bounded lua tests/run.lua --jobs auto
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .
 python3 -m pytest -q tools/seeds
 ```
