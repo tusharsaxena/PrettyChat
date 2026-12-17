@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261217-221938`](20261217-221938/) | `6ecdcf1` | clean | 2.0.0 → 2.1.0 | 0/0 | 76 | 770/1/771 | skip | 63308 | 1780 | 7.3 | 2.1 | 15 | 0 | **green** |
 | [`20261210-234155`](20261210-234155/) | `13ccad1` | clean | 1.7.0 → 2.0.0 | 0/0 | 74 | 736/1/737 | skip | 62490 | 1711 | 7.2 | 2.1 | 15 | 0 | **green** |
 | [`20261209-185017`](20261209-185017/) | `7168d35` | clean | 1.7.0 | 0/0 | 74 | 736/1/737 | skip | 62490 | 1711 | 7.2 | 2.1 | 15 | 0 | **green** |
 | [`20261104-042351`](20261104-042351/) | `f092704` | clean | 1.7.0 | 0/0 | 70 | 690/1/691 | skip | 59910 | 1604 | 7.2 | 2.1 | 15 | 0 | **green** |
@@ -61,18 +62,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**737 cases** — 736 passed, 0 failed, 1 skipped. The generated inventory
-[`20261210-234155/test-cases.md`](20261210-234155/test-cases.md) is the authority on which cases existed at this run;
+**771 cases** — 770 passed, 0 failed, 1 skipped. The generated inventory
+[`20261217-221938/test-cases.md`](20261217-221938/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Unchanged from the previous run at 737 cases.
+Moved **737 → 771** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 74 files** (`luacheck .`).
+**0 warnings / 0 errors over 76 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `Libs`, `libs`, `GlobalStrings`, `docs/audits`, `docs/reviews`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -89,8 +90,8 @@ combat path for one to measure, not because the question was never asked.
 
 ## Complexity watch list
 
-Current as of [`20261210-234155`](20261210-234155/) — **this run's measurement, not its diff.** Max CCN **15** across 1711
-functions, **0** of them warned on; 0 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261217-221938`](20261217-221938/) — **this run's measurement, not its diff.** Max CCN **15** across 1780
+functions, **0** of them warned on; 2 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -109,8 +110,8 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-
-None.
+| 1000–1500 (on notice) | `settings/Panel.lua` | 1059 | **Newly crossed (2.1.0 release run); Accepted.** 956 at the 2.0.0 release run, 1059 now: the Categories page work, the gate notice (PC-20), the muted tabs (PC-21), the Test this category button (PC-22) and the plain-slot preview (TS-1). Seam: the Categories page (`buildStringRow` to `buildCategoriesBody`, about 610 lines) lifts out whole into a sibling, leaving the General page and the landing here. Re-check trigger 1150. |
+| 1000–1500 (on notice) | `tests/test_panel_categories.lua` | 1076 | **Newly crossed (2.1.0 release run); Accepted.** 785 at the 2.0.0 release run, 1076 now: case growth rather than tangle, the cases for PC-20 to PC-23 and TS-1. Seam: the per-string editor cases lift out into a sibling suite along the file's own section boundary, the split that made this file out of `tests/test_panel.lua`. Re-check trigger 1150. |
 
 Left out as generated non-shipping data (`layout-§1`'s second carve-out, declared in
 `Kit.layoutCap.exempt` in `tests/run.lua`, the set the cap gate reads): `GlobalStrings/GlobalStrings.lua`.
