@@ -67,11 +67,27 @@ end
 -- addon's feature: no stand-down of one addon may take it down. Excluded by IDENTITY, the frame the
 -- library publishes as `__euiEventFrame`, so a registration this addon makes on a frame of its own
 -- is still counted, ADDON_LOADED or not.
+--
+-- LibKa0s v1.137.0 adds two more of the same kind, each one frame for every copy on the client and
+-- each excluded by the identity its library publishes: LibKa0s-ForeverDB-1.0's load scheduler frame
+-- (`__loadFrame`, made at file load, PLAYER_ENTERING_WORLD), and LibKa0s-Stepper-1.0's idle queue
+-- and combat frames (`__idleFrame`, `__combatFrame`, made on a first job). PrettyChat reads no
+-- ForeverDB and queues no job; neither is its feature, and its stand-down may not take them down.
+local LIBRARY_FRAMES = {
+    { "LibKa0s-Skin-1.0",      "__euiEventFrame" },
+    { "LibKa0s-ForeverDB-1.0", "__loadFrame" },
+    { "LibKa0s-Stepper-1.0",   "__idleFrame" },
+    { "LibKa0s-Stepper-1.0",   "__combatFrame" },
+}
 local function libraryTargets(env)
     local out = {}
     local ls = env.LibStub
-    local skin = type(ls) == "table" and ls.GetLibrary and ls:GetLibrary("LibKa0s-Skin-1.0", true)
-    if skin and skin.__euiEventFrame then out[skin.__euiEventFrame] = true end
+    if type(ls) ~= "table" or not ls.GetLibrary then return out end
+    for _, row in ipairs(LIBRARY_FRAMES) do
+        local lib = ls:GetLibrary(row[1], true)
+        local frame = lib and lib[row[2]]
+        if frame then out[frame] = true end
+    end
     return out
 end
 

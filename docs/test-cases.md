@@ -932,6 +932,12 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -987,5 +993,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **770** |
+| **Total** | **773** |

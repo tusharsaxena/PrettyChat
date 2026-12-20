@@ -28,7 +28,7 @@ works.
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 33 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
-| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged |
+| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135, RV-137 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged; v1.137.0: a clean load, the settings pages and the console's reports unchanged |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
 | FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade; TEST-11 and TEST-12 are written for both clients and run here as well |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
@@ -1074,6 +1074,15 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   reach it, and PrettyChat builds no resizable window of its own. Core (22), Widgets (33), WidgetsHeader (7) and
   OptionsComposeMaster (4) moved. **Fail:** a Lua error, a missing grip, or a grip that no longer resizes.
   Result: pass (owner-marked 2026-12-16)
+- **RV-137. A clean load on LibKa0s v1.137.0, and the settings pages and the console's reports are unchanged (perf,
+  loads and windows run, PL-RV-PrettyChat).** `/reload` with PrettyChat enabled → no Lua error naming a file under
+  `libs/LibKa0s/`, on Retail and on WoW Forever. `/pc config` → every settings page opens and its tabs switch as
+  before; change the skin from the Skin tab → the open page repaints in the new skin. `/pc diagnostics` → the whole
+  report lands in the debug console with one chat pointer, as before. v1.137.0 adds the stepper, the ForeverDB load
+  scheduler, the open timer and the search box, none adopted yet (that is PL-R-PrettyChat); Options (42),
+  OptionsTabbed (4), Skin (20), Widgets (34) and DebugLog (26) moved. **Fail:** a Lua error, a page or tab that does
+  not draw, a page left in the old skin, or a report cut short.
+  Result:
 
 ## SKIN
 
@@ -1592,3 +1601,5 @@ Owed from owner feedback round 8b's re-vendor (Ka0sAddonsCommonTasks `docs/2026-
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-16/`, TS-1, 2026-12-16): TEST-11, new, on both clients.
 
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-16/`, TS-2, 2026-12-16): TEST-12, new, on both clients, a record row.
+
+Owed from the perf, loads and windows run's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-RV-PrettyChat, LibKa0s v1.137.0, 2026-12-20): RV-137, new.

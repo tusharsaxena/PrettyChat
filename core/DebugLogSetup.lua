@@ -124,6 +124,18 @@ if not lib then
         -- shape anti-pattern #64 punishes, and it is the shape a future caller would copy.
         MakeCloseButton = function(_parent, _onClick, _addonName) return nil end,
         SessionSummary  = sessionSummary,
+        -- The stepped report and the open timer (DebugLog 26, DebugLogDiagnostics 18,
+        -- DebugLogTiming 1; LibKa0s v1.137.0). The library-absent report goes to chat in one
+        -- go, so nothing is ever left to cancel; a timer times nothing and writes no line, and
+        -- there are no counts to keep, report or watch.
+        CancelReport    = function() return 0 end,
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         SetEnabled      = function(_, on)
             on = not not on
             if NS.State then NS.State.debug = on end
