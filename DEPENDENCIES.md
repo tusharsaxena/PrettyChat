@@ -38,6 +38,11 @@ Every library the addon uses is **vendored and committed** under `libs/` and lis
   at `Register` time and degrades by name, so an install missing either one loads and says so
   rather than raising.
 
+**Large data: none.** PrettyChat loads no LoadOnDemand addon and reads neither ForeverDB nor QuestieDB
+(`performance-§14`); the 3.7 MB `GlobalStrings/` dump is a build artifact the TOC does not load and the
+package does not ship ([docs/global-strings.md](docs/global-strings.md)). The kit's
+`test_foreverdb_loads` gate runs in the suite and passes by finding no load.
+
 The TOC's `## OptionalDeps: Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, EllesmereUI` is a **load-order
 hint**, not an install requirement: if a standalone Ace3 is present it loads first, and if it is not,
 the vendored copies serve. There is no `## Dependencies` line, and there is nothing for a player to

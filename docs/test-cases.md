@@ -547,12 +547,13 @@ Total.
 - disabled: the gate LIFTS the moment the addon is enabled again
 - disabled: the panel's Test button is NOT gated -- the refusal is the dispatcher's
 
-### test_disabled.lua (18)
+### test_disabled.lua (19)
 
 - disabled/1: the enabled baseline registers something for the stand-down to remove
 - disabled/3: every registration is UNREGISTERED, not gated
 - disabled/4: no timer, ticker or OnUpdate is left armed
 - disabled/4b: the skin notice's combat retry is canceled at stand-down (PCS-1)
+- disabled/4c: a Test report and the eye's sample still filling are canceled at stand-down
 - disabled/5: nothing is drawn — and for THIS addon that is the globals
 - disabled/6: firing the baseline events anyway writes nothing and says nothing
 - disabled/7: every reserved verb answers normally, and the bare /pc opens the panel
@@ -623,7 +624,7 @@ Total.
 - the landing logo is hidden when its group goes back to AceGUI's pool
 - the parent page shows the TOC tagline
 
-### test_panel_categories.lua (44)
+### test_panel_categories.lua (45)
 
 - a category tab builds a toggle, a secondary strip, and ONE string block
 - the category Enable stays ABOVE the tree
@@ -669,6 +670,7 @@ Total.
 - the category toggle's tooltip says what off means
 - every category tab carries a tooltip naming what it covers
 - clicking a tab swaps the body and drops the tab it left
+- a string select redraws only the editor pane, keeping the strip, the Enable row and the list
 
 ### test_flow_report.lua (2)
 
@@ -968,10 +970,10 @@ Total.
 | test_launcher.lua | 40 |
 | test_launcher_skin_entry.lua | 2 |
 | test_slash.lua | 55 |
-| test_disabled.lua | 18 |
+| test_disabled.lua | 19 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 31 |
-| test_panel_categories.lua | 44 |
+| test_panel_categories.lua | 45 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
@@ -995,4 +997,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **773** |
+| **Total** | **775** |

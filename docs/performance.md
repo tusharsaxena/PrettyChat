@@ -13,6 +13,7 @@ filter, hooks no chat frame, and has no `OnUpdate` handler and no ticker. Its wh
 | Login (`OnInitialize`, `OnEnable`) | AceDB, migrations, one snapshot of Blizzard's originals, one `ApplyStrings` pass |
 | A settings change, or a combat boundary while `General.visibility` is `inCombat` / `outOfCombat` | one `ApplyStrings` pass (a boundary: at most twice per fight) |
 | A settings-panel category render, panel open | one AceGUI tree build and **one** `C_Timer.After(0, …)` layout fit |
+| A Test report longer than 100 lines, or the skin picker's eye sample | a one-run `LibKa0s-Stepper-1.0` fill, 50 console lines a frame (eight frames for the full 394-line report), canceled at stand-down and by the console's Clear; it steps in combat too (`combat = "run"`), because the player asked for the report, and it is never armed by a combat event |
 | A profile switch, copy or reset, Profiles page open | **one** `C_Timer.After(0, …)` and one AceConfigDialog redraw a frame later |
 | The account's skin notice is pending and the library answers `combat` | **one** 5 s one-shot at a time, armed by the library's `O.SkinNoticeArm` (LibKa0s v1.129.0) and canceled at stand-down, asking again until combat ends; ruled not a combat path by the owner on 2026-11-06 ([performance-sweep.md](./performance-sweep.md)) |
 | Every other moment, combat included | **nothing** |
@@ -45,16 +46,54 @@ AceGUI widgets, frames and report lines:
 
 | Surface | Scenarios |
 |---|---|
-| Categories page | first open; a click on each of the eight category tabs; a string selected in the list; a category's Enable toggle (redraws the muted tabs); an in-place format edit |
+| Categories page | first open; a click on each of the eight category tabs; a string selected in the list (redraws the editor pane alone); a category's Enable toggle (redraws the muted tabs); an in-place format edit |
 | General page | first open (library-drawn from the schema, so it owes no scenario; measured as the page a player meets first) |
 | `/pc list` | the full listing, every row's stored value, to chat (221 lines) |
 | `/pc diagnostics` | the report into an emptied console (60 lines) |
+| `Test messages` report | the lines written in the caller's frame (the header alone), then the fill a frame at a time (8 steps of at most 50 lines) |
+| The skin picker's eye sample | the lines written in the caller's frame (none), then the fill a frame at a time (8 steps) |
 
-The `Test messages` report (`/pc test`, the General page's lead button, `Test this category`, the skin
-picker's eye) writes 394 console lines in one frame; the 2026-12-19 audit estimates it at 15-40 ms in
-the client, over the 16 ms frame budget. Its scenario lands with its fix. The Profiles page is
-AceConfigDialog's, and the debug console and the skin picker are the library's, measured in LibKa0s's
-own `tests/perf.lua`.
+### The Test report fills a step a frame (PL-R-PrettyChat STEP)
+
+The `Test messages` report (`/pc test`, the General page's lead button, `Test this category`) wrote 394
+console lines in one frame; the 2026-12-19 audit estimated it at 15-40 ms in the client, over the 16 ms
+frame budget. Collecting the lines is cheap; the console's per-line append is the cost.
+
+- **The report** is the library's stepped report: `core/DebugLogSetup.lua` passes `stepReports = true`
+  (DebugLog 26). A report of 100 lines or fewer, header included, still writes in the caller's frame. A
+  longer one writes its header and the one chat pointer there (`test: N lines going to the debug console,
+  K still to write.`), and the rest 50 lines a frame through `LibKa0s-Stepper-1.0`.
+- **The eye's quiet sample** has no header for the library to write, so `settings/Panel.lua` steps it on its
+  own stepper: the lines are collected in the caller's frame and written from the next frame on, 50 a step.
+  This matters most at a first login: the first-run picker shows in `OnEnable`, and its eye's enter used to
+  put all 394 lines in the login frame (performance-§13, S-2 of the audit). With logging on, the fill ends on
+  one `[TIMING] PrettyChat sample: <n> steps, ...` line.
+- **Stand-down and Clear.** `PrettyChat.StandDown` calls `D:CancelReport()` (one `<n> report line(s) not
+  written: stopped` line) and `NS.CancelSample()`; the console's Clear drops both (its `onClear`).
+- **Known limit.** Copy pressed while the eye's sample is still filling (the eight frames after the eye
+  opens the console) carries the lines written so far: the library flushes its own report fill for Copy,
+  and has no seam for a host's fill. A second Copy has the whole sample. Not worth a library seam for
+  about a tenth of a second.
+
+Before and after, offline (`tests/perf.lua`, both kit profiles): `reportTest` lines in the caller's frame
+395 -> 1, client API calls 401 -> 8, bytes 323238 -> 185380; `sampleQuiet` lines in the caller's frame
+394 -> 0, API calls 400 -> 7, bytes 325093 -> 125730. Each fill takes 8 steps, the largest about 0.6 ms.
+
+### A string select redraws the editor pane alone (PL-R-PrettyChat CACHE + GC)
+
+A select in the Categories list used to release and redraw the whole page. It now releases only the
+TreeGroup's children (the editor) and draws the new string's editor in their place: bytes 186743 ->
+88079 and AceGUI acquires 14 -> 9 a click (`stringSelect`). Under budget before and after; the gain is
+garbage.
+
+**Not done: the tab click's re-feed** (the audit's optional second half). A tab click changes the strip's
+selection, the Enable row, the Test button's category and the editor as well as the list, so re-feeding
+the existing TreeGroup would save one AceGUI acquire of 14. The tab click stays a full redraw: about
+0.6 ms offline and 14 acquires, well under its 16 ms budget.
+
+The Profiles page is AceConfigDialog's, and the debug console and the skin picker are the library's,
+measured in LibKa0s's own `tests/perf.lua`. PrettyChat has no large load and no search box
+(DEPENDENCIES.md, *Large data: none*).
 
 ## What re-arms the wiring
 
