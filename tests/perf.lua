@@ -50,7 +50,9 @@ local CEIL = {
     tabHonor            = { bytes = 188200, api = 3, widgets = 15, frames = 0 },
     tabTradeskill       = { bytes = 272100, api = 3, widgets = 15, frames = 0 },
     tabMisc             = { bytes = 338800, api = 3, widgets = 15, frames = 0 },
-    stringSelect        = { bytes = 190500, api = 2, widgets = 15, frames = 0 },
+    -- A string select redraws the editor pane alone (PL-R-PrettyChat CACHE + GC, 2026-12-20): was
+    -- bytes 186743, api 1, widgets 14 when it redrew the whole page.
+    stringSelect        = { bytes = 89900, api = 1, widgets = 10, frames = 0 },
     categoryEnable      = { bytes = 191000, api = 3, widgets = 15, frames = 0 },
     formatEdit          = { bytes = 3900, api = 0, widgets = 0, frames = 0 },
     generalFirstOpen    = { bytes = 324300, api = 8, widgets = 15, frames = 5 },

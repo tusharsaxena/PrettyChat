@@ -719,12 +719,24 @@ local function buildCategoryBody(ctx, scroll, category, catData)
     -- before this line would re-enter the page render from inside its own build.
     -- The guard below is the second half of that, and covers the click path: the
     -- handler re-renders, the re-render selects, and the selection fires again.
+    --
+    -- THE EDITOR PANE ALONE (PL-R-PrettyChat CACHE + GC, 01_AUDIT.md section 5 item 2). A string
+    -- select cannot move the strip, the gate notice, the Enable row or the list, so it releases
+    -- the TreeGroup's children (the editor, the usual AceGUI TreeGroup pattern) and draws the new
+    -- string's editor in their place. The category's refresher list keeps its first `base`
+    -- entries (the Test button's) and takes the new editor's in place of the old, so the one
+    -- registered dispatcher below never reaches a released widget. It used to redraw the whole
+    -- page: about 180 KB of garbage and 14 AceGUI acquires a click.
     if selected then tree:SelectByValue(selected) end
+    local base = #refreshers
     tree:SetCallback("OnGroupSelected", function(_, _, value)
         if not value or value == ctx.activeSubTab[category] then return end
         ctx.activeSubTab[category] = value
         NS.Debug("UI", "%s string %s", category, value)
-        buildCategoriesBody(ctx)
+        tree:ReleaseChildren()
+        for i = #refreshers, base + 1, -1 do refreshers[i] = nil end
+        buildStringRow(tree, category, value, refreshers)
+        NS.SkinPaintAceTree(tree)
     end)
 
     if selected then

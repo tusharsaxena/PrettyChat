@@ -1074,3 +1074,38 @@ test("clicking a tab swaps the body and drops the tab it left", function()
     money:FireScript("OnClick")
     t.eq(#env._widgets, again, "re-clicking the active tab draws nothing")
 end)
+
+-- PL-R-PrettyChat CACHE + GC (01_AUDIT.md section 5, item 2): a string select cannot change the
+-- strip, the gate notice, the Enable row or the list, so it redraws the editor pane alone; the
+-- whole page used to be released and drawn again (about 180 KB of garbage a click).
+-- red under: OnGroupSelected calling buildCategoriesBody.
+test("a string select redraws only the editor pane, keeping the strip, the Enable row and the list", function()
+    local fresh = ctx.loadAddon()
+    panelFrame(fresh.env, "Categories"):Show()
+    local pc = fresh.NS.Helpers.__panelFor("Categories")
+    local tree = stringTreeOf(pc.scroll)
+    local strip = pc.__tabLayout.buttons[1]
+    local enableRow = pc.scroll.children[1]
+    local oldNew = paneParts(tree).new
+    local second = tree.tree[2].value
+
+    local mark = #fresh.env._widgets
+    tree:Fire("OnGroupSelected", second)
+    local drawn = widgetsSince(fresh.env, mark)
+
+    t.eq(pc.activeSubTab.Loot, second, "the pointer moved")
+    t.truthy(stringTreeOf(pc.scroll) == tree, "the list is the same TreeGroup")
+    t.truthy(pc.__tabLayout.buttons[1] == strip, "the strip was not redrawn")
+    t.truthy(pc.scroll.children[1] == enableRow, "nor the Enable row")
+    t.falsy(byLabel(drawn, "CheckBox", "Enable Loot"), "no Enable checkbox was acquired")
+    local parts = paneParts(tree)
+    t.truthy(parts.new ~= oldNew, "the editor is a new one")
+    t.truthy(parts.caption.text:find(second, 1, true), "and it edits the selected string")
+
+    -- The category's refresher reaches the new editor, and only it: a format written through the
+    -- schema shows in the editor on screen.
+    local path = "Loot." .. second .. ".format"
+    fresh.NS.Schema.Set(path, "picked %s")
+    t.eq(parts.new.text, "picked %s", "the refresher drives the new editor")
+    t.eq(#tree.children, 6, "the pane holds one editor, not two")
+end)
