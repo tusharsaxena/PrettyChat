@@ -326,6 +326,12 @@ function()
 
     state.combat = false
     t.eq(inst.env.__fireTimers(), 1, "the retry after combat runs once")
+    -- The picker it showed samples the console a step a frame (PL-R-PrettyChat STEP): that fill is
+    -- the one timer left, and it ends on its own.
+    for _ = 1, 50 do
+        if not inst.NS.SamplePending() then break end
+        inst.env.__fireTimers()
+    end
     t.eq(#inst.env.__timers(), 0, "and arms nothing more out of combat")
     t.eq(inst.addon.db.global.skinNotice, inst.env.LibStub("LibKa0s-Options-1.0").SKIN_NOTICE_VERSION,
         "the notice this addon claimed is recorded")

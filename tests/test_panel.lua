@@ -305,12 +305,21 @@ end)
 
 -- The report's one chat line (LibKa0s DebugLog minor 23's REPORT_WRITTEN, through D:Report): the
 -- owner's ruling of 2026-11-08 gives every report exactly one pointer in chat, and nothing else.
+-- The pointer is REPORT_WRITTEN for a report short enough to write in the caller's frame, and
+-- REPORT_QUEUED for a longer one (the console is `stepReports`, PL-R-PrettyChat STEP).
 local function onlyPointer(before, title)
     local msgs = env.DEFAULT_CHAT_FRAME.messages
     t.eq(#msgs, before + 1, "exactly one line went to chat, the report's pointer")
     local line = msgs[#msgs] or ""
-    t.truthy(line:find(title .. ": %d+ lines written to the debug console%. Use Copy to share it%."),
-        "and it is the pointer, naming the report: " .. line)
+    local written = line:find(title .. ": %d+ lines written to the debug console%. Use Copy to share it%.")
+    local queued = line:find(title .. ": %d+ lines going to the debug console, %d+ still to write%. "
+        .. "Use Copy to share it%.")
+    t.truthy(written or queued, "and it is the pointer, naming the report: " .. line)
+end
+
+-- Run frames until no timer is left: a stepped report's fill writes the rest of its lines.
+local function settle()
+    for _ = 1, 50 do if env.__fireTimers() == 0 then return end end
 end
 
 test("the Test button writes the report to the console, with one pointer line in chat", function()
@@ -323,11 +332,17 @@ test("the Test button writes the report to the console, with one pointer line in
     NS.DebugLog:Clear()
     NS.DebugLog:SetEnabled(false)
     local before = #env.DEFAULT_CHAT_FRAME.messages
+    local lines0 = NS.DebugLog:BufferSize()
     byLabel(generalWidgets, "Button", L["Test messages"]):Fire("OnClick")
 
     onlyPointer(before, "test")
     t.truthy(NS.DebugLog:IsShown(), "the console is opened, so the report is visible")
     t.truthy(NS.DebugLog:FindLine("/pc test"), "the report opens with the library's header")
+    -- PL-R-PrettyChat STEP: the 394-line report fills a step a frame, so the click's frame holds the
+    -- header alone and the footer arrives frames later. Red under the console without stepReports.
+    t.eq(NS.DebugLog:BufferSize(), lines0 + 1, "the click's frame writes the header alone")
+    t.falsy(NS.DebugLog:FindLine("end of test output"), "the footer is not written in the click's frame")
+    settle()
     t.truthy(NS.DebugLog:FindLine("sample of every format string"),
         "and the report's own header is in the console buffer, with logging off")
     t.truthy(NS.DebugLog:FindLine("end of test output"), "along with its footer")

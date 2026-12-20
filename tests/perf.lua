@@ -27,8 +27,8 @@
 -- renderer from the schema and owes no scenario; its first draw is measured anyway, as the page a
 -- player meets first. Then the two report verbs that walk SavedVariables: `/pc list` (every row's
 -- stored value, to chat) and `/pc diagnostics`. The `Test messages` report (394 console lines in one
--- frame) is the audit's over-budget row; its scenario arrives with its fix, in PL-R-PrettyChat's
--- step 3, because the kit cannot mark a check as expected-over. Nothing here is stepped yet.
+-- frame) was the audit's over-budget row; it now fills a step a frame, and its four scenarios hold
+-- the lines written in the caller's frame and the steps the fill takes (PL-R-PrettyChat STEP).
 
 local PB         = dofile("tests/_kit/perf_budget.lua")
 local loadAddon  = dofile("tests/loader.lua")(".", dofile("tests/wow_mock.lua"))
@@ -56,6 +56,13 @@ local CEIL = {
     generalFirstOpen    = { bytes = 324300, api = 8, widgets = 15, frames = 5 },
     reportList          = { bytes = 193400, api = 0, widgets = 0, frames = 0, lines = 226 },
     reportDiagnostics   = { bytes = 265900, api = 69, widgets = 0, frames = 0, lines = 62 },
+    -- The Test report and the eye's quiet sample (PL-R-PrettyChat STEP, 2026-12-20): `lines` in the
+    -- caller's frame went 395 -> 1 (the header) and 394 -> 0. The quiet fill's 395 is its 394 lines
+    -- and the stepper's one [TIMING] line (logging is on by then: the diagnostics run turned it on).
+    reportTest          = { bytes = 189200, api = 9, lines = 1 },
+    reportTestFill      = { bytes = 167200, api = 844, lines = 394, steps = 8 },
+    sampleQuiet         = { bytes = 128400, api = 8, lines = 0 },
+    sampleQuietFill     = { bytes = 218300, api = 435, lines = 395, steps = 8 },
 }
 
 local api = PB.countCalls(env)
@@ -160,5 +167,43 @@ end, {
     counters = { lines = function() return diagLines end },
     ceilings = CEIL.reportDiagnostics,
 })
+
+-- ── The Test report and the skin picker's sample (PL-R-PrettyChat STEP, X-9) ────────
+-- `Test messages` / `/pc test` writes every active string's sample, 394 lines on the default profile.
+-- `lines` is what lands in the console in the CALLER'S frame: the report's header alone (the console
+-- is `stepReports`), and nothing at all for the picker eye's quiet sample, whose first line comes a
+-- frame later. The fills are then run a frame at a time: `steps` is the frames they took and `lines`
+-- the whole run's lines (each step writes at most REPORT_STEP_LINES).
+local D = NS.DebugLog
+local function drain() for _ = 1, 50 do if env.__fireTimers() == 0 then return end end end
+local function consoleLines() return D:BufferSize() end
+drain()
+B:frame("reportTest", function() inst.addon:TestToConsole(nil) end, {
+    iters = 5, setup = function() drain(); D:Clear() end,
+    counters = { lines = consoleLines },
+    ceilings = CEIL.reportTest,
+})
+B:stepped("reportTestFill", function()
+    env.__fireTimers()
+    return D.__reportPending() == 0
+end, {
+    start = function() drain(); D:Clear(); inst.addon:TestToConsole(nil) end,
+    counters = { lines = consoleLines },
+    ceilings = CEIL.reportTestFill,
+})
+B:frame("sampleQuiet", function() inst.addon:TestToConsole(nil, true) end, {
+    iters = 5, setup = function() drain(); D:Clear() end,
+    counters = { lines = consoleLines },
+    ceilings = CEIL.sampleQuiet,
+})
+B:stepped("sampleQuietFill", function()
+    env.__fireTimers()
+    return not NS.SamplePending()
+end, {
+    start = function() drain(); D:Clear(); inst.addon:TestToConsole(nil, true) end,
+    counters = { lines = consoleLines },
+    ceilings = CEIL.sampleQuietFill,
+})
+D:Clear()
 
 B:finish()

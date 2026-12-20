@@ -188,13 +188,70 @@ local function testTitle(filter)
     return ("test %s %s"):format(filter.kind, filter.value)
 end
 
+-- STEPPED (PL-R-PrettyChat STEP, X-9 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS).
+-- The full report is 394 lines, and the console's per-line append is the cost (estimated 15-40 ms
+-- in the client against the 16 ms frame budget). The report half is the library's: the console is
+-- `stepReports` (core/DebugLogSetup.lua), so the header lands in the click's frame and the rest a
+-- step a frame. The quiet half has no header for the library to write, so it steps here, through
+-- LibKa0s-Stepper-1.0: the lines are collected in the caller's frame (cheap) and written from the
+-- next frame on, SAMPLE_STEP_LINES a step. That matters most at login, where the first-run picker's
+-- eye calls this inside OnEnable (performance-§13: nothing in the login frame). A new sample drops
+-- the rest of the old one; the console's Clear (its onClear) and the stand-down drop it too.
+local StepperLib = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+local SAMPLE_STEP_LINES = 50
+local sample = { lines = nil, nextLine = 1 }
+local sampleStepper = nil
+
+local function sampleWriteAll()
+    local lines = sample.lines or {}
+    for i = sample.nextLine, #lines do NS.DebugLog:Add("Test", lines[i]) end
+    sample.lines, sample.nextLine = nil, 1
+end
+
+local function sampleStep()
+    local lines = sample.lines
+    if not lines then return true end
+    local stop = math.min(#lines, sample.nextLine + SAMPLE_STEP_LINES - 1)
+    for i = sample.nextLine, stop do NS.DebugLog:Add("Test", lines[i]) end
+    sample.nextLine = stop + 1
+    if sample.nextLine > #lines then
+        sample.lines, sample.nextLine = nil, 1
+        return true
+    end
+    return false
+end
+
+--- Drop whatever of the quiet sample is still to write. Answers the lines dropped.
+function NS.CancelSample()
+    if sampleStepper then sampleStepper:Cancel() end
+    local left = sample.lines and (#sample.lines - sample.nextLine + 1) or 0
+    sample.lines, sample.nextLine = nil, 1
+    return left
+end
+
+--- True while the quiet sample still has lines to write.
+function NS.SamplePending() return sample.lines ~= nil end
+
+local function quietSample(filter)
+    NS.DebugLog:Show()
+    NS.CancelSample()
+    local lines = {}
+    PrettyChat:Test(filter, function(line) lines[#lines + 1] = line end)
+    if #lines == 0 then return end
+    sample.lines, sample.nextLine = lines, 1
+    if StepperLib and not sampleStepper then
+        sampleStepper = StepperLib:New({
+            name = "PrettyChat sample", step = sampleStep, combat = "run",
+            lifecycle = NS.Lifecycle, debug = NS.Debug,
+        })
+    end
+    -- No stepper, or none could arm (no next-frame timer): every line now, as before.
+    if not (sampleStepper and sampleStepper:Start()) then sampleWriteAll() end
+end
+
 function PrettyChat:TestToConsole(filter, quiet)
     if not DebugLogLib then return PrettyChat:Test(filter) end
-    if quiet then
-        NS.DebugLog:Show()
-        PrettyChat:Test(filter, function(line) NS.DebugLog:Add("Test", line) end)
-        return
-    end
+    if quiet then return quietSample(filter) end
     NS.DebugLog:Report("Test", testTitle(filter), function(out) PrettyChat:Test(filter, out) end)
 end
 

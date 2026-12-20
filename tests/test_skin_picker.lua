@@ -92,7 +92,13 @@ test("Skin picker: a fresh profile shows it at OnEnable, with no timer and no ev
     local inst = ctx.loadAddon()
     t.eq(shownOwner(inst), OWNER, "the library's picker is up for this addon")
     t.eq(inst.NS.Schema.Get(PATH), false, "showing is not seen")
-    t.eq(#inst.env.__timers, 0, "no timer was armed for it")
+    -- PL-R-PrettyChat STEP: the one timer is the eye's sample fill (the picker's enter), which
+    -- writes no line in the login frame and ends on its own; nothing is held after it.
+    t.truthy(inst.NS.SamplePending(), "the eye's sample waits for the next frame")
+    t.eq(#inst.env.__timers(), 1, "its fill is the one timer armed")
+    for _ = 1, 50 do if inst.env.__fireTimers() == 0 then break end end
+    t.falsy(inst.NS.SamplePending(), "the fill finished")
+    t.eq(#inst.env.__timers(), 0, "and nothing is left armed")
 end)
 
 test("Skin picker: an unseen profile shows it; a seen one does not, and takes it down", function()

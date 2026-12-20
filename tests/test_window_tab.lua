@@ -233,6 +233,11 @@ test("Window tab: the picker's eye reads the console closed mid fade-out, and it
     local eye = NS.SkinPreview
     eye.enter()
     t.truthy(eye.isActive(), "the enter opened the console")
+    -- The sample fills a step a frame from the next frame on (PL-R-PrettyChat STEP).
+    for _ = 1, 50 do
+        if not NS.SamplePending() then break end
+        inst.env.__fireTimers()
+    end
     t.truthy(NS.DebugLog:FindLine("sample of every format string"), "with the sample")
     local f = NS.DebugLog._frameForTest
     t.truthy(f ~= nil, "the console built no frame")

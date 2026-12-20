@@ -47,6 +47,14 @@ end
 
 local function shown(inst) return inst.NS.DebugLog:IsShown() and true or false end
 
+-- The eye's sample fills a step a frame from the next frame on (PL-R-PrettyChat STEP): run it out.
+local function fill(inst)
+    for _ = 1, 50 do
+        if not inst.NS.SamplePending() then return end
+        inst.env.__fireTimers()
+    end
+end
+
 -- ── the hook ─────────────────────────────────────────────────────────────────────────────────
 
 test("Skin preview: the spec hands the picker a console preview and no one-shot onPreview", function()
@@ -85,6 +93,11 @@ test("Skin preview: the picker opened with the console hidden opens it with /pc 
     local chat = #inst.env.DEFAULT_CHAT_FRAME.messages
     local f = open(inst)
     t.truthy(shown(inst), "the console is shown")
+    -- PL-R-PrettyChat STEP: the picker's frame (OnEnable's, at a first login) writes no sample
+    -- line; the fill starts a frame later. Red under the quiet sample written in the caller's frame.
+    t.falsy(inst.NS.DebugLog:FindLine(HEADER), "the picker's own frame writes no sample line")
+    t.truthy(inst.NS.SamplePending(), "the sample waits for the next frame")
+    fill(inst)
     t.truthy(inst.NS.DebugLog:FindLine(HEADER), "and holds the sample's header")
     t.truthy(inst.NS.DebugLog:FindLine("end of test output"), "and its footer")
     t.eq(#inst.env.DEFAULT_CHAT_FRAME.messages, chat, "not one sample line went to chat")
@@ -203,6 +216,7 @@ test("Skin preview: the next showing runs the sample again", function()
     inst.NS.DebugLog:Clear()
     open(inst)
     t.truthy(shown(inst))
+    fill(inst)
     t.truthy(inst.NS.DebugLog:FindLine(HEADER), "the second showing filled the console again")
 end)
 

@@ -241,6 +241,15 @@ NS.DebugLog = lib:New({
 
     initSummary = sessionSummary,
 
+    -- A long report fills a step a frame (DebugLog 26, PL-LK-X9): the Test report is 394 lines,
+    -- and one frame of them was over the 16 ms budget (performance-§13). The header and the chat
+    -- pointer land in the caller's frame; the rest through LibKa0s-Stepper-1.0, 50 lines a step.
+    -- The stand-down cancels a fill (PrettyChat.StandDown), and Clear drops it.
+    stepReports = true,
+    -- Clear drops the report's fill itself; the picker eye's quiet sample steps on its own
+    -- stepper (settings/Panel.lua), so Clear drops that here. Guarded: settings/ loads after core/.
+    onClear = function() if NS.CancelSample then NS.CancelSample() end end,
+
     -- The diagnostics report (debug-logging-§14). `brandName` is the plain-text `Ka0s <Name>`
     -- both report markers carry: the same string settings/Slash.lua hands LibKa0s-Slash-1.0
     -- and core/LauncherSetup.lua hands the broker, and NOT `title`, which is the console's
