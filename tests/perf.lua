@@ -1,0 +1,164 @@
+-- tests/perf.lua -- offline frame-budget scenarios (performance-§13, LibKa0s#149).
+-- Run from the repo root:  lua tests/perf.lua   (KA0S_KIT_CLIENT=forever for the Forever profile)
+--
+-- WHY AN EXEMPT ADDON SHIPS THIS FILE. PrettyChat holds the performance-§12 no-combat-path exemption
+-- (docs/ARCHITECTURE.md, Documented deviations), which drops the combat harness. It does NOT drop
+-- the §13 frame budgets: the Categories settings page is of this addon's own building (a host-built
+-- tab strip, string list and per-string editor), and a settings page opens out of combat, which is
+-- the frame §13 measures (performance-§12, *What the exemption suspends*). There is no bracket, so
+-- there is no zero-overhead scenario either.
+--
+-- OUTSIDE the green gate as a commit gate: `run-automated-tests.sh` records it, and it gates the tag.
+-- Every check goes through the kit's tests/_kit/perf_budget.lua, so each prints one `budget:` line
+-- and the run exits 1 on any breach.
+--
+-- WHAT IS JUDGED HOW. Wall clock (`ms`, the largest iteration) is held to the owner's budgets times
+-- the kit's machine factor: first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms.
+-- The deterministic figures are held strictly to the ceilings below, which are the figures measured
+-- when the scenario was added plus about 2%: bytes allocated (gross, the collector stopped), client
+-- API calls, AceGUI widgets acquired, frames created, and for the reports the lines written. The
+-- AceGUI here is the kit's MOCK, so the ms is the Lua logic alone; the widget counts are what carries
+-- the in-client cost, and a count that grows is the regression this file exists to catch.
+--
+-- WHAT IS COVERED. PrettyChat opens no window of its own (the debug console and the skin picker are
+-- the library's). Its own surface is the Categories page: the first open, a click on each of the
+-- eight category tabs, a string selected in the list, a category's Enable toggle (which redraws the
+-- strip's muted tabs) and an in-place format edit. The General page is drawn by the library's
+-- renderer from the schema and owes no scenario; its first draw is measured anyway, as the page a
+-- player meets first. Then the two report verbs that walk SavedVariables: `/pc list` (every row's
+-- stored value, to chat) and `/pc diagnostics`. The `Test messages` report (394 console lines in one
+-- frame) is the audit's over-budget row; its scenario arrives with its fix, in PL-R-PrettyChat's
+-- step 3, because the kit cannot mark a check as expected-over. Nothing here is stepped yet.
+
+local PB         = dofile("tests/_kit/perf_budget.lua")
+local loadAddon  = dofile("tests/loader.lua")(".", dofile("tests/wow_mock.lua"))
+
+local inst = loadAddon()
+local env, NS = inst.env, inst.NS
+
+-- THE CEILINGS, one row per check: the figures measured when the scenario was added (2026-12-20,
+-- both kit profiles, the larger of the two) plus about 2%, rounded up. Every figure here is
+-- deterministic on the mock. A count that has to grow (a new control in the editor) moves its row in
+-- the same commit, and the commit says why.
+local CEIL = {
+    categoriesFirstOpen = { bytes = 629900, api = 17, widgets = 17, frames = 12 },
+    tabLoot             = { bytes = 210300, api = 3, widgets = 15, frames = 0 },
+    tabCurrency         = { bytes = 187700, api = 3, widgets = 15, frames = 0 },
+    tabMoney            = { bytes = 229500, api = 3, widgets = 15, frames = 0 },
+    tabReputation       = { bytes = 189800, api = 3, widgets = 15, frames = 0 },
+    tabExperience       = { bytes = 190700, api = 3, widgets = 15, frames = 0 },
+    tabHonor            = { bytes = 188200, api = 3, widgets = 15, frames = 0 },
+    tabTradeskill       = { bytes = 272100, api = 3, widgets = 15, frames = 0 },
+    tabMisc             = { bytes = 338800, api = 3, widgets = 15, frames = 0 },
+    stringSelect        = { bytes = 190500, api = 2, widgets = 15, frames = 0 },
+    categoryEnable      = { bytes = 191000, api = 3, widgets = 15, frames = 0 },
+    formatEdit          = { bytes = 3900, api = 0, widgets = 0, frames = 0 },
+    generalFirstOpen    = { bytes = 324300, api = 8, widgets = 15, frames = 5 },
+    reportList          = { bytes = 193400, api = 0, widgets = 0, frames = 0, lines = 226 },
+    reportDiagnostics   = { bytes = 265900, api = 69, widgets = 0, frames = 0, lines = 62 },
+}
+
+local api = PB.countCalls(env)
+local B = PB.new{ counters = {
+    api     = api.count,
+    widgets = function() return #env._widgets end,
+    frames  = function() return #env._frames.all end,
+} }
+
+local function panelFrame(name)
+    for _, sub in ipairs(env._settings.subcategories) do
+        if sub.name == name then return sub.frame end
+    end
+    error("no settings page named " .. name)
+end
+
+local function treeOf(scroll)
+    for _, child in ipairs(scroll.children) do
+        if child.type == "TreeGroup" then return child end
+    end
+end
+
+-- ── The Categories page ─────────────────────────────────────────────────────────
+local categories = panelFrame("Categories")
+B:open("categoriesFirstOpen", function() categories:Show() end, { ceilings = CEIL.categoriesFirstOpen })
+local ctx = NS.Helpers.__panelFor("Categories")
+assert(ctx and ctx.__tabLayout, "the first open built the Categories page")
+
+-- A click on each tab, reached from the one before it: the strip's onSelect rebuilds the page. The
+-- button list is re-read every click, because the rebuild draws a new strip.
+local function clickTab(key)
+    for _, b in ipairs(ctx.__tabLayout.buttons) do
+        if b.text == key then b:FireScript("OnClick"); return end
+    end
+    error("no tab " .. key)
+end
+local TABS = {}
+for _, key in ipairs(NS.Schema.CATEGORY_ORDER) do
+    if key ~= "General" then TABS[#TABS + 1] = key end   -- General is the virtual master group
+end
+for i, key in ipairs(TABS) do
+    local from = TABS[(i - 2) % #TABS + 1]
+    B:transition("tab" .. key, function() clickTab(key) end,
+        { iters = 10, setup = function() clickTab(from) end, ceilings = CEIL["tab" .. key] })
+end
+
+-- A string selected in the list, on the largest category: the TreeGroup's OnGroupSelected, cycling
+-- through the strings so each iteration is a real move.
+clickTab("Experience")
+do
+    local n, i = #treeOf(ctx.scroll).tree, 0
+    B:transition("stringSelect", function()
+        i = i % n + 1
+        local tree = treeOf(ctx.scroll)
+        tree:Fire("OnGroupSelected", tree.tree[i].value)
+    end, { iters = 20, ceilings = CEIL.stringSelect })
+end
+
+-- A category's Enable toggle: the muted tab state moves, so the page redraws whole.
+do
+    local on = true
+    B:repaint("categoryEnable", function()
+        on = not on
+        NS.Schema.Set("Experience.enabled", on)
+    end, { iters = 20, ceilings = CEIL.categoryEnable })
+    NS.Schema.Set("Experience.enabled", true)
+end
+
+-- An in-place format edit on the string on screen: ApplyStrings and the refreshers, no rebuild.
+do
+    local name = ctx.activeSubTab.Experience
+    local base = "Experience." .. name .. ".format"
+    local orig = NS.Schema.Get(base)
+    local flip = false
+    B:frame("formatEdit", function()
+        flip = not flip
+        NS.Schema.Set(base, flip and "perf %s" or orig)
+    end, { iters = 20, ceilings = CEIL.formatEdit })
+    NS.Schema.Set(base, orig)
+end
+categories:Hide()
+
+-- ── The General page (library-drawn; measured as the page a player meets first) ──
+B:open("generalFirstOpen", function() panelFrame("General"):Show() end, { ceilings = CEIL.generalFirstOpen })
+panelFrame("General"):Hide()
+
+-- ── Report verbs that walk SavedVariables ───────────────────────────────────────
+-- `/pc list` prints every schema row's stored value to chat; `lines` is the chat lines it added.
+-- `/pc diagnostics` into an emptied console, so every iteration is the same report; `lines` is the
+-- count RunDiagnostics answers. Neither passes REPORT_SYNC_LINES into the console.
+local chat = env.DEFAULT_CHAT_FRAME
+B:frame("reportList", function() inst.addon:OnSlashCommand("list") end, {
+    iters = 10,
+    counters = { lines = function() return #chat.messages end },
+    ceilings = CEIL.reportList,
+})
+local diagLines = 0
+B:frame("reportDiagnostics", function()
+    diagLines = diagLines + (NS.DebugLog:RunDiagnostics() or 0)
+end, {
+    iters = 10, setup = function() NS.DebugLog:Clear() end,
+    counters = { lines = function() return diagLines end },
+    ceilings = CEIL.reportDiagnostics,
+})
+
+B:finish()

@@ -323,7 +323,7 @@ There are **two** checkpoints and a suite answers differently at each, so the ta
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | **yes** | **yes** |
 | `tests` | `lua tests/run.lua`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua` | **yes**, both profiles | **yes**, both profiles |
-| `perf` | not run: ratified `performance-§12` exemption (no `tests/perf.lua`) | no — recorded only | a sanctioned skip at the tag (`automated-tests-§3`) |
+| `perf` | `lua tests/perf.lua`: the `performance-§13` frame-budget scenarios only (the Categories page, `/pc list`, `/pc diagnostics`); the `performance-§12` exemption still drops the combat harness | no — recorded only | **yes** (`B:finish()` exits 1 on a breach) |
 | `complexity` | `lizard -l lua -L 1500 -x "./libs/*" -x "./tests/_kit/*" .`, run by the runner over a sanitized shadow of the tree, with a function-count parity check (kit revision 35); never raw | no — recorded only | **yes** (a parity mismatch, `blindFiles` > 0, is `fail` and blocks the tag like a skip; so is a crashed or bounded lizard run since kit revision 41, listed under a separate `crashed` bucket that names the file, alongside `blindFiles`) |
 
 **`perf` and `complexity` never fail a run and never block a commit.** They are measured, recorded
@@ -334,9 +334,11 @@ than a stop. **A missing tool is a skip recorded with its reason**, never a pass
 **The tag is gated on all four suites at `pass`, plus zero functions above CCN 15**
 (`automated-tests-§3`, *The release gate*), evaluated by `/dev-copilot:bump-version` from the
 `manifest.json` the release run writes — not by the runner, whose exit code is unchanged. A `skip` is
-**NOT EVALUATED** there rather than passed: install the tool and re-run. The one narrow exception is
-`perf`, skipped under the ratified `performance-§12` no-combat-path exemption (register row in
-`docs/ARCHITECTURE.md`), which the release notes name.
+**NOT EVALUATED** there rather than passed: install the tool and re-run. `perf` used to be the one
+narrow exception, skipped under the ratified `performance-§12` no-combat-path exemption; since
+`performance-§13` (standard v2.136.0) the exemption no longer drops `tests/perf.lua` for an addon with
+a settings page of its own building, so `perf` runs its budget scenarios and gates the tag like the
+other three ([performance.md](./performance.md#frame-budgets-performance-13)).
 
 The runner is **vendored** from `LibKa0s`'s `testkit/`; never edit `tests/_kit/`. A kit fix goes
 upstream and is re-vendored.
