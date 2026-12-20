@@ -1109,3 +1109,27 @@ test("a string select redraws only the editor pane, keeping the strip, the Enabl
     t.eq(parts.new.text, "picked %s", "the refresher drives the new editor")
     t.eq(#tree.children, 6, "the pane holds one editor, not two")
 end)
+
+-- PL-R-PrettyChat review (01_AUDIT.md section 4, step 4): the Categories page's first open, a tab
+-- click and a string select each end on one [TIMING] line with logging on, so the audit's estimated
+-- rows 2 and 3 can be confirmed in game. red under: no OpenTimer in settings/Panel.lua.
+test("the Categories first open, a tab click and a string select each write a [TIMING] line", function()
+    local fresh = ctx.loadAddon()
+    local D = fresh.NS.DebugLog
+    D:SetEnabled(true)
+    D:Clear()
+    panelFrame(fresh.env, "Categories"):Show()
+    t.truthy(D:FindLine("categories:Loot (first)"), "the first open's line")
+
+    local money
+    for _, b in ipairs(dofile(ctx.root .. "/tests/panel_fixture.lua")(fresh.NS).tabButtons("Categories")) do
+        if b.text == "Money" then money = b end
+    end
+    money:FireScript("OnClick")
+    t.truthy(D:FindLine("categories:Money"), "the tab click's line")
+
+    local tree = stringTreeOf(fresh.NS.Helpers.__panelFor("Categories").scroll)
+    tree:Fire("OnGroupSelected", tree.tree[2].value)
+    t.truthy(D:FindLine("categories:select"), "the string select's line")
+    D:SetEnabled(false)
+end)

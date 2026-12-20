@@ -10,8 +10,8 @@ PrettyChat has two debug surfaces, and both write into the same window:
   each line means.
 
 The console itself is the library's, and its contract lives in LibKa0s's
-[`docs/api/DebugLog/version-25.17.2.6-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-25.17.2.6-docs.md)
-(DebugLog 25 with DebugLogDiagnostics 17, DebugLogGates 2 and DebugLogWindow 6 is the vendored set, from LibKa0s v1.135.0). This page covers
+[`docs/api/DebugLog/version-26.18.2.6.1-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-26.18.2.6.1-docs.md)
+(DebugLog 26 with DebugLogDiagnostics 18, DebugLogGates 2, DebugLogWindow 6 and DebugLogTiming 1 is the vendored set, from LibKa0s v1.137.0: minor 26 brings the stepped report, `stepReports` and `D:CancelReport`, and DebugLogTiming the `D:OpenTimer` behind the Categories page's `[TIMING]` lines). This page covers
 only what PrettyChat adds on top.
 
 ## The console

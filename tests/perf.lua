@@ -40,20 +40,23 @@ local env, NS = inst.env, inst.NS
 -- both kit profiles, the larger of the two) plus about 2%, rounded up. Every figure here is
 -- deterministic on the mock. A count that has to grow (a new control in the editor) moves its row in
 -- the same commit, and the commit says why.
+-- The Categories rows' `api` grew by 2 (PL-R-PrettyChat review, 2026-12-20): each render now runs
+-- one OpenTimer, whose start and Done each read the clock (debugprofilestop), so `/pc debug` prints
+-- the [TIMING] line the audit asked for. The select's bytes grew by the timer's table and line.
 local CEIL = {
-    categoriesFirstOpen = { bytes = 629900, api = 17, widgets = 17, frames = 12 },
-    tabLoot             = { bytes = 210300, api = 3, widgets = 15, frames = 0 },
-    tabCurrency         = { bytes = 187700, api = 3, widgets = 15, frames = 0 },
-    tabMoney            = { bytes = 229500, api = 3, widgets = 15, frames = 0 },
-    tabReputation       = { bytes = 189800, api = 3, widgets = 15, frames = 0 },
-    tabExperience       = { bytes = 190700, api = 3, widgets = 15, frames = 0 },
-    tabHonor            = { bytes = 188200, api = 3, widgets = 15, frames = 0 },
-    tabTradeskill       = { bytes = 272100, api = 3, widgets = 15, frames = 0 },
-    tabMisc             = { bytes = 338800, api = 3, widgets = 15, frames = 0 },
+    categoriesFirstOpen = { bytes = 629900, api = 19, widgets = 17, frames = 12 },
+    tabLoot             = { bytes = 210300, api = 5, widgets = 15, frames = 0 },
+    tabCurrency         = { bytes = 187700, api = 5, widgets = 15, frames = 0 },
+    tabMoney            = { bytes = 229500, api = 5, widgets = 15, frames = 0 },
+    tabReputation       = { bytes = 189800, api = 5, widgets = 15, frames = 0 },
+    tabExperience       = { bytes = 190700, api = 5, widgets = 15, frames = 0 },
+    tabHonor            = { bytes = 188200, api = 5, widgets = 15, frames = 0 },
+    tabTradeskill       = { bytes = 272100, api = 5, widgets = 15, frames = 0 },
+    tabMisc             = { bytes = 338800, api = 5, widgets = 15, frames = 0 },
     -- A string select redraws the editor pane alone (PL-R-PrettyChat CACHE + GC, 2026-12-20): was
     -- bytes 186743, api 1, widgets 14 when it redrew the whole page.
-    stringSelect        = { bytes = 89900, api = 1, widgets = 10, frames = 0 },
-    categoryEnable      = { bytes = 191000, api = 3, widgets = 15, frames = 0 },
+    stringSelect        = { bytes = 92000, api = 3, widgets = 10, frames = 0 },
+    categoryEnable      = { bytes = 191000, api = 5, widgets = 15, frames = 0 },
     formatEdit          = { bytes = 3900, api = 0, widgets = 0, frames = 0 },
     generalFirstOpen    = { bytes = 324300, api = 8, widgets = 15, frames = 5 },
     reportList          = { bytes = 193400, api = 0, widgets = 0, frames = 0, lines = 226 },

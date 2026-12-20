@@ -18,12 +18,12 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 31 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone |
+| PANEL-1 – 32 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 12 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string, the skill-up and progression lines |
-| TEST-1 – 15 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain, the report and the eye's sample filling a step a frame, a fill stopped by the stand-down |
+| TEST-1 – 16 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain, the report and the eye's sample filling a step a frame, a fill stopped by the stand-down, Copy and a report while the sample fills |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 33 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade |
@@ -396,6 +396,13 @@ Find the cause before changing anything; a fix that only makes the check pass is
   the skin. Hover a list entry → its tooltip, as before. **Fail:** the list jumping back to the top, a write
   landing on the previously selected string, an unskinned editor, two editors in the pane, or a Lua error.
   Result:
+- **PANEL-32. The Categories page's [TIMING] lines (PL-R-PrettyChat review).** On both clients, `/reload`,
+  `/pc debug on`, then open Settings ▸ Categories → the console shows `[TIMING] categories:<tab> (first): … ms`;
+  click **Money** → `[TIMING] categories:Money: … ms`; select another string in the list →
+  `[TIMING] categories:select: … ms`. Write the three figures in the Result: the first should read under 50 ms,
+  the other two under 16 ms (a line ending `(over the … ms budget)` is a finding). `/pc debug off`, then click a
+  tab → no new `[TIMING]` line. **Fail:** a line missing with logging on, a line with logging off, or a Lua error.
+  Result:
 
 ## PROFILE
 
@@ -679,6 +686,12 @@ Find the cause before changing anything; a fix that only makes the check pass is
   `/pc test` → the whole report, as in TEST-13. Press the console's **Clear** straight after another `/pc test`
   → the console stays empty. **Fail:** report lines arriving after `/pc disable` or after Clear, a missing
   `stopped` line, or a Lua error. Result:
+- **TEST-16. Copy and a report while the eye's sample fills (PL-R-PrettyChat review).** On both clients, with
+  the console closed, `/pc skin`, then press the console's **Copy** at once → the copy window holds the whole
+  sample, footer included. Close it and the picker, `/pc skin` again, and run `/pc test` at once (a macro
+  with `/pc skin` then `/pc test`) → the console holds the whole sample, then the `/pc test` header and the
+  report after it, never blocks of the two alternating. **Fail:** a Copy without the sample's footer, report
+  lines between sample lines, or a Lua error. Result:
 
 ## RESET
 
@@ -1640,3 +1653,5 @@ Owed from the test and sim mode re-look (`docs/test-sim/2026-12-16/`, TS-2, 2026
 Owed from the perf, loads and windows run's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-RV-PrettyChat, LibKa0s v1.137.0, 2026-12-20): RV-137, new.
 
 Owed from the same run's fixes (PL-R-PrettyChat, 2026-12-20): TEST-13, TEST-14, TEST-15 and PANEL-31, new.
+
+Owed from the same run's review fixes (PL-R-PrettyChat, 2026-12-20): TEST-16 and PANEL-32, new.

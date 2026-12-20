@@ -220,6 +220,53 @@ test("Skin preview: the next showing runs the sample again", function()
     t.truthy(inst.NS.DebugLog:FindLine(HEADER), "the second showing filled the console again")
 end)
 
+-- ── the sample and the console's own report paths (PL-R-PrettyChat review) ──────────────────
+
+local function indexOf(inst, substr, from)
+    local buf = inst.NS.DebugLog.buffer
+    for i = from or 1, #buf do
+        if tostring(buf[i]):find(substr, 1, true) then return i end
+    end
+    return nil
+end
+
+test("Skin preview: Copy while the sample fills carries the whole sample", function()
+    -- red under: a sample stepper the console's Copy does not know about, so a Copy clicked in
+    -- the sample's first frames holds only the lines written so far.
+    local inst = loggedIn()
+    open(inst)
+    inst.env.__fireTimers()
+    t.truthy(inst.NS.SamplePending(), "the sample is still filling")
+    inst.NS.DebugLog:ShowCopy()
+    t.falsy(inst.NS.SamplePending(), "Copy wrote the rest of the sample first")
+    t.truthy(inst.NS.DebugLog:FindLine("end of test output"), "the copy holds the sample's footer")
+end)
+
+test("Skin preview: a Test report started while the sample fills lands after the whole sample", function()
+    -- red under: two steppers writing a block a frame each, so the report's header and body sit
+    -- between blocks of sample lines.
+    local inst = loggedIn()
+    open(inst)
+    inst.env.__fireTimers()
+    t.truthy(inst.NS.SamplePending(), "the sample is still filling")
+    inst.addon:TestToConsole(nil)
+    for _ = 1, 50 do if inst.env.__fireTimers() == 0 then break end end
+    local footer = indexOf(inst, "end of test output")
+    local report = indexOf(inst, "/pc test")
+    t.truthy(footer ~= nil and report ~= nil, "both the sample and the report were written")
+    t.truthy(footer < report, "the sample's footer comes before the report's header")
+end)
+
+test("Skin preview: the diagnostics report started while the sample fills lands after it", function()
+    -- red under: a RunDiagnostics that leaves the sample filling around its own lines.
+    local inst = loggedIn()
+    open(inst)
+    inst.env.__fireTimers()
+    t.truthy(inst.NS.SamplePending(), "the sample is still filling")
+    inst.NS.DebugLog:RunDiagnostics()
+    t.falsy(inst.NS.SamplePending(), "the diagnostics run wrote the rest of the sample first")
+end)
+
 -- ── the eye's art ────────────────────────────────────────────────────────────────────────────
 
 test("Skin preview: CLAUDE.md declares the eye and its icon ships", function()

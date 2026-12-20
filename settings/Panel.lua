@@ -203,6 +203,7 @@ local sample = { lines = nil, nextLine = 1 }
 local sampleStepper = nil
 
 local function sampleWriteAll()
+    if sampleStepper then sampleStepper:Cancel() end
     local lines = sample.lines or {}
     for i = sample.nextLine, #lines do NS.DebugLog:Add("Test", lines[i]) end
     sample.lines, sample.nextLine = nil, 1
@@ -231,6 +232,24 @@ end
 
 --- True while the quiet sample still has lines to write.
 function NS.SamplePending() return sample.lines ~= nil end
+
+-- THE CONSOLE'S OWN PATHS DRAIN THE SAMPLE FIRST (PL-R-PrettyChat review). The library flushes its
+-- own report queue before Copy and before the diagnostics report, and queues reports so they never
+-- interleave, but this stepper is not in that queue. So Copy, a report and the diagnostics run write
+-- the rest of the sample in their own frame first, as the library does for its fill: Copy carries
+-- the whole sample, and a report clicked while the sample fills lands after it, never between its
+-- blocks. Wrapped on the live instance only: the library-absent stub has no sample to drain.
+if DebugLogLib and NS.DebugLog then
+    for _, verb in ipairs({ "ShowCopy", "Report", "RunDiagnostics" }) do
+        local inner = NS.DebugLog[verb]
+        if type(inner) == "function" then
+            NS.DebugLog[verb] = function(...)
+                if sample.lines then sampleWriteAll() end
+                return inner(...)
+            end
+        end
+    end
+end
 
 local function quietSample(filter)
     NS.DebugLog:Show()
@@ -733,10 +752,12 @@ local function buildCategoryBody(ctx, scroll, category, catData)
         if not value or value == ctx.activeSubTab[category] then return end
         ctx.activeSubTab[category] = value
         NS.Debug("UI", "%s string %s", category, value)
+        local timer = NS.DebugLog:OpenTimer("categories:select", "transition")
         tree:ReleaseChildren()
         for i = #refreshers, base + 1, -1 do refreshers[i] = nil end
         buildStringRow(tree, category, value, refreshers)
         NS.SkinPaintAceTree(tree)
+        timer:Done()
     end)
 
     if selected then
@@ -914,6 +935,14 @@ function buildCategoriesBody(ctx)
     local category = activeCategory(ctx)
     ctx.activeTab = category
 
+    -- [TIMING] (performance-§13; step 4 of the 2026-12-19 audit's rollout): the page's first render
+    -- is checked against the open budget and every later one (a tab click, a gate or Enable redraw)
+    -- against the transition budget, one gated line each, so `/pc debug` confirms in game what the
+    -- audit could only estimate (its rows 2 and 3). The library-absent stub times nothing.
+    local timer = NS.DebugLog:OpenTimer("categories:" .. tostring(category),
+        ctx.__pcTimedOnce and "transition" or "open")
+    ctx.__pcTimedOnce = true
+
     -- Every tab's blocks close over widgets this render is about to release, and
     -- Schema.refreshers is keyed by CATEGORY rather than by page, so an entry left
     -- behind by the tab we just left is a closure pointed at released AceGUI
@@ -965,6 +994,7 @@ function buildCategoriesBody(ctx)
     end
 
     buildCategoryBody(ctx, scroll, category, NS.Defaults[category])
+    timer:Done()
 end
 
 -- ---------------------------------------------------------------------

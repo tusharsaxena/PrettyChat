@@ -70,10 +70,13 @@ frame budget. Collecting the lines is cheap; the console's per-line append is th
   one `[TIMING] PrettyChat sample: <n> steps, ...` line.
 - **Stand-down and Clear.** `PrettyChat.StandDown` calls `D:CancelReport()` (one `<n> report line(s) not
   written: stopped` line) and `NS.CancelSample()`; the console's Clear drops both (its `onClear`).
-- **Known limit.** Copy pressed while the eye's sample is still filling (the eight frames after the eye
-  opens the console) carries the lines written so far: the library flushes its own report fill for Copy,
-  and has no seam for a host's fill. A second Copy has the whole sample. Not worth a library seam for
-  about a tenth of a second.
+- **Copy and reports while the sample fills.** The library flushes its own report fill before Copy and
+  before the diagnostics report, and queues reports so they never interleave, but the sample's stepper is
+  not in that queue. So `settings/Panel.lua` wraps the live console's `ShowCopy`, `Report` and
+  `RunDiagnostics`: each writes the rest of the sample first, in its own frame. Copy carries the whole
+  sample, and a Test report started mid-sample lands after it rather than in alternating blocks
+  (PL-R-PrettyChat review; `tests/test_skin_preview.lua`). A trace line (`Add`, `Debug`) landing mid-fill
+  can still sit between two sample lines, as it can between two report lines.
 
 Before and after, offline (`tests/perf.lua`, both kit profiles): `reportTest` lines in the caller's frame
 395 -> 1, client API calls 401 -> 8, bytes 323238 -> 185380; `sampleQuiet` lines in the caller's frame
@@ -85,6 +88,18 @@ A select in the Categories list used to release and redraw the whole page. It no
 TreeGroup's children (the editor) and draws the new string's editor in their place: bytes 186743 ->
 88079 and AceGUI acquires 14 -> 9 a click (`stringSelect`). Under budget before and after; the gain is
 garbage.
+
+### [TIMING] lines on the Categories page (PL-R-PrettyChat review)
+
+The audit's rollout step 4 asks for an `OpenTimer` on every own window's open and on the heavy
+transitions. PrettyChat builds no window, but the Categories page is its own building, so it carries the
+timers: with `/pc debug on`, the page's first render writes `[TIMING] categories:<tab> (first): <ms> ms ...`
+against the 50 ms open budget, every later render (a tab click, a gate or Enable redraw) a
+`categories:<tab>` line against the 16 ms transition budget, and a string select a `categories:select`
+line against the same. This is how the audit's estimated rows 2 and 3 are confirmed in game (PANEL-32).
+The General page is the library's schema renderer and the Profiles page AceConfigDialog's, so neither
+carries a host timer. Each timer reads the clock twice, which is the `api` +2 on the Categories rows'
+ceilings in `tests/perf.lua`.
 
 **Not done: the tab click's re-feed** (the audit's optional second half). A tab click changes the strip's
 selection, the Enable row, the Test button's category and the editor as well as the list, so re-feeding
