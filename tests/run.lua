@@ -242,5 +242,8 @@ Kit.run{
         { name = "test_skin_values", dir = "tests/_kit/" },
         { name = "test_skin_switch", dir = "tests/_kit/" },
         { name = "test_client_globals", dir = "tests/_kit/" },
+        -- The kit's ForeverDB load gate (revision 78, performance-§14): no own ForeverDB load
+        -- outside the library's scheduler. PrettyChat reads no ForeverDB, so it passes by having none.
+        { name = "test_foreverdb_loads", dir = "tests/_kit/" },
     },
 }

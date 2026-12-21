@@ -166,6 +166,9 @@ function()
     local db, env = inst.addon.db, inst.env
     profilesFrame(inst):Show()
     local before = opens(inst)
+    -- A new or reset profile shows the first-run picker again, and its eye samples the console a
+    -- step a frame (PL-R-PrettyChat STEP). That fill's timer is not this case's subject.
+    inst.addon.TestToConsole = function() end
     env.__timers = {}
     local during
     local function activateControl(fn)

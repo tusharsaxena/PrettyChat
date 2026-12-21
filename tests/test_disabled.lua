@@ -67,11 +67,27 @@ end
 -- addon's feature: no stand-down of one addon may take it down. Excluded by IDENTITY, the frame the
 -- library publishes as `__euiEventFrame`, so a registration this addon makes on a frame of its own
 -- is still counted, ADDON_LOADED or not.
+--
+-- LibKa0s v1.137.0 adds two more of the same kind, each one frame for every copy on the client and
+-- each excluded by the identity its library publishes: LibKa0s-ForeverDB-1.0's load scheduler frame
+-- (`__loadFrame`, made at file load, PLAYER_ENTERING_WORLD), and LibKa0s-Stepper-1.0's idle queue
+-- and combat frames (`__idleFrame`, `__combatFrame`, made on a first job). PrettyChat reads no
+-- ForeverDB and queues no job; neither is its feature, and its stand-down may not take them down.
+local LIBRARY_FRAMES = {
+    { "LibKa0s-Skin-1.0",      "__euiEventFrame" },
+    { "LibKa0s-ForeverDB-1.0", "__loadFrame" },
+    { "LibKa0s-Stepper-1.0",   "__idleFrame" },
+    { "LibKa0s-Stepper-1.0",   "__combatFrame" },
+}
 local function libraryTargets(env)
     local out = {}
     local ls = env.LibStub
-    local skin = type(ls) == "table" and ls.GetLibrary and ls:GetLibrary("LibKa0s-Skin-1.0", true)
-    if skin and skin.__euiEventFrame then out[skin.__euiEventFrame] = true end
+    if type(ls) ~= "table" or not ls.GetLibrary then return out end
+    for _, row in ipairs(LIBRARY_FRAMES) do
+        local lib = ls:GetLibrary(row[1], true)
+        local frame = lib and lib[row[2]]
+        if frame then out[frame] = true end
+    end
     return out
 end
 
@@ -164,6 +180,13 @@ local function armed(opts)
     -- one stored value under which this addon is simultaneously WATCHING and DRAWING,
     -- which is the only baseline a stand-down is worth measuring against.
     i.NS.Schema.Set(VISIBILITY_PATH, "outOfCombat")
+    -- The first-run picker's eye fills the console with the sample a step a frame from the frame
+    -- after OnEnable (PL-R-PrettyChat STEP): a one-run fill that ends on its own. The baseline is
+    -- the running addon once it has, so the frames are run out here.
+    for _ = 1, 50 do
+        if not i.NS.SamplePending() then break end
+        i.env.__fireTimers()
+    end
     return i
 end
 
@@ -244,6 +267,28 @@ test("disabled/4b: the skin notice's combat retry is canceled at stand-down (PCS
     inCombat = false
     t.eq(i.env.__fireTimers(), 0, "no retry runs after the stand-down")
     t.nilv(g.skinNotice, "and db.global.skinNotice was never written while disabled")
+end)
+
+-- red under: a StandDown that leaves either stepped console write armed (PL-R-PrettyChat STEP).
+test("disabled/4c: a Test report and the eye's sample still filling are canceled at stand-down", function()
+    local i = armed()
+    local D = i.NS.DebugLog
+    D:Clear()
+    i.addon:TestToConsole(nil)        -- 394 lines: the header now, the rest queued
+    t.truthy(D.__reportPending() > 0, "the report is still filling")
+    disable(i)
+    t.eq(D.__reportPending(), 0, "the stand-down dropped the report's fill")
+    t.truthy(D:FindLine("report line(s) not written: stopped"), "and the console says so")
+    t.eq(#i.env.__timers(), 0, "nothing is left armed")
+
+    enable(i)
+    D:Clear()
+    i.addon:TestToConsole(nil, true)  -- the eye's quiet sample: nothing written yet
+    t.truthy(i.NS.SamplePending(), "the sample is still to write")
+    disable(i)
+    t.falsy(i.NS.SamplePending(), "the stand-down dropped the sample")
+    t.eq(#i.env.__timers(), 0, "and nothing is left armed")
+    t.eq(i.env.__fireTimers(), 0, "so nothing runs after the stand-down")
 end)
 
 -- ── 5. nothing is drawn ─────────────────────────────────────────────────────

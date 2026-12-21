@@ -253,6 +253,9 @@ end
 --     the stem and would end that.
 local RESIDUE = {
     -- Not prose the addon speaks.
+    {"settings/Panel.lua", "PrettyChat sample",
+     "the quiet sample's LibKa0s-Stepper-1.0 name: an identifier in the stepper's own [TIMING] "
+     .. "debug line, never chat (PL-R-PrettyChat STEP)"},
     {"core/Database.lua", "Ka0s Friz Quadrata TT",
      "a font FACE name: the LibSharedMedia key LibKa0s v1.85.0 deleted, which the v3 migration retires (R3-FRIZ)"},
     {"core/Database.lua", "Ka0s Ubuntu",

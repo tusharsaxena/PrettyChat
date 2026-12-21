@@ -547,12 +547,13 @@ Total.
 - disabled: the gate LIFTS the moment the addon is enabled again
 - disabled: the panel's Test button is NOT gated -- the refusal is the dispatcher's
 
-### test_disabled.lua (18)
+### test_disabled.lua (19)
 
 - disabled/1: the enabled baseline registers something for the stand-down to remove
 - disabled/3: every registration is UNREGISTERED, not gated
 - disabled/4: no timer, ticker or OnUpdate is left armed
 - disabled/4b: the skin notice's combat retry is canceled at stand-down (PCS-1)
+- disabled/4c: a Test report and the eye's sample still filling are canceled at stand-down
 - disabled/5: nothing is drawn — and for THIS addon that is the globals
 - disabled/6: firing the baseline events anyway writes nothing and says nothing
 - disabled/7: every reserved verb answers normally, and the bare /pc opens the panel
@@ -623,7 +624,7 @@ Total.
 - the landing logo is hidden when its group goes back to AceGUI's pool
 - the parent page shows the TOC tagline
 
-### test_panel_categories.lua (44)
+### test_panel_categories.lua (46)
 
 - a category tab builds a toggle, a secondary strip, and ONE string block
 - the category Enable stays ABOVE the tree
@@ -669,6 +670,8 @@ Total.
 - the category toggle's tooltip says what off means
 - every category tab carries a tooltip naming what it covers
 - clicking a tab swaps the body and drops the tab it left
+- a string select redraws only the editor pane, keeping the strip, the Enable row and the list
+- the Categories first open, a tab click and a string select each write a [TIMING] line
 
 ### test_flow_report.lua (2)
 
@@ -822,7 +825,7 @@ Total.
 - Skin verb: refused while the addon is disabled, and no picker shows
 - Skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_skin_preview.lua (15)
+### test_skin_preview.lua (18)
 
 - Skin preview: the spec hands the picker a console preview and no one-shot onPreview
 - Skin preview: the mode reads the console the panel's checkbox and /pc debug move
@@ -838,6 +841,9 @@ Total.
 - Skin preview: a console already shown is left alone, its lines untouched
 - Skin preview: the player's console hidden by the eye comes back at the close, with no sample
 - Skin preview: the next showing runs the sample again
+- Skin preview: Copy while the sample fills carries the whole sample
+- Skin preview: a Test report started while the sample fills lands after the whole sample
+- Skin preview: the diagnostics report started while the sample fills lands after it
 - Skin preview: CLAUDE.md declares the eye and its icon ships
 
 ### test_glyphs.lua (1)
@@ -932,6 +938,12 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -962,10 +974,10 @@ Total.
 | test_launcher.lua | 40 |
 | test_launcher_skin_entry.lua | 2 |
 | test_slash.lua | 55 |
-| test_disabled.lua | 18 |
+| test_disabled.lua | 19 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 31 |
-| test_panel_categories.lua | 44 |
+| test_panel_categories.lua | 46 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
@@ -975,7 +987,7 @@ Total.
 | test_skin_surfaces.lua | 11 |
 | test_skin_picker.lua | 17 |
 | test_skin_verb.lua | 6 |
-| test_skin_preview.lua | 15 |
+| test_skin_preview.lua | 18 |
 | test_glyphs.lua | 1 |
 | test_sample_names.lua | 3 |
 | test_menu_sim_scope.lua | 3 |
@@ -987,5 +999,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **770** |
+| **Total** | **779** |

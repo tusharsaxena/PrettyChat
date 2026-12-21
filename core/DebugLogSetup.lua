@@ -124,6 +124,18 @@ if not lib then
         -- shape anti-pattern #64 punishes, and it is the shape a future caller would copy.
         MakeCloseButton = function(_parent, _onClick, _addonName) return nil end,
         SessionSummary  = sessionSummary,
+        -- The stepped report and the open timer (DebugLog 26, DebugLogDiagnostics 18,
+        -- DebugLogTiming 1; LibKa0s v1.137.0). The library-absent report goes to chat in one
+        -- go, so nothing is ever left to cancel; a timer times nothing and writes no line, and
+        -- there are no counts to keep, report or watch.
+        CancelReport    = function() return 0 end,
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         SetEnabled      = function(_, on)
             on = not not on
             if NS.State then NS.State.debug = on end
@@ -228,6 +240,15 @@ NS.DebugLog = lib:New({
     safeToString = function(v) return NS.Util.SafeToString(v) end,
 
     initSummary = sessionSummary,
+
+    -- A long report fills a step a frame (DebugLog 26, PL-LK-X9): the Test report is 394 lines,
+    -- and one frame of them was over the 16 ms budget (performance-§13). The header and the chat
+    -- pointer land in the caller's frame; the rest through LibKa0s-Stepper-1.0, 50 lines a step.
+    -- The stand-down cancels a fill (PrettyChat.StandDown), and Clear drops it.
+    stepReports = true,
+    -- Clear drops the report's fill itself; the picker eye's quiet sample steps on its own
+    -- stepper (settings/Panel.lua), so Clear drops that here. Guarded: settings/ loads after core/.
+    onClear = function() if NS.CancelSample then NS.CancelSample() end end,
 
     -- The diagnostics report (debug-logging-§14). `brandName` is the plain-text `Ka0s <Name>`
     -- both report markers carry: the same string settings/Slash.lua hands LibKa0s-Slash-1.0

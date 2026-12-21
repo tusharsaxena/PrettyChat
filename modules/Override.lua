@@ -333,6 +333,10 @@ function PrettyChat.StandDown()
     -- The one timer this addon arms, the skin notice's combat retry, goes first: a retry that
     -- fired on a disabled addon would record the notice in db.global.skinNotice (PCS-1).
     if NS.CancelSkinNoticeRetry then NS.CancelSkinNoticeRetry() end
+    -- The stepped console writes (PL-R-PrettyChat STEP): a Test report still filling, and the
+    -- picker eye's quiet sample. Neither is left armed on a stood-down addon.
+    if NS.DebugLog and NS.DebugLog.CancelReport then NS.DebugLog:CancelReport() end
+    if NS.CancelSample then NS.CancelSample() end
     PrettyChat.Reapply()
     -- The first-run skin picker is a frame this addon shows: it goes down unmarked, so it comes
     -- back on the next login the addon stands up for (core/SkinSetup.lua).

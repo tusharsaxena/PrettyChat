@@ -18,17 +18,17 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 30 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab |
+| PANEL-1 – 32 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 12 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string, the skill-up and progression lines |
-| TEST-1 – 12 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain |
+| TEST-1 – 16 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain, the report and the eye's sample filling a step a frame, a fill stopped by the stand-down, Copy and a report while the sample fills |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 33 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
-| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged |
+| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135, RV-137 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged; v1.137.0: a clean load, the settings pages and the console's reports unchanged |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
 | FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade; TEST-11 and TEST-12 are written for both clients and run here as well |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
@@ -386,6 +386,23 @@ Find the cause before changing anything; a fix that only makes the check pass is
   accepted → all three back to on, 0.2, 0.2. **Fail:** the tab missing or out of order, a row missing or worded
   differently, sliders that stay live while the fade is off, a value lost on `/reload`, or a Lua error.
   Result: pass (owner-marked 2026-12-16)
+- **PANEL-31. A string select redraws the editor alone (PL-R-PrettyChat CACHE + GC).** On both clients, open
+  Categories ▸ **Experience**, scroll its list down so the first rows are out of view, and click a string near
+  the bottom → the highlight moves to it, the editor shows that string's GLOBALNAME, Original, New and Preview,
+  and **the list keeps its scroll position** (it is no longer rebuilt). Click through five strings quickly →
+  no flicker of the tab strip or the *Enable Experience* row above. Tick *Rewrite this message* off and on and
+  type a new format with Enter on the selected string → `/pc get Experience.<GLOBALNAME>.format` reads it, and
+  the Preview follows. Pick a skin other than Ka0s Default, then select another string → the new editor wears
+  the skin. Hover a list entry → its tooltip, as before. **Fail:** the list jumping back to the top, a write
+  landing on the previously selected string, an unskinned editor, two editors in the pane, or a Lua error.
+  Result:
+- **PANEL-32. The Categories page's [TIMING] lines (PL-R-PrettyChat review).** On both clients, `/reload`,
+  `/pc debug on`, then open Settings ▸ Categories → the console shows `[TIMING] categories:<tab> (first): … ms`;
+  click **Money** → `[TIMING] categories:Money: … ms`; select another string in the list →
+  `[TIMING] categories:select: … ms`. Write the three figures in the Result: the first should read under 50 ms,
+  the other two under 16 ms (a line ending `(over the … ms budget)` is a finding). `/pc debug off`, then click a
+  tab → no new `[TIMING]` line. **Fail:** a line missing with logging on, a line with logging off, or a Lua error.
+  Result:
 
 ## PROFILE
 
@@ -644,6 +661,37 @@ Find the cause before changing anything; a fix that only makes the check pass is
   the collection adds (OVR-12). **Fail:** a key whose name arrives plain while its Categories **Preview**
   shows it in the uncommon-item green; record it, and it becomes a `PLAIN_SLOTS` change
   (`modules/Override.lua`) for the owner. Result: pass (owner-marked 2026-12-17)
+- **TEST-13. The full Test report fills a step a frame (PL-R-PrettyChat STEP, perf, loads and windows run).**
+  On both clients, `/pc debug on`, then press General ▸ **Test messages** → the console opens with the
+  `/pc test` header at once and fills to the `end of test output (… strings shown)` footer within a fraction of
+  a second, with no hitch on the click; while it fills the console's status line reads `… lines  writing … more...`.
+  Chat gets exactly one line, `test: N lines going to the debug console, K still to write. Use Copy to share it.`
+  Press **Copy** straight after a second run → the copy window holds the whole report, footer included. Then
+  `Test this category` on Loot (about 90 lines) → one `test category Loot: N lines written to the debug
+  console.` pointer, as before. `/pc debug off`. **Fail:** a frame hitch on the click, a report missing lines or
+  out of order, two reports interleaved, a second chat line, a Copy without the footer, or a Lua error.
+  Result:
+- **TEST-14. The picker eye's sample arrives after the picker (PL-R-PrettyChat STEP).** On both clients, with
+  the console closed, `/pc debug on` and close the console again, then `/pc skin` → the picker shows, the
+  console opens beside it and the sample (no `/pc test` header, no chat pointer) fills over a few frames to its
+  footer, written once. The last line is `[TIMING] PrettyChat sample: 8 steps, … ms of steps in all, largest
+  step … ms`; the largest step should read under 5 ms (write the figure in the Result). Close the picker. On a
+  profile that has not seen the picker (Profiles ▸ new profile), `/reload` → the login shows no hitch for the
+  sample and the console fills after the loading screen. Switch back to your profile, `/pc debug off`.
+  **Fail:** a sample written twice, a hitch at login, the `[TIMING]` line missing with logging on, or a Lua error.
+  Result:
+- **TEST-15. A stand-down stops a report still filling (PL-R-PrettyChat STEP).** Make a macro with two lines,
+  `/pc test` then `/pc disable`, and press it → the console holds the header, at most a step of the report,
+  and one `<n> report line(s) not written: stopped` line; nothing more arrives afterwards. `/pc enable`, then
+  `/pc test` → the whole report, as in TEST-13. Press the console's **Clear** straight after another `/pc test`
+  → the console stays empty. **Fail:** report lines arriving after `/pc disable` or after Clear, a missing
+  `stopped` line, or a Lua error. Result:
+- **TEST-16. Copy and a report while the eye's sample fills (PL-R-PrettyChat review).** On both clients, with
+  the console closed, `/pc skin`, then press the console's **Copy** at once → the copy window holds the whole
+  sample, footer included. Close it and the picker, `/pc skin` again, and run `/pc test` at once (a macro
+  with `/pc skin` then `/pc test`) → the console holds the whole sample, then the `/pc test` header and the
+  report after it, never blocks of the two alternating. **Fail:** a Copy without the sample's footer, report
+  lines between sample lines, or a Lua error. Result:
 
 ## RESET
 
@@ -1074,6 +1122,15 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   reach it, and PrettyChat builds no resizable window of its own. Core (22), Widgets (33), WidgetsHeader (7) and
   OptionsComposeMaster (4) moved. **Fail:** a Lua error, a missing grip, or a grip that no longer resizes.
   Result: pass (owner-marked 2026-12-16)
+- **RV-137. A clean load on LibKa0s v1.137.0, and the settings pages and the console's reports are unchanged (perf,
+  loads and windows run, PL-RV-PrettyChat).** `/reload` with PrettyChat enabled → no Lua error naming a file under
+  `libs/LibKa0s/`, on Retail and on WoW Forever. `/pc config` → every settings page opens and its tabs switch as
+  before; change the skin from the Skin tab → the open page repaints in the new skin. `/pc diagnostics` → the whole
+  report lands in the debug console with one chat pointer, as before. v1.137.0 adds the stepper, the ForeverDB load
+  scheduler, the open timer and the search box, none adopted yet (that is PL-R-PrettyChat); Options (42),
+  OptionsTabbed (4), Skin (20), Widgets (34) and DebugLog (26) moved. **Fail:** a Lua error, a page or tab that does
+  not draw, a page left in the old skin, or a report cut short.
+  Result:
 
 ## SKIN
 
@@ -1592,3 +1649,9 @@ Owed from owner feedback round 8b's re-vendor (Ka0sAddonsCommonTasks `docs/2026-
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-16/`, TS-1, 2026-12-16): TEST-11, new, on both clients.
 
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-16/`, TS-2, 2026-12-16): TEST-12, new, on both clients, a record row.
+
+Owed from the perf, loads and windows run's re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-RV-PrettyChat, LibKa0s v1.137.0, 2026-12-20): RV-137, new.
+
+Owed from the same run's fixes (PL-R-PrettyChat, 2026-12-20): TEST-13, TEST-14, TEST-15 and PANEL-31, new.
+
+Owed from the same run's review fixes (PL-R-PrettyChat, 2026-12-20): TEST-16 and PANEL-32, new.

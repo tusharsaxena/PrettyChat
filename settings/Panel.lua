@@ -188,13 +188,89 @@ local function testTitle(filter)
     return ("test %s %s"):format(filter.kind, filter.value)
 end
 
+-- STEPPED (PL-R-PrettyChat STEP, X-9 of Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS).
+-- The full report is 394 lines, and the console's per-line append is the cost (estimated 15-40 ms
+-- in the client against the 16 ms frame budget). The report half is the library's: the console is
+-- `stepReports` (core/DebugLogSetup.lua), so the header lands in the click's frame and the rest a
+-- step a frame. The quiet half has no header for the library to write, so it steps here, through
+-- LibKa0s-Stepper-1.0: the lines are collected in the caller's frame (cheap) and written from the
+-- next frame on, SAMPLE_STEP_LINES a step. That matters most at login, where the first-run picker's
+-- eye calls this inside OnEnable (performance-§13: nothing in the login frame). A new sample drops
+-- the rest of the old one; the console's Clear (its onClear) and the stand-down drop it too.
+local StepperLib = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+local SAMPLE_STEP_LINES = 50
+local sample = { lines = nil, nextLine = 1 }
+local sampleStepper = nil
+
+local function sampleWriteAll()
+    if sampleStepper then sampleStepper:Cancel() end
+    local lines = sample.lines or {}
+    for i = sample.nextLine, #lines do NS.DebugLog:Add("Test", lines[i]) end
+    sample.lines, sample.nextLine = nil, 1
+end
+
+local function sampleStep()
+    local lines = sample.lines
+    if not lines then return true end
+    local stop = math.min(#lines, sample.nextLine + SAMPLE_STEP_LINES - 1)
+    for i = sample.nextLine, stop do NS.DebugLog:Add("Test", lines[i]) end
+    sample.nextLine = stop + 1
+    if sample.nextLine > #lines then
+        sample.lines, sample.nextLine = nil, 1
+        return true
+    end
+    return false
+end
+
+--- Drop whatever of the quiet sample is still to write. Answers the lines dropped.
+function NS.CancelSample()
+    if sampleStepper then sampleStepper:Cancel() end
+    local left = sample.lines and (#sample.lines - sample.nextLine + 1) or 0
+    sample.lines, sample.nextLine = nil, 1
+    return left
+end
+
+--- True while the quiet sample still has lines to write.
+function NS.SamplePending() return sample.lines ~= nil end
+
+-- THE CONSOLE'S OWN PATHS DRAIN THE SAMPLE FIRST (PL-R-PrettyChat review). The library flushes its
+-- own report queue before Copy and before the diagnostics report, and queues reports so they never
+-- interleave, but this stepper is not in that queue. So Copy, a report and the diagnostics run write
+-- the rest of the sample in their own frame first, as the library does for its fill: Copy carries
+-- the whole sample, and a report clicked while the sample fills lands after it, never between its
+-- blocks. Wrapped on the live instance only: the library-absent stub has no sample to drain.
+if DebugLogLib and NS.DebugLog then
+    for _, verb in ipairs({ "ShowCopy", "Report", "RunDiagnostics" }) do
+        local inner = NS.DebugLog[verb]
+        if type(inner) == "function" then
+            NS.DebugLog[verb] = function(...)
+                if sample.lines then sampleWriteAll() end
+                return inner(...)
+            end
+        end
+    end
+end
+
+local function quietSample(filter)
+    NS.DebugLog:Show()
+    NS.CancelSample()
+    local lines = {}
+    PrettyChat:Test(filter, function(line) lines[#lines + 1] = line end)
+    if #lines == 0 then return end
+    sample.lines, sample.nextLine = lines, 1
+    if StepperLib and not sampleStepper then
+        sampleStepper = StepperLib:New({
+            name = "PrettyChat sample", step = sampleStep, combat = "run",
+            lifecycle = NS.Lifecycle, debug = NS.Debug,
+        })
+    end
+    -- No stepper, or none could arm (no next-frame timer): every line now, as before.
+    if not (sampleStepper and sampleStepper:Start()) then sampleWriteAll() end
+end
+
 function PrettyChat:TestToConsole(filter, quiet)
     if not DebugLogLib then return PrettyChat:Test(filter) end
-    if quiet then
-        NS.DebugLog:Show()
-        PrettyChat:Test(filter, function(line) NS.DebugLog:Add("Test", line) end)
-        return
-    end
+    if quiet then return quietSample(filter) end
     NS.DebugLog:Report("Test", testTitle(filter), function(out) PrettyChat:Test(filter, out) end)
 end
 
@@ -662,12 +738,26 @@ local function buildCategoryBody(ctx, scroll, category, catData)
     -- before this line would re-enter the page render from inside its own build.
     -- The guard below is the second half of that, and covers the click path: the
     -- handler re-renders, the re-render selects, and the selection fires again.
+    --
+    -- THE EDITOR PANE ALONE (PL-R-PrettyChat CACHE + GC, 01_AUDIT.md section 5 item 2). A string
+    -- select cannot move the strip, the gate notice, the Enable row or the list, so it releases
+    -- the TreeGroup's children (the editor, the usual AceGUI TreeGroup pattern) and draws the new
+    -- string's editor in their place. The category's refresher list keeps its first `base`
+    -- entries (the Test button's) and takes the new editor's in place of the old, so the one
+    -- registered dispatcher below never reaches a released widget. It used to redraw the whole
+    -- page: about 180 KB of garbage and 14 AceGUI acquires a click.
     if selected then tree:SelectByValue(selected) end
+    local base = #refreshers
     tree:SetCallback("OnGroupSelected", function(_, _, value)
         if not value or value == ctx.activeSubTab[category] then return end
         ctx.activeSubTab[category] = value
         NS.Debug("UI", "%s string %s", category, value)
-        buildCategoriesBody(ctx)
+        local timer = NS.DebugLog:OpenTimer("categories:select", "transition")
+        tree:ReleaseChildren()
+        for i = #refreshers, base + 1, -1 do refreshers[i] = nil end
+        buildStringRow(tree, category, value, refreshers)
+        NS.SkinPaintAceTree(tree)
+        timer:Done()
     end)
 
     if selected then
@@ -845,6 +935,14 @@ function buildCategoriesBody(ctx)
     local category = activeCategory(ctx)
     ctx.activeTab = category
 
+    -- [TIMING] (performance-§13; step 4 of the 2026-12-19 audit's rollout): the page's first render
+    -- is checked against the open budget and every later one (a tab click, a gate or Enable redraw)
+    -- against the transition budget, one gated line each, so `/pc debug` confirms in game what the
+    -- audit could only estimate (its rows 2 and 3). The library-absent stub times nothing.
+    local timer = NS.DebugLog:OpenTimer("categories:" .. tostring(category),
+        ctx.__pcTimedOnce and "transition" or "open")
+    ctx.__pcTimedOnce = true
+
     -- Every tab's blocks close over widgets this render is about to release, and
     -- Schema.refreshers is keyed by CATEGORY rather than by page, so an entry left
     -- behind by the tab we just left is a closure pointed at released AceGUI
@@ -896,6 +994,7 @@ function buildCategoriesBody(ctx)
     end
 
     buildCategoryBody(ctx, scroll, category, NS.Defaults[category])
+    timer:Done()
 end
 
 -- ---------------------------------------------------------------------

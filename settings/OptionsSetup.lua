@@ -93,6 +93,11 @@ if not lib then
         TabStrip             = function() return nil end,
         PageBanner           = function() return nil end,
         RenderTabbedSchema   = function() return {} end,
+        -- OptionsTabbed 4 (LibKa0s v1.137.0, kept tabs). With no library there is no kept
+        -- body: ViewSwitch only runs the host's change of view, as the live one does around
+        -- it, and ForgetTabs has nothing to let go.
+        ViewSwitch           = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end,
+        ForgetTabs           = function(_ctx) end,
         -- OptionsCompose 15 (LibKa0s v1.84.0): this addon is frameless and composes no
         -- Position block, so the stub answers no rows and no hook.
         PositionBlock        = function() return {}, nil end,

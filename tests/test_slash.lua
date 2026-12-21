@@ -51,6 +51,8 @@ local function joined(input) return table.concat(slash(input), "\n") end
 local function console(input)
     local from = #NS.DebugLog.buffer
     addon:OnSlashCommand(input)
+    -- A report over REPORT_SYNC_LINES fills a step a frame (stepReports): run the frames out.
+    for _ = 1, 50 do if env.__fireTimers() == 0 then break end end
     local out = {}
     for i = from + 1, #NS.DebugLog.buffer do out[#out + 1] = NS.DebugLog.buffer[i] end
     return out
@@ -723,6 +725,7 @@ test("disabled: the panel's Test button is NOT gated -- the refusal is the dispa
     local from = #D.buffer
 
     i.addon:TestToConsole()
+    for _ = 1, 50 do if i.env.__fireTimers() == 0 then break end end   -- the stepped fill
 
     t.truthy(#D.buffer > from, "the button still writes its report")
     t.truthy(table.concat(D.buffer, "\n", from + 1):find("addon is currently disabled", 1, true),
