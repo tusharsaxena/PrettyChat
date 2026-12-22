@@ -82,6 +82,19 @@ Before and after, offline (`tests/perf.lua`, both kit profiles): `reportTest` li
 395 -> 1, client API calls 401 -> 8, bytes 323238 -> 185380; `sampleQuiet` lines in the caller's frame
 394 -> 0, API calls 400 -> 7, bytes 325093 -> 125730. Each fill takes 8 steps, the largest about 0.6 ms.
 
+### The diagnostics report and the settings pages on LibKa0s v1.138.0 (IR-R-PrettyChat)
+
+- **#154, the diagnostics report.** DebugLogDiagnostics 19 steps `RunDiagnostics` on a `stepReports`
+  console, which this one is. Alone, the ~60-line report is under `REPORT_SYNC_LINES` (100) and still writes
+  in the verb's frame, so the `/pc diagnostics` scenario above does not move. Started while the Test report
+  fills, it now queues behind the fill instead of flushing the rest of the Test report in the verb's frame,
+  and chat reads `Diagnostics: N lines written, M to come` (`tests/test_panel.lua`). This addon never
+  recorded a "RunDiagnostics not stepped" deviation, so there is none to drop.
+- **#160, first visits.** OptionsTabbed 5 draws a tabbed page's first visit above the fold and steps the rest.
+  No page here passes `keep`, so the kept-body half (profile, skin and rail switches re-showing a body) has
+  no subject, and `PrettyChat:OnProfileChanged` needs no `O.ViewSwitch`. The Categories page is host-built
+  (its tree and editor are not schema rows), so its numbers above stand; the General page is library-drawn.
+
 ### A string select redraws the editor pane alone (PL-R-PrettyChat CACHE + GC)
 
 A select in the Categories list used to release and redraw the whole page. It now releases only the
