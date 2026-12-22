@@ -21,9 +21,10 @@ lua tests/run.lua --list   # print the test-case inventory (runs nothing)
 
 ```
 tests/
-  _kit/              -- VENDORED, never edited (kit revision 76, LibKa0s v1.135.0):
+  _kit/              -- VENDORED, never edited (kit revision 81, LibKa0s v1.139.1):
                      --   the framework: framework.lua, asserts.lua, inventory.lua, loader.lua,
-                     --     latch.lua, secrets.lua, glyphs.lua, bindings_xml.lua, flush_notes.lua;
+                     --     latch.lua, secrets.lua, glyphs.lua, bindings_xml.lua, flush_notes.lua,
+                     --     real_name.lua, perf_budget.lua;
                      --   the mocks: mock_base.lua, mock_record.lua, mock_events.lua, mock_ids.lua,
                      --     mock_lines.lua, mock_resize.lua, mock_ace.lua, mock_bindings.lua,
                      --     mock_client.lua, mock_foreverdb.lua, mock_layers.lua, mock_paint.lua,
@@ -34,7 +35,8 @@ tests/
                      --     test_diagnostics_contract.lua, test_client_globals.lua,
                      --     client_globals.lua, client_globals_live.lua, client_globals_forever.lua,
                      --     test_skin_values.lua, skin_values.lua, test_skin_switch.lua,
-                     --     skin_switch.lua, lizard_sighted.lua, test_lizard_sighted.lua;
+                     --     skin_switch.lua, lizard_sighted.lua, test_lizard_sighted.lua,
+                     --     foreverdb_loads.lua, test_foreverdb_loads.lua;
                      --   run-automated-tests.sh, README.md
   run.lua            -- the suite list, the assertion aliases, Kit.layoutCap, and Kit.run
   prose_waivers.lua  -- the per-file, per-word waivers the kit's prose gate reads
@@ -149,7 +151,7 @@ Two kit suites, new at kit revision 50 (`skinning-§1`), declared in `tests/run.
 ## The 1500-line cap gate
 
 `tests/_kit/test_layout_cap.lua` — the kit's gate since LibKa0s v1.55.0 (kit revision 25), and still
-the gate in the vendored LibKa0s v1.135.0 (kit revision 76), declared in `tests/run.lua` as
+the gate in the vendored LibKa0s v1.139.1 (kit revision 81), declared in `tests/run.lua` as
 `{ name = "test_layout_cap", dir = "tests/_kit/" }` — compares two things: every authored
 `.lua` git tracks, and the census under *Files over the 1500-line cap* in
 [ARCHITECTURE.md](ARCHITECTURE.md). It reads them in both directions, so a file that crosses the
