@@ -26,9 +26,9 @@ works.
 | TEST-1 – 16 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain, the report and the eye's sample filling a step a frame, a fill stopped by the stand-down, Copy and a report while the sample fills |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
-| DIAG-1 – 33 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade |
+| DIAG-1 – 34 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade, the diagnostics report queued behind a filling Test report |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
-| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135, RV-137 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged; v1.137.0: a clean load, the settings pages and the console's reports unchanged |
+| RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135, RV-137, RV-138 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged; v1.137.0: a clean load, the settings pages and the console's reports unchanged; v1.138.0: a clean load, window titles unclipped, settings pages' first visits and the library's 0.08 icon crop |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
 | FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade; TEST-11 and TEST-12 are written for both clients and run here as well |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
@@ -968,6 +968,14 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   1, open the console and press its Copy button → the copy window fades in over about a second; close it with
   its x → it fades out. Escape closes it at once. **Fail:** no fade on the copy window while the console fades,
   or a Lua error. Result: pass (owner-marked 2026-12-16)
+- **DIAG-34. The diagnostics report queues behind a filling Test report (IR-R-PrettyChat, LibKa0s#154).** On both
+  clients, `/pc debug` and press *Clear*. Type `/pc test` and, in the same breath, `/pc diagnostics` (a macro with
+  both lines does it in one frame) → chat reads `Diagnostics: N lines written, M to come`; the console shows the whole
+  Test report, ending `end of test output`, and only then the `==== Ka0s Pretty Chat diagnostics begin ====` block,
+  whole, ending with its `diagnostics end` line; no diagnostics line sits between two Test report lines. Then press
+  *Clear* and run `/pc diagnostics` alone → chat reads `Diagnostic report written to the debug console: N lines`, as
+  before. **Fail:** the two reports interleave, either is cut short, the chat line is wrong, or a Lua error.
+  Result:
 
 ## DEGRADED
 
@@ -1130,6 +1138,18 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   scheduler, the open timer and the search box, none adopted yet (that is PL-R-PrettyChat); Options (42),
   OptionsTabbed (4), Skin (20), Widgets (34) and DebugLog (26) moved. **Fail:** a Lua error, a page or tab that does
   not draw, a page left in the old skin, or a report cut short.
+  Result:
+- **RV-138. A clean load on LibKa0s v1.138.0, with titles unclipped and the library's icons cropped
+  (IS redesign run, IR-RV-PrettyChat and IR-R-PrettyChat).** `/reload` with PrettyChat enabled → no Lua error naming
+  a file under `libs/LibKa0s/`, on Retail and on WoW Forever. `/pc debug` → the console's title reads whole in its
+  header, not clipped and not running under its marks; *Copy* → the copy window's title reads whole too; the same
+  for the first-run skin picker's title (open it from the Skin tab). `/pc config` → the General and Categories pages
+  open, every tab draws its rows (a long tab may finish a frame later, drawn above the fold first) and the tabs
+  switch as before; switch profile on the Profiles page and come back → the pages show the new profile's values.
+  Any game icon the library draws in this addon's windows shows with its dark border cropped (0.08); PrettyChat
+  draws none of its own and its chat messages' inline icons are Blizzard's, unchanged. **Fail:** a Lua error, a
+  clipped or overflowing title, a page or tab that does not draw or shows the old profile's values, or a report cut
+  short.
   Result:
 
 ## SKIN
@@ -1655,3 +1675,5 @@ Owed from the perf, loads and windows run's re-vendor (Ka0sAddonsCommonTasks `do
 Owed from the same run's fixes (PL-R-PrettyChat, 2026-12-20): TEST-13, TEST-14, TEST-15 and PANEL-31, new.
 
 Owed from the same run's review fixes (PL-R-PrettyChat, 2026-12-20): TEST-16 and PANEL-32, new.
+
+Owed from the IS redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-RV-PrettyChat and IR-R-PrettyChat, LibKa0s v1.138.0, 2026-12-22): RV-138 and DIAG-34, new.

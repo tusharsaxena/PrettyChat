@@ -98,6 +98,8 @@ if not lib then
         -- it, and ForgetTabs has nothing to let go.
         ViewSwitch           = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end,
         ForgetTabs           = function(_ctx) end,
+        -- OptionsTabbed 5 (LibKa0s v1.138.0): with no kept body there is nothing to probe.
+        KeepProbe            = function(_ctx, _fn) end,
         -- OptionsCompose 15 (LibKa0s v1.84.0): this addon is frameless and composes no
         -- Position block, so the stub answers no rows and no hook.
         PositionBlock        = function() return {}, nil end,

@@ -590,7 +590,7 @@ Total.
 - diagnostics: a secret value in the store or in a global does not raise
 - diagnostics: the report writes nothing, anywhere, and clears nothing
 
-### test_panel.lua (31)
+### test_panel.lua (32)
 
 - registration builds the parent category and three sub-pages
 - the strip carries one tab per message category, in CATEGORY_ORDER
@@ -611,6 +611,7 @@ Total.
 - the Debug console checkbox drives the window, never the logging flag
 - the checkbox re-syncs when the console is opened another way
 - the Test button writes the report to the console, with one pointer line in chat
+- /pc diagnostics started while the Test report fills queues behind it (LibKa0s#154)
 - /pc test writes the same report to the same place the button does
 - /pc test's refusals stay in chat and write no report
 - the two reset popups are registered on first use, never at load (PCS-4)
@@ -976,7 +977,7 @@ Total.
 | test_slash.lua | 55 |
 | test_disabled.lua | 19 |
 | test_diagnostics.lua | 18 |
-| test_panel.lua | 31 |
+| test_panel.lua | 32 |
 | test_panel_categories.lua | 46 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
@@ -1001,4 +1002,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **779** |
+| **Total** | **780** |

@@ -349,6 +349,53 @@ test("the Test button writes the report to the console, with one pointer line in
     NS.DebugLog:Hide()
 end)
 
+-- The first buffer index whose line contains `needle` (plain), or nil.
+local function lineIndex(needle)
+    for i, entry in ipairs(NS.DebugLog.buffer) do
+        local text = type(entry) == "table" and table.concat(entry, " ") or tostring(entry)
+        if text:find(needle, 1, true) then return i end
+    end
+end
+
+test("/pc diagnostics started while the Test report fills queues behind it (LibKa0s#154)", function()
+    -- IR-R-PrettyChat #154: since DebugLogDiagnostics 19 a `stepReports` console steps the
+    -- diagnostics report as it steps D:Report. PrettyChat's own report is about 60 lines, under
+    -- REPORT_SYNC_LINES, so alone it still writes in the verb's frame (DIAG_WRITTEN); started while
+    -- the 394-line Test report fills, it queues behind the fill, never interleaving, and its chat line
+    -- is DIAG_QUEUED. Red under DebugLogDiagnostics 18 (it flushed the fill whole in the verb's frame
+    -- and said DIAG_WRITTEN), or under a console without stepReports.
+    NS.DebugLog:Hide()
+    NS.DebugLog:Clear()
+    NS.DebugLog:SetEnabled(false)
+    byLabel(generalWidgets, "Button", L["Test messages"]):Fire("OnClick")
+    t.falsy(lineIndex("end of test output"), "the Test report is still filling")
+
+    local before = #env.DEFAULT_CHAT_FRAME.messages
+    NS.SlashCommands:OnSlash("diagnostics")
+    local msgs = env.DEFAULT_CHAT_FRAME.messages
+    t.truthy(#msgs > before, "the verb printed its chat line")
+    local line = msgs[#msgs] or ""
+    t.truthy(line:find("Diagnostics: %d+ lines written, %d+ to come"),
+        "the chat line is DIAG_QUEUED while the report waits: " .. line)
+    t.falsy(lineIndex("diagnostics begin"), "no diagnostics line jumps the filling report")
+
+    settle()
+    local footer = lineIndex("end of test output")
+    local begin  = lineIndex("diagnostics begin")
+    local ending = lineIndex("diagnostics end")
+    t.truthy(footer and begin and ending, "the Test report and the diagnostics report both landed")
+    t.truthy(footer < begin and begin < ending, "the diagnostics report follows the Test report whole")
+
+    -- Alone, the ~60-line report is under REPORT_SYNC_LINES and writes in the verb's frame.
+    NS.DebugLog:Clear()
+    NS.SlashCommands:OnSlash("diagnostics")
+    line = env.DEFAULT_CHAT_FRAME.messages[#env.DEFAULT_CHAT_FRAME.messages] or ""
+    t.truthy(line:find("Diagnostic report written to the debug console: %d+ lines"),
+        "a short report alone is DIAG_WRITTEN: " .. line)
+    t.truthy(lineIndex("diagnostics end"), "and is whole in the verb's frame")
+    NS.DebugLog:Hide()
+end)
+
 test("/pc test writes the same report to the same place the button does", function()
     -- This case used to say the verb still printed the report to chat, and pinned the two callers
     -- DISAGREEING: the button opened the console, the verb put a few hundred lines into the
