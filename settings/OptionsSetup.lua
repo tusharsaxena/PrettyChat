@@ -100,6 +100,13 @@ if not lib then
         ForgetTabs           = function(_ctx) end,
         -- OptionsTabbed 5 (LibKa0s v1.138.0): with no kept body there is nothing to probe.
         KeepProbe            = function(_ctx, _fn) end,
+        -- OptionsTabbed 6 (LibKa0s v1.139.0): no body is recorded, so KeepOwn records
+        -- nothing (the live one answers false outside a recorded draw), and KeepDefer's
+        -- part just runs the fill, as the live one does with no body.
+        KeepOwn              = function(_ctx, _hooks) return false end,
+        KeepDefer            = function(_ctx)
+            return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
+        end,
         -- OptionsCompose 15 (LibKa0s v1.84.0): this addon is frameless and composes no
         -- Position block, so the stub answers no rows and no hook.
         PositionBlock        = function() return {}, nil end,
