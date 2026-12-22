@@ -1,0 +1,1 @@
+IR-R-PrettyChat review. Lenses: correctness, standards compliance (v2.137.0), library contract (LibKa0s v1.138.0), tests. Findings: none (0 raised, 0 confirmed). Fixes: none. Gate: 780/0/1 on default and forever profiles, luacheck 0/0, perf exit 0, 1500-line cap held.
