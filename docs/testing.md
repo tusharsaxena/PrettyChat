@@ -21,7 +21,7 @@ lua tests/run.lua --list   # print the test-case inventory (runs nothing)
 
 ```
 tests/
-  _kit/              -- VENDORED, never edited (kit revision 81, LibKa0s v1.141.0):
+  _kit/              -- VENDORED, never edited (kit revision 81, LibKa0s v1.142.0):
                      --   the framework: framework.lua, asserts.lua, inventory.lua, loader.lua,
                      --     latch.lua, secrets.lua, glyphs.lua, bindings_xml.lua, flush_notes.lua,
                      --     real_name.lua, perf_budget.lua;
