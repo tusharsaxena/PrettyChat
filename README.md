@@ -60,9 +60,9 @@ Your version is only used while three switches are on: **Enable PrettyChat** on 
 
 The first time you log in on a profile, a small window asks you to pick a skin. The skin sets the look of the debug console and, if you want, the settings pages, which keep the game's own look until you say otherwise. It never touches your chat lines. `/pc skin` opens the picker again while PrettyChat is switched on. Since PrettyChat has no window of its own, the debug console opens beside the picker with a sample of every line PrettyChat rewrites, and the eye button hides and shows it. Picking a skin previews it at once, **Apply** keeps it, and closing without applying puts back the old skin and the console as they were. The General page's **Skin** tab also sets the skin, the font and its outline. With EllesmereUI installed, PrettyChat can wear its look instead.
 
-Everything else is on the addon's page under Settings → AddOns, which `/pc` (or `/prettychat`) also opens, and `/pc help` (or `/prettychat help`) lists every command.
+Everything else is on the addon's page under Settings → AddOns, which `/pc` (or `/pc config`, or `/prettychat`) also opens, and `/pc help` (or `/prettychat help`) lists every command.
 
-## How it works
+## How the rewriting works
 
 World of Warcraft builds each system message from a named template, such as `LOOT_ITEM_SELF`: a `%s` or a `%d` with some words around it. The game looks the template up every time it prints the line. PrettyChat overwrites the templates it covers with its own wording, so the line has already changed by the time any chat window sees it, and whatever addon draws the window needs no setup.
 
