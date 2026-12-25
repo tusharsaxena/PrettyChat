@@ -395,14 +395,14 @@ Find the cause before changing anything; a fix that only makes the check pass is
   the Preview follows. Pick a skin other than Ka0s Default, then select another string → the new editor wears
   the skin. Hover a list entry → its tooltip, as before. **Fail:** the list jumping back to the top, a write
   landing on the previously selected string, an unskinned editor, two editors in the pane, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **PANEL-32. The Categories page's [TIMING] lines (PL-R-PrettyChat review).** On both clients, `/reload`,
   `/pc debug on`, then open Settings ▸ Categories → the console shows `[TIMING] categories:<tab> (first): … ms`;
   click **Money** → `[TIMING] categories:Money: … ms`; select another string in the list →
   `[TIMING] categories:select: … ms`. Write the three figures in the Result: the first should read under 50 ms,
   the other two under 16 ms (a line ending `(over the … ms budget)` is a finding). `/pc debug off`, then click a
   tab → no new `[TIMING]` line. **Fail:** a line missing with logging on, a line with logging off, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## PROFILE
 
@@ -482,14 +482,14 @@ Find the cause before changing anything; a fix that only makes the check pass is
   and wait ten seconds → no skin picker shows, no Lua error, and `/dump PrettyChatDB.global.skinNotice`
   still prints `nil`. `/pc enable`. **Fail:** the picker shows, or the dump prints a number; the retry
   outlived the stand-down and recorded the notice on a disabled addon (PCS-1; since PCS-25 the retry
-  is the library's `O.SkinNoticeArm`). Result:
+  is the library's `O.SkinNoticeArm`). Result: owner reported pass (2026-12-25)
 - **STATE-8. The skin notice waits out combat and shows once (PCS-25).** Retail. With the account's skin
   notice pending (`/run PrettyChatDB.global.skinNotice = nil`, then `/reload` while in combat on a
   training dummy, with no other Ka0s addon enabled), stay in combat about fifteen seconds → no picker
   shows and no Lua error. Leave combat → within about five seconds the skin picker shows, once, and
   `/dump PrettyChatDB.global.skinNotice` prints a number. Close it and wait another ten seconds → it
   does not come back. **Fail:** the picker shows in combat, never shows after combat, or shows twice;
-  the library's retry (LibKa0s v1.129.0) is not asking as the hand-rolled one did. Result:
+  the library's retry (LibKa0s v1.129.0) is not asking as the hand-rolled one did. Result: owner reported pass (2026-12-25)
 
 ## COMBAT
 
@@ -586,7 +586,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   2026-11-18; passed as first written, owner-marked 2026-10-10)
 - **TEST-2. The Test messages button.** General ▸ **Test messages** → the same report in the console, with only the one
   `test: N lines written ...` pointer in chat, and the console's copy mark gives you all of it, as plain
-  text. **Fail:** the console opens empty (the report was written before the window existed). Result:
+  text. **Fail:** the console opens empty (the report was written before the window existed). Result: owner reported pass (2026-12-25)
   pending (amended 2026-11-18 at AD-79-PC; passed as first written, owner-marked 2026-10-10)
 - **TEST-3. The preview ignores the toggles.** Untick *Enable Loot*, `/pc test category Loot` → the Loot
   block still prints with its `Formatted:` lines, and the line under its `Category: Loot` header is
@@ -670,7 +670,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   `Test this category` on Loot (about 90 lines) → one `test category Loot: N lines written to the debug
   console.` pointer, as before. `/pc debug off`. **Fail:** a frame hitch on the click, a report missing lines or
   out of order, two reports interleaved, a second chat line, a Copy without the footer, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **TEST-14. The picker eye's sample arrives after the picker (PL-R-PrettyChat STEP).** On both clients, with
   the console closed, `/pc debug on` and close the console again, then `/pc skin` → the picker shows, the
   console opens beside it and the sample (no `/pc test` header, no chat pointer) fills over a few frames to its
@@ -679,19 +679,19 @@ Find the cause before changing anything; a fix that only makes the check pass is
   profile that has not seen the picker (Profiles ▸ new profile), `/reload` → the login shows no hitch for the
   sample and the console fills after the loading screen. Switch back to your profile, `/pc debug off`.
   **Fail:** a sample written twice, a hitch at login, the `[TIMING]` line missing with logging on, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **TEST-15. A stand-down stops a report still filling (PL-R-PrettyChat STEP).** Make a macro with two lines,
   `/pc test` then `/pc disable`, and press it → the console holds the header, at most a step of the report,
   and one `<n> report line(s) not written: stopped` line; nothing more arrives afterwards. `/pc enable`, then
   `/pc test` → the whole report, as in TEST-13. Press the console's **Clear** straight after another `/pc test`
   → the console stays empty. **Fail:** report lines arriving after `/pc disable` or after Clear, a missing
-  `stopped` line, or a Lua error. Result:
+  `stopped` line, or a Lua error. Result: owner reported pass (2026-12-25)
 - **TEST-16. Copy and a report while the eye's sample fills (PL-R-PrettyChat review).** On both clients, with
   the console closed, `/pc skin`, then press the console's **Copy** at once → the copy window holds the whole
   sample, footer included. Close it and the picker, `/pc skin` again, and run `/pc test` at once (a macro
   with `/pc skin` then `/pc test`) → the console holds the whole sample, then the `/pc test` header and the
   report after it, never blocks of the two alternating. **Fail:** a Copy without the sample's footer, report
-  lines between sample lines, or a Lua error. Result:
+  lines between sample lines, or a Lua error. Result: owner reported pass (2026-12-25)
 
 ## RESET
 
@@ -714,7 +714,7 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   **No** → every edit stays. Click **Defaults** again, **Yes** → Loot and Money both revert;
   `/pc list Loot` and `/pc list Money` read all defaults. Hovering Defaults reads "Restore every
   category tab to its defaults: each category's Enable switch, and every message's Rewrite this message
-  tick and format." **Fail:** Money keeps its edit (the handler narrowed to the visible tab). Result:
+  tick and format." **Fail:** Money keeps its edit (the handler narrowed to the visible tab). Result: owner reported pass (2026-12-25)
   pass (owner-marked 2026-12-10)
 - **RESET-4. The Settings window's footer control does the same.** Set the RESET-3 edits up again and
   use the Blizzard Settings window's own footer defaults control → Blizzard's own confirmation, once,
@@ -745,7 +745,7 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
 - **RESET-10. `/pc resetall`.** Scatter changes across categories and `/pc disable`, then
   `/pc resetall` → `profile reset to defaults` (the active profile's scope, as the popup says; it
   read `all settings reset to defaults` before PCS-21), `/pc get General.enabled` → `true`, and
-  `/pc list` reads all defaults. Result:
+  `/pc list` reads all defaults. Result: owner reported pass (2026-12-25)
 - **RESET-11. Nothing lingers after a reset.** Untick `LOOT_ITEM_SELF` and edit its format, clear both
   with the row's **Reset message**, and `/reload`. Repeat three times, clearing them with the Categories Defaults
   button, with `/pc reset Loot.LOOT_ITEM_SELF.enabled` followed by
@@ -947,7 +947,7 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   confirmation when it opens (the console's show did not re-raise the shown StaticPopup). Result: pass (owner, 2026-10-24)
 - **DIAG-28. The report names Charts (LibKa0s v1.84.0).** `/pc diagnostics` → the identity header's
   library list carries `Charts` between `Toast` and `Media`, and no line raises an error. **Fail:** the
-  name is missing, or the report stops early. Result:
+  name is missing, or the report stops early. Result: owner reported pass (2026-12-25)
 - **DIAG-29. The console fades in and out at the Window tab's durations (FF-2, LibKa0s#98).** On both
   clients, set General ▸ Window *Fade-in duration (s)* and *Fade-out duration (s)* to 1. `/pc debug` → the
   console fades in over about a second, to full strength; `/pc debug` → it fades out over about a second, then
@@ -975,7 +975,7 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   whole, ending with its `diagnostics end` line; no diagnostics line sits between two Test report lines. Then press
   *Clear* and run `/pc diagnostics` alone → chat reads `Diagnostic report written to the debug console: N lines`, as
   before. **Fail:** the two reports interleave, either is cut short, the chat line is wrong, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## DEGRADED
 
@@ -1008,7 +1008,7 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
 - **DEGRADED-11. The stub after its move.** Run this before DEGRADED-10, with `libs/LibKa0s.off` still
   renamed. The login runs with no Lua error, and `/pc disable` then `/pc enable` both take effect, which
   shows `settings/SchemaStub.lua` loaded ahead of `settings/Schema.lua`. **Fail:** an error naming
-  either file, or a toggle that does nothing. Result:
+  either file, or a toggle that does nothing. Result: owner reported pass (2026-12-25)
 
 ## RV
 
@@ -1034,7 +1034,7 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   under `libs/LibKa0s/`. Open `/pc config` and every page, `/pc debug`, the copy window and `/pc skin` under Ka0s Default
   → every mark draws and each window looks as in SKIN-33. PrettyChat draws no icon edge of its own, so the re-cut's HUD
   icon edge (S.IconBorder `hud`) changes nothing here. **Fail:** a Lua error, or a blank control where a mark should be.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **RV-87. A clean load on the round 5 re-cut of LibKa0s v1.85.0 (R5-RV).** `/reload` → no Lua error naming a file
   under `libs/LibKa0s/`. Under Ka0s Default open `/pc debug`, its copy window and `/pc skin` → each window's header is the
   gold title band, darker than round 4, flush inside the window edge with no strip of body color between the edge and
@@ -1042,22 +1042,22 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   press (a) the window body, (b) the game world and (c) the Font dropdown → each press closes the list, and (c) also
   opens the Font list. **Fail:** a Lua error, no band, a dark strip above or beside the band, a title or close off
   center, or a skin list that stays open after an outside press.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **RV-88. A clean load on the round 6 re-cut of LibKa0s v1.85.0 (R6-RV).** `/reload` → no Lua error naming a file
   under `libs/LibKa0s/`. `/pc skin` opens the picker, a pick previews on the open settings pages and the console, and
   Apply, the close control and Escape each close it, as in RV-87. Only the picker's file moved (OptionsSkinPicker minor
   11); its eye is SKIN-34's. **Fail:** a Lua error, or a picker that does not open or close.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **RV-89. A clean load on the sim checkbox re-cut of LibKa0s v1.85.0 (R6-RV2).** `/reload` → no Lua error naming a
   file under `libs/LibKa0s/`. `/pc config` ▸ General ▸ Master controls shows the rows PANEL-7 lists, as before,
   and no Sim mode row: PrettyChat has no simulation. Only OptionsCompose moved (minor 19). **Fail:** a
   Lua error, a missing row, or a Sim mode row.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **RV-107. A clean load on LibKa0s v1.107.0 (AF-RV-PC).** `/reload` with PrettyChat enabled → no Lua error naming a
   file under `libs/LibKa0s/`. Open `/pc config`, `/pc debug` and its copy window → every mark draws, as in RV-85. Only
   the drag strip's two files moved (WidgetsDragHandle minor 15, WidgetsDragHandleTip minor 2); PrettyChat is frameless and
   draws no drag strip, so nothing on screen should change. **Fail:** a Lua error, or a blank control where a mark should be.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **RV-108. A clean load on LibKa0s v1.108.0 (SD-RV-PC).** `/reload` with PrettyChat enabled → no Lua error naming a
   file under `libs/LibKa0s/`. Open `/pc config`, its Skin tab, `/pc debug` and its copy window → every mark draws, as in
   RV-85. Seventeen library files moved (the composers, bars, charts, call-out and arrow now follow the skin by default), but
@@ -1072,13 +1072,13 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   primary button, the companion header, the copy window, the icon browser, High Contrast's HUD shadow); PrettyChat has no
   class color, no disabled primary button and no HUD text, so nothing else it draws should change. **Fail:** a Lua error,
   a blank mark, or a gear on the copy window.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **RV-113. A clean load on LibKa0s v1.113.0 (FB2-PC-01).** `/reload` with PrettyChat enabled → no Lua error naming a
   file under `libs/LibKa0s/`. Open `/pc config` and its Skin tab → every mark draws, as in RV-85. Two library files moved:
   Sim minor 5 (every sim start shows the step panel, and the sample crowd) and WidgetsDropdown minor 4 (a selected row
   stands off a plain row). PrettyChat has no simulation, draws no sample person and builds no library dropdown (its
   dropdowns are AceGUI's, which keep their check mark), so nothing it draws should change. **Fail:** a Lua error, or a blank control where a mark should be.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **RV-129. A clean load on LibKa0s v1.129.0 (RV-PrettyChat).** `/reload` with PrettyChat enabled → no Lua error
   naming a file under `libs/LibKa0s/`. Open `/pc config` and its Skin tab → every mark draws, as in RV-85, and the
   skin note stands a small gap above its radio group (the library's own `gapBelow`). With a master gate closed
@@ -1138,7 +1138,7 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   scheduler, the open timer and the search box, none adopted yet (that is PL-R-PrettyChat); Options (42),
   OptionsTabbed (4), Skin (20), Widgets (34) and DebugLog (26) moved. **Fail:** a Lua error, a page or tab that does
   not draw, a page left in the old skin, or a report cut short.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **RV-138. A clean load on LibKa0s v1.138.0, with titles unclipped and the library's icons cropped
   (IS redesign run, IR-RV-PrettyChat and IR-R-PrettyChat).** `/reload` with PrettyChat enabled → no Lua error naming
   a file under `libs/LibKa0s/`, on Retail and on WoW Forever. `/pc debug` → the console's title reads whole in its
@@ -1150,7 +1150,7 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons: clear, close, copy.` l
   draws none of its own and its chat messages' inline icons are Blizzard's, unchanged. **Fail:** a Lua error, a
   clipped or overflowing title, a page or tab that does not draw or shows the old profile's values, or a report cut
   short.
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## SKIN
 
@@ -1255,7 +1255,7 @@ never asked for it, so a player who wants the client's look picks **WoW Default*
   opened with `/pc test`'s sample (SKIN-34, R6-PV). Pick **Glass** from the dropdown → the dropdown lists the nine skins, and the console wears Glass at once, and nothing is saved yet (the Skin tab still reads the old skin). Press
   **Apply** → saved, and the console closes. `/reload` → no picker. **Fail:** the old *Choose a skin for …* title, the addon's
   name missing or cut off, no eye, a picker that comes back after Apply, or a pick that saves without
-  Apply. Result:
+  Apply. Result: owner reported pass (2026-12-25)
 - **SKIN-11. The picker's close, Escape and gear (PC-04).** On a new profile each time: pick a skin and
   close the picker → the old skin comes back and the picker stays away after `/reload`. Again with
   Escape → the same. Again with the gear → the skin is saved and the settings open on General at the
@@ -1363,13 +1363,13 @@ skin, unless a check says otherwise.
   Master controls rows. `/pc get skin.skin`, then `/pc set skin.outline off` → the outline goes and the
   Skin tab shows *Off*. `/pc reset skin.outline` → back to the default. On the Categories page the tree
   and its editor still wear the skin. **Fail:** a missing row, a row out of that order, an `unknown`
-  path, a tree left stock, or an error. Result:
+  path, a tree left stock, or an error. Result: owner reported pass (2026-12-25)
 - **SKIN-26. The moved library files (LibKa0s v1.84.0).** `/reload` → no Lua error naming a
   `libs/LibKa0s` file. General → **Skin** → **Skin** lists all nine skins, and picking one repaints the
   console and the panel. **Font**, **Texture** and **Font outline** still draw under the dropdown. A
   General tab click and a Categories page draw as before. On a new profile the first-run picker shows
   its rows. **Fail:** a missing skin, a missing row or an error. This release moved these files without
-  changing them, so anything different is a bug. Result:
+  changing them, so anything different is a bug. Result: owner reported pass (2026-12-25)
 - **SKIN-27. One media picker (LibKa0s v1.84.0, re-cut; the owner's ruling of 2026-11-01).** With an
   addon that carries LibSharedMedia enabled, open General → **Skin**. Open **Font** → every entry draws
   in its own face and the pull-out wears the skin. PrettyChat has no border row, so run the border half
@@ -1377,7 +1377,7 @@ skin, unless a check says otherwise.
   it. Pick one of each → the closed row shows it and the list stays open until you pick. Then enable an
   addon that loads AceGUI-3.0-SharedMediaWidgets and `/reload` → both lists look the same as before.
   **Fail:** a list of plain names, an unskinned pull-out, a row that changes when that addon is on, a
-  list that closes on its first entry, or an error. Result:
+  list that closes on its first entry, or an error. Result: owner reported pass (2026-12-25)
 - **SKIN-28. The title bars (FS-PC-RV, LibKa0s v1.85.0, cause L9).** On Ka0s Default open the console and
   the copy window → each title bar is 30 high, 4 px taller than before, with its title and marks on the
   band's middle and the log and text area clear below it. This is the one expected change under Ka0s
@@ -1403,7 +1403,7 @@ skin, unless a check says otherwise.
   updating, set the Skin tab's **Font** to *Ka0s Friz Quadrata TT* in two profiles and log out. Update and
   fully restart the client (a new font file) → the settings chrome draws in Ubuntu and the Font row reads
   *Ka0s Ubuntu*; switch to the other profile → the same. **Fail:** the game's default face, or the row
-  still naming Ka0s Friz Quadrata TT. Result:
+  still naming Ka0s Friz Quadrata TT. Result: owner reported pass (2026-12-25)
 - **SKIN-33. No line under a window title (R4-SEP, R4-RV2, LibKa0s v1.85.0).** On Ka0s Default open the
   console (`/pc debug`), its copy window (the copy mark) and the skin selector (`/pc skin`) → nothing
   draws between the title band and the body, as in the Skin Tester's showroom; the console's status rule
@@ -1411,7 +1411,7 @@ skin, unless a check says otherwise.
   three titles. Under Ka0s Default each title band is the dark gold gradient (R4-L2), the selector's second
   swatch that header color. The settings pages keep their gold rule under the page title (PANEL-3): that is a page
   header, not a window's. **Fail:** a gray or tinted 1px line under any window's title in any skin, or a
-  settings page that lost its rule. Result:
+  settings page that lost its rule. Result: owner reported pass (2026-12-25)
 - **SKIN-34. The picker's eye is the debug console sample (R6-PV, LibKa0s v1.85.0 OptionsSkinPicker
   minor 11, mode "console").** (a) With the console closed, `/pc skin` → the debug console opens filled
   with `/pc test`'s sample (its *sample of every format string* header and *end of test output* footer),
@@ -1427,7 +1427,7 @@ skin, unless a check says otherwise.
   stored: a `/reload` with the picker up comes back with the console closed. **Fail:** a picker that
   opens no console, an empty console, a sample written into a console that was already open, an eye
   that only opens, a console left open after a close the picker opened it for, or a console of the
-  player's left hidden after the close. Result:
+  player's left hidden after the close. Result: owner reported pass (2026-12-25)
 - **SKIN-35. The `/pc test` report's labels follow the skin in the console (SD-SK-PC, owner ruling U-25).** (a) On
   **Ka0s Default**, `/pc test category loot` → the console's report draws as before: green `Name:`, `Original:` and
   `Formatted:` labels, a gold `Category: Loot` header, and the *sample of every format string* header and
@@ -1677,3 +1677,11 @@ Owed from the same run's fixes (PL-R-PrettyChat, 2026-12-20): TEST-13, TEST-14, 
 Owed from the same run's review fixes (PL-R-PrettyChat, 2026-12-20): TEST-16 and PANEL-32, new.
 
 Owed from the IS redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-RV-PrettyChat and IR-R-PrettyChat, LibKa0s v1.138.0, 2026-12-22): RV-138 and DIAG-34, new.
+
+## Release load check
+
+- **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
+  (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
+  Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
+  any Lua error naming this addon or LibKa0s, at login or after the reload.
+  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
