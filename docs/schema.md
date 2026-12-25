@@ -2,11 +2,11 @@
 
 `settings/Schema.lua` is the single source of truth for what's settable. At file-load (after `defaults/Defaults.lua` and `core/PrettyChat.lua`) it iterates `NS.Defaults` and builds a flat array of rows, one per settable value, exposed at `NS.Schema`.
 
-This doc covers: the six row kinds, the single write path that every panel and slash row write goes through (and its batched entry, which the two resets take), and the AceDB shape behind it.
+This doc covers: the nine row kinds, the single write path that every panel and slash row write goes through (and its batched entry, which the two resets take), and the AceDB shape behind it.
 
 ## Row kinds
 
-Eight row kinds, addressed by dot path. The first four are the **composed** `Master controls` block (`H.MasterControls`, options-ui-§15); the next three are this addon's own message rows, and the last is the skin this addon wears (skinning-§3):
+Nine row kinds, addressed by dot path. The first four are the **composed** `Master controls` block (`H.MasterControls`, options-ui-§15); the next three are this addon's own message rows, and the last two are the skin this addon wears (skinning-§3) and the General > Window tab's fade (LibKa0s#98):
 
 | Path | Kind | Type | Backed by |
 |------|------|------|-----------|
@@ -186,7 +186,7 @@ PrettyChatDB.profile.enabled                                         -- bool (ad
 PrettyChatDB.profile.categories[catName].enabled                     -- bool (nil = default true, sourced from NS.Defaults[Cat].enabled)
 PrettyChatDB.profile.categories[catName].strings[globalName]         -- string override (nil = use PrettyChat default)
 PrettyChatDB.profile.categories[catName].disabledStrings[globalName] -- true = disabled (absent / nil = enabled)
-PrettyChatDB.profile.skin.{source,skin,ignorePanel,ignoreFonts,font,texture,pickerSeen} -- the skin (defaults in NS.ProfileDefaults)
+PrettyChatDB.profile.skin.{source,skin,ignorePanel,ignoreFonts,font,texture,outline,pickerSeen} -- the skin (defaults in NS.ProfileDefaults)
 PrettyChatDB.profile.window.{fade,fadeIn,fadeOut}                      -- the Window tab's fade (defaults in NS.ProfileDefaults)
 PrettyChatDB.global.schemaVersion                                    -- number, the load pass's migration stamp (core/Database.lua)
 PrettyChatDB.global.minimap.{hide,minimapPos}                        -- LibDBIcon's own table, the global.minimap.shown row
@@ -220,7 +220,7 @@ Schema construction runs once at file-load (`settings/Schema.lua`). The order ma
    - For each `globalName` in `NS.Defaults[Cat].strings` (in `NS.SortedStringNames` order: each entry's data-only `order`, then the global name): `buildStringRows(...)` — adds `<Cat>.<NAME>.enabled` *and* `<Cat>.<NAME>.format`.
    Then the three `window.*` rows (`Schema.InstallWindowRows`, `settings/SchemaWindow.lua`) and the eight `skin.*` rows (`Schema.InstallSkinRows`, `settings/SchemaSkin.lua`), declared after the message categories so the General page's groups read in strip order (Master controls, spliced in at the head below, then Window, then Skin).
 2. `Schema.InstallMasterControls(NS.Helpers)` — called from `settings/OptionsSetup.lua`, the **next** TOC entry, because the composers live on the Options instance and it does not exist yet while `settings/Schema.lua` is running. It calls `H.MasterControls(MASTER_SPEC)`, stamps each returned row with `category = "General"` and this addon's `kind` / `get` / `set`, and splices them in at the **head** of `rows` — which is what makes `Master controls` the General page's first tab and what puts those rows at the head of `/pc list`. The hook that draws the group's closing button comes back on `Schema.masterAfterGroup`. A canonical leaf the library emits that this addon has **not** wired is never installed as a control that reads and writes nothing; it is reported at load through the same channel an unresolved path takes.
-3. `runValidation()` runs again after the splice, so `Schema.validation` describes the schema the addon actually runs rather than one three rows short of it.
+3. `runValidation()` runs again after the splice, so `Schema.validation` describes the schema the addon actually runs rather than one four rows short of it.
 
 Every row carries a `page` and a `group`; the group is the tab the row is drawn under (options-ui-§13). The category rows are not rendered through the flow engine — the `Categories` page hands `H.TabStrip` its tab list directly — but they declare the partition anyway, and `tests/test_schema.lua` asserts that no row is missing either field.
 

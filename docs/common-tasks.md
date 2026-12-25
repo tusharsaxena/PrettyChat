@@ -76,8 +76,9 @@ See [global-strings.md](./global-strings.md#regenerating-chunks-after-a-wow-patc
 ## Bump the client interface
 
 1. Move `## Interface:` in `PrettyChat.toc` (`/dev-copilot:wow-bump-interface`).
-2. In the **same change**, move the README's static `[WoW]` badge to match (documentation-§1): it is
-   a shields.io image that goes stale silently, and it MUST show the same client as the TOC line.
+2. In the **same change**, move the README's two static `Interface` badges (Midnight, then Forever) to
+   match (documentation-§1): each is a shields.io image that goes stale silently, and each MUST show the
+   same client build as its slot of the TOC line.
 
 ## Add an addon-wide setting
 
@@ -121,7 +122,7 @@ When you add or remove a widget, also update the block's `refresh()` closure so 
 
 Two layers, in order. **Headless first:** the root `CLAUDE.md` gate (`lua tests/run.lua` under both kit profiles, serial and with `--jobs auto`, `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` and `python3 -m pytest -q tools/seeds`) must be green before any commit ([testing.md](./testing.md)). The suites are data-driven — a new format string or a new category is picked up and asserted automatically (`test_defaults` cross-checks the defaults table against the schema built on top of it), so most additions need no test edit. **Then in-game**, for what stock Lua can't reach:
 
-See [smoke-tests.md](./smoke-tests.md). Its checks are grouped by theme (INSTALL, SLASH, PANEL, PROFILE, STATE, COMBAT, OVR, TEST, RESET, LAUNCH, DIAG, DEGRADED, RV, SKIN, FOREVER, LOC), and its "Which checks to run" table under `## Before you start` maps a change, from a routine format-string edit to `OnEnable` / `ApplyStrings` / `settings/Schema.lua` / `settings/Panel.lua` / slash dispatch, to the checks it needs.
+See [smoke-tests.md](./smoke-tests.md). Its checks are grouped by theme (INSTALL, SLASH, PANEL, PROFILE, STATE, COMBAT, OVR, TEST, RESET, LAUNCH, DIAG, DEGRADED, RV, SKIN, FOREVER, LOC, REL-LOAD), and its "Which checks to run" table under `## Before you start` maps a change, from a routine format-string edit to `OnEnable` / `ApplyStrings` / `settings/Schema.lua` / `settings/Panel.lua` / slash dispatch, to the checks it needs.
 
 If you can only reason about a change from code and cannot test it in WoW, say so explicitly — don't claim it works.
 
