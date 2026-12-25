@@ -36,22 +36,31 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
+### Getting started
+
 There's nothing to place or lock, because your chat window is the display. The next thing you loot turns up already rewritten, in whichever frame you read chat in: the stock one, ElvUI's or Glass's. The PrettyChat minimap button opens the settings, and its right-click menu switches the addon off and on or opens the skin picker. Titan Panel, Bazooka and ElvUI data texts can show the same entry as a broker, and the **Minimap button** switch on the General page's **Master controls** tab hides the minimap one.
+
+### The Categories page
 
 Changing how a message reads happens on the **Categories** page.
 
 - Find the message. Pick a tab across the top (Loot, Currency, Money and so on), then a line from the list on the left. Hover a tab to see which messages it holds, or a line to see the game's own version filled in with sample values. A tab whose category switch is off is grayed, so you can see which categories are off without opening them. The editor shows the game's wording in **Original** and yours in **New**.
 - Write your version in **New**. The **Preview** box updates as you type. Each `%s` previews as the word *Sample* in a green item link's color, so you can see what color your text picks up after the slot. A skill or zone name is not a link, so its *Sample* takes your own color, as the live line will. Colors are part of the wording: to recolor a line, edit its color codes in the same box. The box shows every `|` doubled, so a code reads `||cffRRGGBB…||r`, and you type `||` for each `|` you add.
 - Keep the placeholders. The `%s` and `%d` are the slots the game fills with the item name and the amount. You can stop before the original's last one, and the line comes out without whatever it carried. You can't add one, change one's type or reorder them. If you try, PrettyChat won't save your version and prints both sets of placeholders so you can see where yours differs.
-- Try the whole set. `/pc test` writes every message to the debug console twice, the game's version above yours, and leaves one line in chat saying how many it wrote. The **Test messages** button on the General page's **Master controls** tab does the same. Add `category Loot` or `formatstring LOOT_ITEM_SELF` to the command to narrow it. Each Categories tab has a **Test this category** button beside its Enable switch that writes just that category, and says so when the category is switched off.
 
-PrettyChat puts nothing on your screen, so it has no test mode. The Preview box and `/pc test` are how you check your wording before real loot arrives.
+### Test messages
+
+PrettyChat puts nothing on your screen, so it has no test mode. The Preview box and `/pc test` are how you check your wording before real loot arrives: the command writes every message to the debug console twice, the game's version above yours, and leaves one line in chat saying how many it wrote. The **Test messages** button on the General page's **Master controls** tab does the same. Add `category Loot` or `formatstring LOOT_ITEM_SELF` to narrow it. Each Categories tab has a **Test this category** button beside its Enable switch that writes just that category, and says so when the category is switched off.
+
+### The three switches
 
 Your version is only used while three switches are on: **Enable PrettyChat** on the General page's **Master controls** tab, the category's switch on its tab, and the message's own **Rewrite this message**. Turn any of them off and the game's original comes back, with your wording still saved. `/pc disable` and `/pc enable` flip the master switch from chat. A control that depends on another says so in its tooltip. The **General visibility** dropdown next to the master switch can limit PrettyChat to combat or to the time outside it, or turn it off. While either one holds PrettyChat back, the Categories page says so in an orange line at the top.
 
+### Skins
+
 The first time you log in on a profile, a small window asks you to pick a skin. The skin sets the look of the debug console and, if you want, the settings pages, which keep the game's own look until you say otherwise. It never touches your chat lines. `/pc skin` opens the picker again while PrettyChat is switched on. Since PrettyChat has no window of its own, the debug console opens beside the picker with a sample of every line PrettyChat rewrites, and the eye button hides and shows it. Picking a skin previews it at once, **Apply** keeps it, and closing without applying puts back the old skin and the console as they were. The General page's **Skin** tab also sets the skin, the font and its outline. With EllesmereUI installed, PrettyChat can wear its look instead.
 
-Everything else is on the addon's page under Settings → AddOns, which `/pc` (or `/prettychat`) also opens, and `/pc help` lists every command.
+Everything else is on the addon's page under Settings → AddOns, which `/pc` (or `/prettychat`) also opens, and `/pc help` (or `/prettychat help`) lists every command.
 
 ## How it works
 
