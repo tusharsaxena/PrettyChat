@@ -79,9 +79,9 @@ The addon object **is** the `NS` table itself — `core/PrettyChat.lua` passes `
 
 ### Seams published without a caller
 
-Three members of the table above have no call site anywhere in `core/`, `defaults/`, `locales/`,
+Four seams published onto `NS` have no call site anywhere in `core/`, `defaults/`, `locales/`,
 `modules/` or `settings/`, and that is deliberate in each case rather than left over from something
-deleted. Each is argued at its definition; this is the list, so a dead-code sweep finds all three in
+deleted. Each is argued at its definition; this is the list, so a dead-code sweep finds all four in
 one place instead of meeting them one at a time.
 
 | Seam | Defined at | Why it stays |
@@ -89,9 +89,10 @@ one place instead of meeting them one at a time.
 | `NS.Icon(name)` | `core/MediaSetup.lua` | The alternative to an unused catalog lookup is a hand-typed texture path. A path to a file that is not there draws nothing and raises nothing — no error, no red case, no client warning. The seam is here so the first frame this addon builds cannot take that route. |
 | `NS.MakeCloseButton(parent, onClick)` | `core/CoreSetup.lua`, both arms | It carries the addon-folder name a vendored library cannot derive and a call site would have to remember. Deleting it moves that argument back to whoever builds the next window, and getting it wrong is invisible except side by side with a sibling addon. |
 | `NS.Format(fmt, …)` | `core/CoreSetup.lua`, both arms | Published on **both** arms, and the symmetry is the value: a first caller added later would work in every install that has LibKa0s and be nil in exactly the install the degraded arm exists for. |
+| `NS.DebugLog.SessionSummary()` | `core/DebugLogSetup.lua`, both arms | A test seam. The library reaches the `[Init]` summary through the descriptor's `initSummary` field, never through this member, so no addon file calls it; `tests/test_debuglog.lua`, `tests/test_debug_coverage.lua` and `tests/test_override.lua` assert the summary's shape through it, and `tests/test_libka0s.lua` pins it on the degraded stub. Deleting it leaves the one piece of the console's content that is this addon's own with no direct test. |
 
-None of the three costs anything to keep — `NS.Icon` and `NS.MakeCloseButton` are frame-build calls
-that never happen, `NS.Format` is a closure. What a deletion would cost is the
+None of the four costs anything to keep — `NS.Icon` and `NS.MakeCloseButton` are frame-build calls
+that never happen, `NS.Format` is a closure, `NS.DebugLog.SessionSummary` is one table slot. What a deletion would cost is the
 re-derivation, and in most of the cases a wrong re-derivation is silent.
 
 **A sweep that wants one of these gone has to answer the argument in its row, not the call count** —
