@@ -597,7 +597,7 @@ end
 -- Re-runnable rather than a bare load-time loop: the Master controls block is
 -- spliced in after this file has finished (settings/OptionsSetup.lua), and a
 -- validation that had already been taken would have reported on a schema that was
--- three rows short of the one the addon actually runs.
+-- four rows short of the one the addon actually runs.
 local function runValidation()
     Schema.validation = { checked = 0, failed = 0, misses = {} }
     local function miss(path)
