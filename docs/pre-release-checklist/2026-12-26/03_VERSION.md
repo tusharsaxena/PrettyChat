@@ -1,12 +1,15 @@
 # PrettyChat: version proposal, 2026-12-26
 
-Base: 2.1.0 (TOC `## Version:` at 2.1.0-release). Proposed: **2.1.1 (patch)**, the owner confirms it.
+Base: 2.1.0 (TOC `## Version:` at 2.1.0-release). Version: **2.1.1 (patch)**, confirmed by the owner
+(00_PLAN.md of the 2026-12-26 release, "go ahead") and written by the bump commit f470087 "Release 2.1.1".
 
-The helper proposed minor (2.2.0), set by one commit, lowered after reading the diff:
+The helper still reads minor (2.2.0) from one commit, lowered after reading the diff:
 
 - 5904be0 "README: Usage in feature sub-sections": README.md only, a restructure of existing text: none.
 
-No defaults or slash verbs changed. settings/Panel.lua steps the picker eye's sample into the console 50 lines a frame; settings/Schema.lua changes one comment-adjacent line; modules/Override.lua adds 4 lines. No new setting, row or verb. `proposal.flags`: none.
+No defaults or slash verbs changed. settings/Panel.lua steps the picker eye's sample into the console 50
+lines a frame; settings/Schema.lua changes one comment-adjacent line; modules/Override.lua adds 4 lines. No
+new setting, row or verb. `proposal.flags`: none.
 
 | Commit | Level | Reason |
 |---|---|---|
@@ -20,6 +23,5 @@ No defaults or slash verbs changed. settings/Panel.lua steps the picker eye's sa
 | 352b8c6 Test report and picker sample fill a step a frame | patch | performance |
 | 9e3d3ec README config verb and How it works title | patch | wording |
 | 2837a63, 21aae8a | none | quirks restamp, test/sim bundle |
-
-The commits since the morning run (9e3d3ec, 2837a63, 21aae8a) change README wording, the quirks stamps and a docs bundle: the level stays patch.
 | aa3e8f7, 69e010b, ffc7427, fcb79e6, e053140, 90fae16, 8823b1f, 6098c81, 1e21d83, a57b363, b72d193, 8fb7885, 441fc4a, 8ada025, 10e5d0b, 9fd6f86, f284e13 | none | docs, tests or record only |
+| f470087 Release 2.1.1 | none | the bump itself |

@@ -1,31 +1,32 @@
 # PrettyChat: pre-release checklist, 2026-12-26
 
-Standard v2.142.0 (sibling WowAddonStandards checkout, clean, HEAD 10ff37b = origin/master). Run as
-`/dev-copilot:bump-version` Step 0b: B4, B12 and B15 are owed to later steps of the bump.
+Standard v2.142.0 (fetched STANDARDS.md names v2.142.0; sections read from the sibling WowAddonStandards
+checkout, clean, HEAD 10ff37b = origin/master). Re-run of releasing-§4 step 7: the bump commit is on master
+and pushed, so B4's bump half, B12, B14 and B15 evaluate.
 
-Last release: 2.1.0-release (2026-12-17), 47 commits since. HEAD 5eec0c0 on master.
+Last release: 2.1.0-release (2026-12-17), 48 commits since. HEAD f470087 on master.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current default branch | pass | on master (default); porcelain empty (record left out); `git fetch` ok, 0 ahead / 0 behind origin/master |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:49 v1.142.0 = newest remote tag v1.142.0 |
-| releasing-§2.B3 | Standard reference current | pass | three places present (TOC X-Standard, README badge, CLAUDE.md); quirks stamps v2.142.0 = current (`standard.stamps_current: true`, restamped in 2837a63) |
-| releasing-§2.B4 | Four-suite battery | owed — Step 2 | bump-version's battery decides both halves; commit gate not run here |
-| releasing-§2.B5 | Interface numbers current | pass | PrettyChat.toc `120107, 16001`, shape matches roster `Retail · Forever`; Retail 120107 confirmed by the owner (`interface=120107`, 00_PLAN.md of the 2026-12-26 release); Forever 16001 = clients-§1; badges 12.1.7 / 1.60.1 match (`badges_match: true`) |
+| releasing-§2.B3 | Standard reference current | pass | three places present (TOC X-Standard, README badge, CLAUDE.md); quirks stamps v2.142.0 = current (`standard.stamps_current: true`) |
+| releasing-§2.B4 | Four-suite battery | pass | check: `ka0s-bounded lua tests/run.lua` 780 passed, 0 failed, 1 skipped (781); the same with `KA0S_KIT_CLIENT=forever` 780/0/1 (781); `ka0s-bounded luacheck .` 0 warnings / 0 errors in 77 files; `python3 -m pytest -q tools/seeds` 21 passed. bump: docs/automated-tests/20261226-111059/manifest.json (release 2.1.1, at 5eec0c0, clean): lint, tests, perf, complexity all `pass`, complexity warnings 0, blindFiles 0, verdict green |
+| releasing-§2.B5 | Interface numbers current | pass | PrettyChat.toc `120107, 16001`, shape matches roster `Retail · Forever`; Retail 120107 confirmed by the owner (`interface=120107`); Forever 16001 = clients-§1; badges 12.1.7 / 1.60.1 match (`badges_match: true`) |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md both expected, both present, both stamped v2.142.0 |
 | releasing-§2.B7 | Dual-client load check | pass | docs/smoke-tests.md:1688 REL-LOAD-1 `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`, both on or after 2026-12-17 |
 | releasing-§2.B8 | No smoke debt since the tag | pass | 10 checks new since 2.1.0-release, all cleared; `smoke.blocking` empty |
 | releasing-§2.B9 | No open critical/high bug | pass | `timeout 30 gh issue list --repo tusharsaxena/PrettyChat --state open --label bug --label severity:critical` and `severity:high`: both empty |
 | releasing-§2.B10 | Schema change has an upgrade test | n/a | `schema.changed: false`, no migration or database file changed since the tag |
-| releasing-§2.B11 | Changed hot paths have a fresh capture | n/a | performance-§12 no-combat-path exemption held (docs/performance.md:3); the only new OnUpdate is the debug-gated long-frame watch |
-| releasing-§2.B12 | Version named everywhere | owed — Step 4 | TOC and README top row both 2.1.0 until the bump |
+| releasing-§2.B11 | Changed hot paths have a fresh capture | n/a | performance-§12 no-combat-path exemption held (docs/performance.md:3); the only new OnUpdate is the debug-gated long-frame watch; the bump changed only the `NS.version` fallback (core/Namespace.lua:8) |
+| releasing-§2.B12 | Version named everywhere | pass | PrettyChat.toc:5 `## Version: 2.1.1`; README.md:113 top row `2.1.1 \| 2026-12-26`; core/Namespace.lua:8 `NS.version = NS.Meta("Version") or "2.1.1"`; tests/wow_mock.lua fixture Version 2.1.1; the README's only version badge is CurseForge's live one |
 | releasing-§2.B13 | No doc drift outside the README | pass | report-only analysis below: no finding |
-| releasing-§2.B14 | CurseForge page matches the repo | owed — after the bump (/dev-copilot:wow-update-curseforge-project apply) | published (TOC X-Curse-Project-ID 919766); docs/curseforge.json present at HEAD; evaluated once the bump commit is on master and pushed |
-| releasing-§2.B15 | Test and sim re-look | owed — Step 1b | asked and recorded by bump-version Step 1b |
-| releasing-§2.B16 | README passes wow-readme check | pass | README.md 129 lines, no finding; Usage outline below |
+| releasing-§2.B14 | CurseForge page matches the repo | pass | published (TOC X-Curse-Project-ID 919766); docs/curseforge.json at HEAD; the apply after the push is recorded in Ka0sAddonsCommonTasks/docs/2026-12-26-RELEASE/CF_SYNC.md: save PUT answered 200 with the 2.1.1 row, the public page shows `2.1.1 2026-12-26`, name/slug/summary equal the repo, no other managed source changed since the 2026-12-24/25 sync. No browser opened by this run |
+| releasing-§2.B15 | Test and sim re-look | pass | docs/automated-tests/20261226-111059/ANALYSIS.md:77 `## Preview and simulation data`, Current from the re-look bundle docs/test-sim/2026-12-26/ (21aae8a) |
+| releasing-§2.B16 | README passes wow-readme check | pass | README.md 130 lines, no finding; Usage outline below |
 | releasing-§2.W1 | Older smoke debt | warn | 10 checks (below) |
 | releasing-§2.W2 | Open lesser bugs and enhancements | warn | bugs medium/low: 0; enhancements 2: #24 Check GlobalStrings.lua against the live clients, #19 Strings list: mark disabled and changed strings |
-| releasing-§2.W3 | Screenshots older than the look | pass | media/screenshots last 2026-12-13; commits since change report filling, caching and timers (352b8c6, 3a14dd5, b139da8), not what the shots show |
+| releasing-§2.W3 | Screenshots older than the look | pass | media/screenshots last 2026-12-13; commits since change report filling, caching and timers (352b8c6, 3a14dd5, b139da8) and the version (f470087), not what the shots show |
 | releasing-§2.W4 | Nothing for players changed | pass | `pkgmeta.nothing_for_players: false` |
 
 ## B8: checks new since 2.1.0-release (all cleared)
@@ -43,18 +44,19 @@ RV-137 :1134, RV-138 :1143, REL-LOAD-1 :1684 (docs/smoke-tests.md; why: new sinc
 ## B11 note
 
 Changed Lua since the tag: core/DebugLogSetup.lua (long-frame watch, set only while logging is on:
-libs/LibKa0s/DebugLogTiming.lua:201-216), modules/Override.lua (+4, template overwrite at apply time),
-settings/Panel.lua, settings/OptionsSetup.lua, settings/Schema.lua (settings and report stepping). No
-combat path; the exemption governs. No perf bundle exists (exempt).
+libs/LibKa0s/DebugLogTiming.lua:201-216), core/Namespace.lua (the bump's version fallback),
+modules/Override.lua (+4, template overwrite at apply time), settings/Panel.lua, settings/OptionsSetup.lua,
+settings/Schema.lua (settings and report stepping). No combat path; the exemption governs. No perf bundle
+exists (exempt).
 
 ## B13: report-only sync-docs analysis
 
-- Docs last synced by SD-FIN-10 (66d56ba, 2026-12-25); since then README.md changed (5904be0, 9e3d3ec), which is B16's; 2837a63 restamped the quirks catalogs; 21aae8a added the docs/test-sim/2026-12-26/ bundle.
-- Count claims: README Tests badge 780/780 = docs/test-cases.md Totals 780.
+- Since the morning run (5eec0c0) only the bump commit f470087 landed: TOC, README Version History row, the `NS.version` fallback, two test literals, the 20261226-111059 bundle and its RESULTS.md row (docs/automated-tests/RESULTS.md:35). No doc outside the README names the addon's version (docs/testing.md:3 names the standard's v2.1.0, history).
+- Count claims: README Tests badge 780/780 = docs/test-cases.md Totals 780 = the release run's 780 passed.
 - Command parity: docs/slash-dispatch.md covers every NS.COMMANDS verb (settings/Slash.lua:46).
-- Comment and doc path citations: unresolved path tokens name files in LibKa0s (core/DebugLog.lua, core/Compat.lua), the standard, the game's GlobalStrings, or retired docs and files named as retired (docs/ARCHITECTURE.md:302-309, :351, :429). No in-repo citation past end of file.
+- Comment and doc path citations: unchanged since the morning run; unresolved path tokens name files in LibKa0s, the standard, the game's GlobalStrings, or retired docs and files named as retired. No in-repo citation past end of file.
 
-## B16: wow-readme check (README.md, 129 lines)
+## B16: wow-readme check (README.md, 130 lines)
 
 | Rule | Result | Findings |
 |---|---|---|
@@ -68,15 +70,15 @@ combat path; the exemption governs. No perf bundle exists (exempt).
 | FAQ, Troubleshooting (items 7, 8) | pass | report row present |
 | Reporting a bug (item 9) | pass | |
 | Issues (item 10) | pass | |
-| Version History (item 11) | pass | top row 2.1.0 = TOC |
+| Version History (item 11) | pass | top row 2.1.1 (2026-12-26) = TOC, bulleted highlights |
 | Credits (item 12), no inventory (#58) | pass | Open Iconic only |
 | Screenshots (item 4) | pass | 4 images |
-| No numbered lists, no placeholders | pass | |
+| No numbered lists, no placeholders | pass | the new 2.1.1 row carries neither |
 | Slash parity (slash-commands-§4) | pass | every NS.COMMANDS verb named |
 | Links resolve | pass | #reporting-a-bug (3) |
 | De-AI (check mode) | pass | nothing plainly generated |
 
-Usage outline:
+Usage outline (unchanged by the bump):
 
 | # | Sub-section | Words |
 |---|---|---|
