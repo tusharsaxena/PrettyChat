@@ -247,37 +247,37 @@
   "published": {
     "curseforge": {
       "projectId": 919766,
-      "date": "2026-12-13",
+      "date": "2026-12-27",
       "images": [
         {
-          "id": 2387578,
-          "file": "showcase.gif",
+          "id": 2505463,
+          "file": "showcase.webp",
           "title": "Pretty Chat: Loot and currency lines you can read at a glance",
-          "url": "https://media.forgecdn.net/attachments/2387/578/prettychat-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2505/463/prettychat-showcase-webp.webp"
         },
         {
-          "id": 2387579,
+          "id": 2505464,
           "file": "01-hero.jpg",
           "title": "Chat lines you can actually read",
-          "url": "https://media.forgecdn.net/attachments/2387/579/prettychat-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/464/prettychat-showcase-01-jpg.jpg"
         },
         {
-          "id": 2387580,
+          "id": 2505465,
           "file": "02-before-after.jpg",
           "title": "Same facts, laid out",
-          "url": "https://media.forgecdn.net/attachments/2387/580/prettychat-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/465/prettychat-showcase-02-jpg.jpg"
         },
         {
-          "id": 2387581,
+          "id": 2505466,
           "file": "03-editor.jpg",
           "title": "Your wording, your colors",
-          "url": "https://media.forgecdn.net/attachments/2387/581/prettychat-showcase-03-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/466/prettychat-showcase-03-jpg.jpg"
         },
         {
-          "id": 2387582,
+          "id": 2505467,
           "file": "04-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2387/582/prettychat-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/467/prettychat-showcase-04-jpg.jpg"
         }
       ]
     }
