@@ -1,0 +1,20 @@
+budget: categoriesFirstOpen open ok ms=1.194/100 bytes=619735/629900 api=19/19 frames=11/12 widgets=16/17
+budget: tabLoot transition ok ms=1.089/32 bytes=196848/210300 api=5/5 frames=0/0 widgets=14/15
+budget: tabCurrency transition ok ms=1.031/32 bytes=185881/187700 api=5/5 frames=0/0 widgets=14/15
+budget: tabMoney transition ok ms=0.749/32 bytes=226272/229500 api=5/5 frames=0/0 widgets=14/15
+budget: tabReputation transition ok ms=1.045/32 bytes=187790/189800 api=5/5 frames=0/0 widgets=14/15
+budget: tabExperience transition ok ms=0.616/32 bytes=188753/190700 api=5/5 frames=0/0 widgets=14/15
+budget: tabHonor transition ok ms=0.701/32 bytes=186276/188200 api=5/5 frames=0/0 widgets=14/15
+budget: tabTradeskill transition ok ms=0.724/32 bytes=268080/272100 api=5/5 frames=0/0 widgets=14/15
+budget: tabMisc transition ok ms=0.832/32 bytes=333472/338800 api=5/5 frames=0/0 widgets=14/15
+budget: stringSelect transition ok ms=0.301/32 bytes=90125/92000 api=3/3 frames=0/0 widgets=9/10
+budget: categoryEnable repaint ok ms=1.000/32 bytes=188592/191000 api=5/5 frames=0/0 widgets=14/15
+budget: formatEdit frame ok ms=0.124/32 bytes=3752/3900 api=0/0 frames=0/0 widgets=0/0
+budget: generalFirstOpen open ok ms=0.727/100 bytes=319127/324300 api=7/8 frames=4/5 widgets=14/15
+budget: reportList frame ok ms=1.979/32 bytes=189590/193400 api=0/0 frames=0/0 lines=221/226 widgets=0/0
+budget: reportDiagnostics frame ok ms=3.332/32 bytes=261886/265900 api=66/69 frames=0/0 lines=59/62 widgets=0/0
+budget: reportTest frame ok ms=1.811/32 bytes=185860/189200 api=8/9 frames=0 lines=1/1 widgets=0
+budget: reportTestFill step ok ms=0.763/10 bytes=163909/167200 api=827/844 steps=8/8 frames=0 lines=394/394 widgets=0
+budget: sampleQuiet frame ok ms=1.407/32 bytes=125730/128400 api=7/8 frames=0 lines=0/0 widgets=0
+budget: sampleQuietFill step ok ms=0.614/10 bytes=214013/218300 api=426/435 steps=8/8 frames=0 lines=395/395 widgets=0
+budget: 19 checks, 0 over (factor 2)

@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261226-134644`](20261226-134644/) | `ddeeee2` | clean | 2.1.1 → 2.2.0 | 0/0 | 77 | 780/1/781 | pass (budgets 19/19) | 63710 | 1841 | 7.2 | 2.1 | 15 | 0 | **green** |
 | [`20261226-111059`](20261226-111059/) | `5eec0c0` | clean | 2.1.0 → 2.1.1 | 0/0 | 77 | 780/1/781 | pass (budgets 19/19) | 63710 | 1841 | 7.2 | 2.1 | 15 | 0 | **green** |
 | [`20261217-221938`](20261217-221938/) | `6ecdcf1` | clean | 2.0.0 → 2.1.0 | 0/0 | 76 | 770/1/771 | skip | 63308 | 1780 | 7.3 | 2.1 | 15 | 0 | **green** |
 | [`20261210-234155`](20261210-234155/) | `13ccad1` | clean | 1.7.0 → 2.0.0 | 0/0 | 74 | 736/1/737 | skip | 62490 | 1711 | 7.2 | 2.1 | 15 | 0 | **green** |
@@ -64,10 +65,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **781 cases** — 780 passed, 0 failed, 1 skipped. The generated inventory
-[`20261226-111059/test-cases.md`](20261226-111059/test-cases.md) is the authority on which cases existed at this run;
+[`20261226-134644/test-cases.md`](20261226-134644/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **771 → 781** since the previous run.
+Unchanged from the previous run at 781 cases.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -84,10 +85,10 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **0 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261226-111059/perf.json`](20261226-111059/perf.json).
+[`20261226-134644/perf.json`](20261226-134644/perf.json).
 
 This run's `tests/perf.lua` printed no scenario table this generator could read, so the
-names are in [`20261226-111059/perf.txt`](20261226-111059/perf.txt) rather than here.
+names are in [`20261226-134644/perf.txt`](20261226-134644/perf.txt) rather than here.
 
 **Frame budgets: 19 of 19 checks within budget** (`performance-§13`; the kit's
 `perf_budget.lua`: ms against the budget times the machine factor, the other figures against
@@ -95,32 +96,32 @@ their ceilings).
 
 | Check | Kind | Result | Figures |
 |---|---|---|---|
-| `categoriesFirstOpen` | open | ok | `ms=1.000/100 bytes=619735/629900 api=19/19 frames=11/12 widgets=16/17` |
-| `tabLoot` | transition | ok | `ms=0.583/32 bytes=196848/210300 api=5/5 frames=0/0 widgets=14/15` |
-| `tabCurrency` | transition | ok | `ms=0.608/32 bytes=185881/187700 api=5/5 frames=0/0 widgets=14/15` |
-| `tabMoney` | transition | ok | `ms=0.716/32 bytes=226272/229500 api=5/5 frames=0/0 widgets=14/15` |
-| `tabReputation` | transition | ok | `ms=0.779/32 bytes=187790/189800 api=5/5 frames=0/0 widgets=14/15` |
-| `tabExperience` | transition | ok | `ms=0.701/32 bytes=188753/190700 api=5/5 frames=0/0 widgets=14/15` |
-| `tabHonor` | transition | ok | `ms=0.609/32 bytes=186276/188200 api=5/5 frames=0/0 widgets=14/15` |
-| `tabTradeskill` | transition | ok | `ms=0.581/32 bytes=268080/272100 api=5/5 frames=0/0 widgets=14/15` |
-| `tabMisc` | transition | ok | `ms=0.749/32 bytes=333472/338800 api=5/5 frames=0/0 widgets=14/15` |
-| `stringSelect` | transition | ok | `ms=0.333/32 bytes=90125/92000 api=3/3 frames=0/0 widgets=9/10` |
-| `categoryEnable` | repaint | ok | `ms=0.771/32 bytes=188592/191000 api=5/5 frames=0/0 widgets=14/15` |
-| `formatEdit` | frame | ok | `ms=0.158/32 bytes=3752/3900 api=0/0 frames=0/0 widgets=0/0` |
-| `generalFirstOpen` | open | ok | `ms=0.932/100 bytes=319127/324300 api=7/8 frames=4/5 widgets=14/15` |
-| `reportList` | frame | ok | `ms=1.549/32 bytes=189590/193400 api=0/0 frames=0/0 lines=221/226 widgets=0/0` |
-| `reportDiagnostics` | frame | ok | `ms=4.078/32 bytes=261886/265900 api=66/69 frames=0/0 lines=59/62 widgets=0/0` |
-| `reportTest` | frame | ok | `ms=1.159/32 bytes=185860/189200 api=8/9 frames=0 lines=1/1 widgets=0` |
-| `reportTestFill` | step | ok | `ms=0.485/10 bytes=163909/167200 api=827/844 steps=8/8 frames=0 lines=394/394 widgets=0` |
-| `sampleQuiet` | frame | ok | `ms=0.990/32 bytes=125730/128400 api=7/8 frames=0 lines=0/0 widgets=0` |
-| `sampleQuietFill` | step | ok | `ms=0.708/10 bytes=214013/218300 api=426/435 steps=8/8 frames=0 lines=395/395 widgets=0` |
+| `categoriesFirstOpen` | open | ok | `ms=1.194/100 bytes=619735/629900 api=19/19 frames=11/12 widgets=16/17` |
+| `tabLoot` | transition | ok | `ms=1.089/32 bytes=196848/210300 api=5/5 frames=0/0 widgets=14/15` |
+| `tabCurrency` | transition | ok | `ms=1.031/32 bytes=185881/187700 api=5/5 frames=0/0 widgets=14/15` |
+| `tabMoney` | transition | ok | `ms=0.749/32 bytes=226272/229500 api=5/5 frames=0/0 widgets=14/15` |
+| `tabReputation` | transition | ok | `ms=1.045/32 bytes=187790/189800 api=5/5 frames=0/0 widgets=14/15` |
+| `tabExperience` | transition | ok | `ms=0.616/32 bytes=188753/190700 api=5/5 frames=0/0 widgets=14/15` |
+| `tabHonor` | transition | ok | `ms=0.701/32 bytes=186276/188200 api=5/5 frames=0/0 widgets=14/15` |
+| `tabTradeskill` | transition | ok | `ms=0.724/32 bytes=268080/272100 api=5/5 frames=0/0 widgets=14/15` |
+| `tabMisc` | transition | ok | `ms=0.832/32 bytes=333472/338800 api=5/5 frames=0/0 widgets=14/15` |
+| `stringSelect` | transition | ok | `ms=0.301/32 bytes=90125/92000 api=3/3 frames=0/0 widgets=9/10` |
+| `categoryEnable` | repaint | ok | `ms=1.000/32 bytes=188592/191000 api=5/5 frames=0/0 widgets=14/15` |
+| `formatEdit` | frame | ok | `ms=0.124/32 bytes=3752/3900 api=0/0 frames=0/0 widgets=0/0` |
+| `generalFirstOpen` | open | ok | `ms=0.727/100 bytes=319127/324300 api=7/8 frames=4/5 widgets=14/15` |
+| `reportList` | frame | ok | `ms=1.979/32 bytes=189590/193400 api=0/0 frames=0/0 lines=221/226 widgets=0/0` |
+| `reportDiagnostics` | frame | ok | `ms=3.332/32 bytes=261886/265900 api=66/69 frames=0/0 lines=59/62 widgets=0/0` |
+| `reportTest` | frame | ok | `ms=1.811/32 bytes=185860/189200 api=8/9 frames=0 lines=1/1 widgets=0` |
+| `reportTestFill` | step | ok | `ms=0.763/10 bytes=163909/167200 api=827/844 steps=8/8 frames=0 lines=394/394 widgets=0` |
+| `sampleQuiet` | frame | ok | `ms=1.407/32 bytes=125730/128400 api=7/8 frames=0 lines=0/0 widgets=0` |
+| `sampleQuietFill` | step | ok | `ms=0.614/10 bytes=214013/218300 api=426/435 steps=8/8 frames=0 lines=395/395 widgets=0` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261226-111059`](20261226-111059/) — **this run's measurement, not its diff.** Max CCN **15** across 1841
+Current as of [`20261226-134644`](20261226-134644/) — **this run's measurement, not its diff.** Max CCN **15** across 1841
 functions, **0** of them warned on; 2 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -140,8 +141,8 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `settings/Panel.lua` | 1158 | **Newly crossed (2.1.0 release run); Accepted.** 956 at the 2.0.0 release run, 1059 now: the Categories page work, the gate notice (PC-20), the muted tabs (PC-21), the Test this category button (PC-22) and the plain-slot preview (TS-1). Seam: the Categories page (`buildStringRow` to `buildCategoriesBody`, about 610 lines) lifts out whole into a sibling, leaving the General page and the landing here. Re-check trigger 1150. **Re-checked at the 2.1.1 release run: 1158, past the trigger; Accepted a second time.** The 99 lines since 2.1.0 are the stepped Test report and picker sample (352b8c6, f84956d) and the editor-pane redraw on a string select (3a14dd5), not tangle. The seam above is unchanged. A third Accepted release run owes the split or a tracked deviation id (anti-pattern #53). Re-check trigger 1250. |
-| 1000–1500 (on notice) | `tests/test_panel_categories.lua` | 1135 | **Newly crossed (2.1.0 release run); Accepted.** 785 at the 2.0.0 release run, 1076 now: case growth rather than tangle, the cases for PC-20 to PC-23 and TS-1. Seam: the per-string editor cases lift out into a sibling suite along the file's own section boundary, the split that made this file out of `tests/test_panel.lua`. Re-check trigger 1150. **Re-checked at the 2.1.1 release run: 1135, under the trigger; Accepted a second time.** A third Accepted release run owes the split or a tracked deviation id (anti-pattern #53). |
+| 1000–1500 (on notice) | `settings/Panel.lua` | 1158 | **Newly crossed (2.1.0 release run); Accepted.** 956 at the 2.0.0 release run, 1059 now: the Categories page work, the gate notice (PC-20), the muted tabs (PC-21), the Test this category button (PC-22) and the plain-slot preview (TS-1). Seam: the Categories page (`buildStringRow` to `buildCategoriesBody`, about 610 lines) lifts out whole into a sibling, leaving the General page and the landing here. Re-check trigger 1150. **Re-checked at the 2.1.1 release run: 1158, past the trigger; Accepted a second time.** The 99 lines since 2.1.0 are the stepped Test report and picker sample (352b8c6, f84956d) and the editor-pane redraw on a string select (3a14dd5), not tangle. The seam above is unchanged. A third Accepted release run owes the split or a tracked deviation id (anti-pattern #53). Re-check trigger 1250. **Re-checked at the 2.2.0 release run: 1158, unchanged.** 2.2.0 re-versions the untagged 2.1.1 with no code change, so this is the same second acceptance, not a third. Re-check trigger 1250 stands. |
+| 1000–1500 (on notice) | `tests/test_panel_categories.lua` | 1135 | **Newly crossed (2.1.0 release run); Accepted.** 785 at the 2.0.0 release run, 1076 now: case growth rather than tangle, the cases for PC-20 to PC-23 and TS-1. Seam: the per-string editor cases lift out into a sibling suite along the file's own section boundary, the split that made this file out of `tests/test_panel.lua`. Re-check trigger 1150. **Re-checked at the 2.1.1 release run: 1135, under the trigger; Accepted a second time.** A third Accepted release run owes the split or a tracked deviation id (anti-pattern #53). **Re-checked at the 2.2.0 release run: 1135, unchanged.** 2.2.0 re-versions the untagged 2.1.1 with no code change, so this is the same second acceptance, not a third. |
 
 Left out as generated non-shipping data (`layout-§1`'s second carve-out, declared in
 `Kit.layoutCap.exempt` in `tests/run.lua`, the set the cap gate reads): `GlobalStrings/GlobalStrings.lua`.
