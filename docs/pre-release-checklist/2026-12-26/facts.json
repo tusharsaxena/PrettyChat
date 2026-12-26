@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PrettyChat",
   "addon": "PrettyChat",
-  "head": "f470087476998ce12622eb6b89c3dd2d701d829f",
+  "head": "cf4b9c7393bec35e0eda6e51ec8f78b8557a35a8",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 36,
+  "commits_since_tag": 38,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 249,
@@ -256,9 +256,9 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.1",
+    "toc": "2.2.0",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.1",
+    "readme_top": "2.2.0",
     "readme_top_date": "2026-12-26"
   },
   "proposal": {
@@ -274,6 +274,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "cf4b9c7393",
+        "subject": "Release 2.2.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "ddeeee26d8",
+        "subject": "REL: pre-release record after the bump and the CurseForge sync",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "f470087476",
         "subject": "Release 2.1.1",
@@ -962,6 +974,11 @@
   "screenshots": {
     "last_commit_date": "2026-12-13",
     "visual_candidates": [
+      {
+        "sha": "cf4b9c7393",
+        "date": "2026-12-26",
+        "subject": "Release 2.2.0"
+      },
       {
         "sha": "f470087476",
         "date": "2026-12-26",

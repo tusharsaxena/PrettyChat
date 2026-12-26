@@ -10,4 +10,4 @@ No blocker is owed. What is left is the owner's.
 ## On the owner's ask (releasing-§4 steps 7 to 9)
 
 - Push this record commit to master.
-- Create the `2.1.1-release` tag on master's head, then push it.
+- Create the `2.2.0-release` tag on master's head, then push it.
