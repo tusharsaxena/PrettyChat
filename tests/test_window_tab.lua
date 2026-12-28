@@ -2,8 +2,8 @@
 -- calls C1, C2 and C8 of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER, item FF-2).
 --
 -- PrettyChat is frameless: it builds no window or HUD display of its own, so nothing of its own is
--- routed through the fader. What it owes is the setting: three profile rows from the library's
--- O.FadeRows on a Window tab (after Master controls, before Skin), their defaults in
+-- routed through the fader. What it owes is the setting: four profile rows (the fade's three and Tool window
+-- scale, LibKa0s#167) from the library's O.FadeRows on a Window tab (after Master controls, before Skin), their defaults in
 -- defaults/Profile.lua, and W.RegisterFade(addonName, ...) pointed at the same table, so the
 -- library-built windows it shows (the debug console and its copy window) follow the player's
 -- choice. The cases drive the console through the kit's fade modes: "instant" (the kit's default
@@ -18,7 +18,7 @@ local t    = ctx.t
 local test = ctx.test
 
 local OWNER = "PrettyChat"
-local PATHS = { "window.fade", "window.fadeIn", "window.fadeOut" }
+local PATHS = { "window.fade", "window.fadeIn", "window.fadeOut", "window.toolScale" }
 
 --- A fresh instance and its Widgets major.
 local function live()
@@ -47,25 +47,25 @@ end
 
 test("Window tab: profile.window carries the library's fade defaults", function()
     -- red under: no window table in defaults/Profile.lua, or a default retyped away from the
-    -- library's (C1: on, 0.2 s in, 0.2 s out).
+    -- library's (C1: on, 0.2 s in, 0.2 s out; Tool window scale 1).
     local inst = live()
     local declared = inst.NS.ProfileDefaults.profile.window
     t.truthy(type(declared) == "table", "defaults/Profile.lua declares no profile.window")
     local O = inst.env.LibStub("LibKa0s-Options-1.0")
-    local lib = O.FadeDefaults()
-    for _, k in ipairs({ "fade", "fadeIn", "fadeOut" }) do
-        t.eq(declared[k], lib[k], "profile.window." .. k .. " differs from lib.FadeDefaults()")
+    local lib = O.FadeDefaults({ toolScale = true })
+    for _, k in ipairs({ "fade", "fadeIn", "fadeOut", "toolScale" }) do
+        t.eq(declared[k], lib[k], "profile.window." .. k .. " differs from lib.FadeDefaults")
         t.eq(inst.NS.db.profile.window[k], lib[k], "a fresh profile's window." .. k)
     end
 end)
 
-test("Window tab: three General rows from O.FadeRows, in the library's order and words", function()
+test("Window tab: four General rows from O.FadeRows, in the library's order and words", function()
     -- red under: rows hand-written instead of taken from FadeRows (the words or the range drift),
-    -- rows on another page or group, or the slider range moved off C1's 0 to 1 s in 0.05 steps.
+    -- rows on another page or group, or a slider range moved off the library's (C1: 0 to 1 s in 0.05 steps).
     local inst = live()
     local S = inst.NS.Schema
     local O = inst.env.LibStub("LibKa0s-Options-1.0")
-    local lib = O.FadeRows({ base = "window" })
+    local lib = O.FadeRows({ base = "window", toolScale = true })
     for i, path in ipairs(PATHS) do
         local row = S.FindByPath(path)
         t.truthy(row ~= nil, path .. " is not a schema row")
@@ -81,6 +81,40 @@ test("Window tab: three General rows from O.FadeRows, in the library's order and
         t.truthy(row.noReapply == true, path .. ": a fade write must not re-apply every chat string")
     end
     t.eq(inst.NS.Schema.validation.failed, 0, "every window row resolves to a declared default")
+end)
+
+-- LK-167 (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row, the size of the library's own windows.
+test("Window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+    -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key
+    local inst, W = live()
+    local rows = {}
+    for _, r in ipairs(inst.NS.Schema.RowsByCategory("General")) do
+        if r.page == "General" and r.group == "Window" then rows[#rows + 1] = r end
+    end
+    t.eq(#rows, 4, "the Window tab holds four rows")
+    local row = rows[4]
+    t.eq(row.path, "window.toolScale"); t.eq(row.type, "number")
+    t.eq(row.label, "Tool window scale")
+    t.eq(row.default, 1); t.eq(row.min, 0.5); t.eq(row.max, 2); t.eq(row.step, 0.05)
+    t.eq(row.disabledIf, nil, "the fade switch does not dim it")
+    t.eq(inst.NS.db.profile.window.toolScale, 1, "stored in the profile")
+    t.eq(W.ToolScale(OWNER), 1, "the fade source answers it")
+    inst.NS.Schema.Set("window.toolScale", 1.5)
+    t.eq(W.ToolScale(OWNER), 1.5, "a write reaches the library")
+end)
+
+test("Window tab: a new Tool window scale reaches the open debug console at once", function()
+    -- red under: a host onChange in place of the library's (the console keeps its size until reopened)
+    local inst = live()
+    local f = consoleFrame(inst)
+    t.truthy(f ~= nil and f:IsShown(), "the console is open")
+    local got = {}
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    inst.NS.Schema.Set("window.toolScale", 1.5)
+    t.eq(#got, 1, "resized while open"); t.eq(got[1], 1.5, "the new scale")
+    inst.NS.Schema.Set("window.toolScale", 1)
+    t.eq(#got, 2, "and back"); t.eq(got[2], 1, "the default")
 end)
 
 test("Window tab: the General strip reads Master controls, Window, Skin", function()
@@ -126,11 +160,12 @@ test("Window tab: the two sliders are disabled while the fade is off", function(
     t.truthy(S.FindByPath("window.fadeOut").disabledIf(), "fadeOut too")
 end)
 
-test("Window tab: a profile reset puts the three defaults back", function()
+test("Window tab: a profile reset puts the defaults back", function()
     -- red under: the rows storing outside db.profile (a reset leaves them).
     local inst, W = live()
     t.truthy(inst.NS.Schema.Set("window.fade", false), "the write was refused")
     t.truthy(inst.NS.Schema.Set("window.fadeIn", 0.8), "the write was refused")
+    t.truthy(inst.NS.Schema.Set("window.toolScale", 1.5), "the write was refused")
     t.eq((W.FadeConfig(OWNER)), false, "the switch off reached the config before the reset")
     inst.NS.db:ResetProfile()
     local on, fin = W.FadeConfig(OWNER)

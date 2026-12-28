@@ -69,7 +69,8 @@ NS.GeneralDefaults = {
 --
 -- `window` is the General > Window tab's fade (LibKa0s#98, calls C1 and C2 of Ka0sAddonsCommonTasks
 -- docs/2026-12-15-FADE_AND_FOLDED_MARKER/): whether this addon's windows fade in and out, and how
--- long each takes in seconds (0 = at once). The library's defaults, `lib.FadeDefaults()` of
+-- long each takes in seconds (0 = at once), and Tool window scale (LibKa0s#167), the size of the library's
+-- windows. The library's defaults, `lib.FadeDefaults({ toolScale = true })` of
 -- LibKa0s-Options-1.0 (tests/test_window_tab.lua holds the two equal); typed here because this is
 -- the one declaration site and a degraded install has no library to ask. Profile-scoped and
 -- additive like `skin`: no migration. PrettyChat has no window of its own; the debug console and
@@ -81,6 +82,8 @@ NS.ProfileDefaults = {
             fade    = true,
             fadeIn  = 0.2,
             fadeOut = 0.2,
+            -- the scale of the library's own windows (Tool window scale)
+            toolScale = 1,
         },
         skin = {
             source      = "ka0s",

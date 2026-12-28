@@ -248,4 +248,5 @@ return {
     ["window.fade"] = true,
     ["window.fadeIn"] = 0.2,
     ["window.fadeOut"] = 0.2,
+    ["window.toolScale"] = 1,
 }

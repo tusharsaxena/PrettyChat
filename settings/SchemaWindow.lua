@@ -15,10 +15,11 @@ local Schema = NS.Schema
 -- General ▸ Window
 --
 -- THE ROWS ARE THE LIBRARY'S. LibKa0s-Options-1.0's FadeRows (OptionsAppearance minor 9) answers
--- the three rows, their words, their range and their order: "Fade windows and displays", "Fade-in
+-- the rows, their words, their range and their order: "Fade windows and displays", "Fade-in
 -- duration (s)" and "Fade-out duration (s)", 0 to 1 s in 0.05 steps, the two sliders disabled while
 -- the fade is off (read through LibKa0s-Widgets-1.0's FadeConfig for this owner, which
--- core/PrettyChat.lua registers). The library form, because the options instance does not exist
+-- core/PrettyChat.lua registers). `toolScale` adds the fourth, Tool window scale (LibKa0s#167): 0.5 to 2,
+-- its own onChange resizing the library's open windows. The library form, because the options instance does not exist
 -- yet while this file runs (settings/OptionsSetup.lua builds it after settings/Schema.lua), and the
 -- owner is passed explicitly for the same reason the instance member would default it.
 --
@@ -38,7 +39,8 @@ local Schema = NS.Schema
 local WINDOW_DEFAULTS = NS.ProfileDefaults.profile.window
 local BASE = "window"
 -- The leaves in the library's order, for the degraded path only.
-local LEAVES = { { "fade", "bool" }, { "fadeIn", "number" }, { "fadeOut", "number" } }
+local LEAVES = { { "fade", "bool" }, { "fadeIn", "number" }, { "fadeOut", "number" },
+                 { "toolScale", "number" } }
 
 local OptionsLib = LibStub and LibStub("LibKa0s-Options-1.0", true)
 
@@ -47,10 +49,10 @@ local function windowStore()
     return db and db.profile and db.profile.window
 end
 
---- The library's three rows, or the degraded leaves.
+--- The library's rows, or the degraded leaves.
 local function fadeRows()
     if OptionsLib and type(OptionsLib.FadeRows) == "function" then
-        return OptionsLib.FadeRows({ base = BASE, page = "General", owner = addonName })
+        return OptionsLib.FadeRows({ base = BASE, page = "General", owner = addonName, toolScale = true })
     end
     local out = {}
     for i, leaf in ipairs(LEAVES) do
@@ -60,7 +62,7 @@ local function fadeRows()
     return out
 end
 
---- Adds the three window.* rows through settings/Schema.lua's addRow.
+--- Adds the window.* rows through settings/Schema.lua's addRow.
 function Schema.InstallWindowRows(addRow)
     for _, row in ipairs(fadeRows()) do
         local leaf = row.key

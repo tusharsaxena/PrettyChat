@@ -719,3 +719,31 @@ test("the parent page shows the TOC tagline", function()
     t.truthy(table.concat(labels, "\n"):find(ctx.mock.metadata.Notes, 1, true),
         "the TOC Notes line is rendered as the tagline")
 end)
+
+-- LibKa0s#168 (v1.148.0): a composed row's tooltip says its default, worked out at the hover. The
+-- library adds nothing to words that already hold "Default: ", so this addon's own must not.
+test("a composed row's tooltip says its default once", function()
+    -- red under: a default typed into a composed row's words, or a schema that rebuilds rows without defaultAfter
+    local fresh = ctx.loadAddon()
+    local H, m = fresh.NS.Helpers, fresh.env
+    local page = H.CreatePanel("PCDefaultLinePanel", "Default line", {})
+    local function hover(path)
+        local w = H.RenderField(page, fresh.NS.Schema.FindByPath(path), m.LibStub("AceGUI-3.0"):Create("SimpleGroup"), 0.5)
+        local tip, said = m.GameTooltip, nil
+        local saved = rawget(tip, "AddLine")
+        rawset(tip, "AddLine", function(_, text) said = said or text end)
+        w:Fire("OnEnter")
+        rawset(tip, "AddLine", saved)
+        return tostring(said)
+    end
+    for path, want in pairs({
+        ["General.enabled"] = "Default: on.",
+        ["window.fadeIn"] = "Default: 0.2 seconds.",
+        ["window.toolScale"] = "Default: 1.",
+    }) do
+        local said = hover(path)
+        local _, n = said:gsub("Default: ", "")
+        t.eq(n, 1, path .. ": " .. said)
+        t.truthy(said:find(want, 1, true) ~= nil, path .. ": " .. said)
+    end
+end)

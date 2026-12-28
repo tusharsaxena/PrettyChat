@@ -18,7 +18,7 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 32 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines |
+| PANEL-1 – 34 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines, Tool window scale, the default a composed row's tooltip says |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
@@ -126,17 +126,18 @@ Find the cause before changing anything; a fix that only makes the check pass is
 - **SLASH-2. Bare `/pc` and an unknown verb.** `/pc`, then `/pc` followed by a few spaces → each opens
   the settings panel on the Ka0s Pretty Chat landing page, as `/pc config` does, and prints no help.
   `/pc bogus` → `unknown command 'bogus'` and then the help index. Result: pass (owner-marked 2026-10-10)
-- **SLASH-3. `/pc list`.** → `Available settings`, then nine bracketed group headings and 211 setting
-  rows, 221 lines in all: `[General]` first with its four Master controls rows, then its three `window.*`
-  rows (`window.fade`, `window.fadeIn`, `window.fadeOut`) and then its eight
+- **SLASH-3. `/pc list`.** → `Available settings`, then nine bracketed group headings and 212 setting
+  rows, 222 lines in all: `[General]` first with its four Master controls rows, then its four `window.*`
+  rows (`window.fade`, `window.fadeIn`, `window.fadeOut`, `window.toolScale`) and then its eight
   `skin.*` rows (`skin.source`, `skin.skin`, `skin.ignorePanel`, `skin.ignoreFonts`, `skin.font`,
   `skin.texture`, `skin.outline`, `skin.pickerSeen`), then `[Loot]` and the rest in category order, each
   category its `.enabled` row and then an `.enabled` and a `.format` row per string. (Amended by PC-05 of
   the skinning rollout, 2026-10-29: the seven skin rows. Re-opened by PC-01 of
   Ka0sAddonsCommonTasks `docs/2026-10-30-SKIN_FONTS_AND_FEEDBACK/`, 2026-10-30: `skin.outline` the eighth; it passed with
   seven on 2026-10-30. Amended by PC-23, 2026-12-14: 178 rows and 188 lines before its fifteen strings.
-  Amended by FF-2, 2026-12-15: 208 rows and 218 lines before the three window rows.)
-  Result: pending (amended 2026-12-15 at FF-2; passed with 178 rows, owner reported 2026-10-31)
+  Amended by FF-2, 2026-12-15: 208 rows and 218 lines before the three window rows. Amended by
+  RV-PC, 2026-12-28: 211 rows and 221 lines before `window.toolScale`.)
+  Result: pending (amended 2026-12-15 at FF-2 and 2026-12-28 at RV-PC; passed with 178 rows, owner reported 2026-10-31)
 - **SLASH-4. `/pc list <Category>`.** `/pc list loot`, `/pc list LOOT`, `/pc list Loot` → three
   identical Loot listings. `/pc list nope` → `unknown category 'nope'. Valid: General, Loot, Currency, …`.
   Result: pass (owner-marked 2026-10-10)
@@ -378,7 +379,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   a report for another category or for all of them, a button grayed while only the category is off, or a
   Lua error. Result: pass (owner-marked 2026-12-16)
 - **PANEL-30. The Window tab (FF-2, LibKa0s#98).** On both clients, open General → the strip reads
-  **Master controls**, **Window**, **Skin**, in that order. Click **Window** → three rows: *Fade windows and
+  **Master controls**, **Window**, **Skin**, in that order. Click **Window** → the fade's three rows (the fourth, Tool window scale, is PANEL-33's): *Fade windows and
   displays* (ticked), *Fade-in duration (s)* and *Fade-out duration (s)*, each slider at 0.2, running 0 to 1 in
   0.05 steps. Hover each → a tooltip that says what it does (0 shows or hides at once). Untick the fade → both
   sliders gray out; tick it → they come back. Drag *Fade-in duration (s)* to 0.5 → `/pc get window.fadeIn`
@@ -404,6 +405,20 @@ Find the cause before changing anything; a fix that only makes the check pass is
   the other two under 16 ms (a line ending `(over the … ms budget)` is a finding). `/pc debug off`, then click a
   tab → no new `[TIMING]` line. **Fail:** a line missing with logging on, a line with logging off, or a Lua error.
   Result: owner reported pass (2026-12-25)
+- **PANEL-33. Tool window scale (RV-PC, LibKa0s#167).** On both clients: Settings → Ka0s Pretty Chat → General →
+  Window → a fourth row, **Tool window scale**, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/pc
+  debug`) → the console grows around its own center. Open the copy window (the console's **Copy**)
+  and the skin picker (`/pc skin`) → all are larger, and each opens where it did
+  before. `/pc get window.toolScale` prints the value. Fold the console → its title bar stays put. Set the row
+  back to 1 → every open one returns to its size. At scale 2, on the smallest screen you use, the console's
+  title bar and close mark can still be reached; drag it, `/reload`, open it → it is on screen. **Fail:** a
+  window that jumps, one that opens somewhere else or off screen, a close mark out of reach, or a Lua error.
+  Result:
+- **PANEL-34. A composed row's tooltip says its default (RV-PC, LibKa0s#168).** On both clients: Hover three
+  rows the library composes: General → Master controls → Enable PrettyChat ("Default: on."), General → Window →
+  Fade-in duration ("Default: 0.2 seconds.") and Tool window scale ("Default: 1."). Each tooltip gives the
+  default once, and before any "Needs ..." line. **Fail:** no default, the default twice, or a Lua error.
+  Result:
 
 ## PROFILE
 
@@ -1678,6 +1693,8 @@ Owed from the same run's fixes (PL-R-PrettyChat, 2026-12-20): TEST-13, TEST-14, 
 Owed from the same run's review fixes (PL-R-PrettyChat, 2026-12-20): TEST-16 and PANEL-32, new.
 
 Owed from the IS redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-RV-PrettyChat and IR-R-PrettyChat, LibKa0s v1.138.0, 2026-12-22): RV-138 and DIAG-34, new.
+
+Owed from the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-PC of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): PANEL-33 (Tool window scale) and PANEL-34 (the default a composed row's tooltip says), new; SLASH-3's counts grew by one row (212 rows, 222 lines), and it was already pending.
 
 ## Release load check
 
