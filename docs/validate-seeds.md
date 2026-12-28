@@ -1,6 +1,6 @@
 # Seed validation — Pretty Chat
 
-The seed-validation contract `/dev-copilot:validate-seeds PrettyChat <flavor>` runs. The command
+The seed-validation contract `/dev-copilot:wow-validate-seeds PrettyChat <flavor>` runs. The command
 supplies the loop (clean tree, one date, status, derive, rule, apply, gate, hand-back) and its
 standing rules. This file supplies Pretty Chat's procedure. The headings below are the interface the
 command reads, so keep their names.

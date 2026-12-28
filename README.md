@@ -4,9 +4,9 @@
 ![Interface](https://img.shields.io/badge/Forever-1.60.1-brown)
 ![CurseForge Version](https://img.shields.io/curseforge/v/919766)
 <br>
-![License](https://img.shields.io/badge/License-MIT-orange)
-![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-780%2F780_passing-green)
+[![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
+[![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
+[![Tests](https://img.shields.io/badge/Tests-780%2F780_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Pretty Chat: Loot and currency lines you can read at a glance](https://media.forgecdn.net/attachments/2505/463/prettychat-showcase-webp.webp)
 
