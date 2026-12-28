@@ -98,7 +98,7 @@ placeholders byte-identical to Retail's, compared on 2026-11-08 between Ketho/Bl
 `Resources/GlobalStrings/enUS.lua`. Re-measured on 2026-11-15 from each client's own `GlobalStrings` DB2
 (wago.tools `wowf` 1.60.1.70938 against `wow` 12.1.5.70783), with the same result
 ([seed-research/2026-11-15-forever/](./seed-research/2026-11-15-forever/)), and re-measured on every new
-Forever build by `/dev-copilot:validate-seeds PrettyChat forever` ([validate-seeds.md](./validate-seeds.md)).
+Forever build by `/dev-copilot:wow-validate-seeds PrettyChat forever` ([validate-seeds.md](./validate-seeds.md)).
 None of them is a Warband, crafting-order or Delve string. So there
 is no second list and no client branch. What reopens it: a string missing or reworded on Forever, found
 in game (LOC-4's `(original not available)` placeholder, or a `/pc test` `Original:` line that differs
@@ -324,7 +324,7 @@ from before standard v2.17.0 still name it; they are history, never a reason to 
 | Doc | Covers |
 |---|---|
 | `global-strings.md` | The GlobalStrings sub-tree: what is overridden, how it is generated, and why the dump is exempt from the 1500-line cap (the three `layout-§1` conditions and what the gate checks) |
-| `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: every dependent key (each GLOBALNAME `defaults/Defaults.lua` names) checked against each client's `GlobalStrings` DB2, and the copy regenerated per Retail build (`tools/seeds/globalstrings.py`) |
+| `validate-seeds.md` | The seed-validation contract `/dev-copilot:wow-validate-seeds` runs: every dependent key (each GLOBALNAME `defaults/Defaults.lua` names) checked against each client's `GlobalStrings` DB2, and the copy regenerated per Retail build (`tools/seeds/globalstrings.py`) |
 | `performance-sweep.md` | The committed `performance-§12` sweep behind the exemption, and the PC-R-05 load-time measurement |
 | `skins.md` | The skin in full: the `LibKa0s-Skin-1.0` seam and owner tokens, the `skin.*` keys, what the host paints, the console report's colors, the first-run picker and its eye, and what is left alone, with the ruling behind each |
 | `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |

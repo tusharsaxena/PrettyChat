@@ -35,4 +35,4 @@ Chunks are cut by entry count rather than by first letter because letter groupin
 
 ### When to re-run
 
-After a new WoW patch, run `/dev-copilot:validate-seeds PrettyChat retail`: `tools/seeds/globalstrings.py apply` regenerates `GlobalStrings.lua` from the live Retail build's `GlobalStrings` DB2 and runs this script for you (see [../docs/validate-seeds.md](../docs/validate-seeds.md)). Run it by hand only to re-cut the committed dump.
+After a new WoW patch, run `/dev-copilot:wow-validate-seeds PrettyChat retail`: `tools/seeds/globalstrings.py apply` regenerates `GlobalStrings.lua` from the live Retail build's `GlobalStrings` DB2 and runs this script for you (see [../docs/validate-seeds.md](../docs/validate-seeds.md)). Run it by hand only to re-cut the committed dump.
