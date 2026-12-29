@@ -413,12 +413,12 @@ Find the cause before changing anything; a fix that only makes the check pass is
   back to 1 → every open one returns to its size. At scale 2, on the smallest screen you use, the console's
   title bar and close mark can still be reached; drag it, `/reload`, open it → it is on screen. **Fail:** a
   window that jumps, one that opens somewhere else or off screen, a close mark out of reach, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-29)
 - **PANEL-34. A composed row's tooltip says its default (RV-PC, LibKa0s#168).** On both clients: Hover three
   rows the library composes: General → Master controls → Enable PrettyChat ("Default: on."), General → Window →
   Fade-in duration ("Default: 0.2 seconds.") and Tool window scale ("Default: 1."). Each tooltip gives the
   default once, and before any "Needs ..." line. **Fail:** no default, the default twice, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-29)
 
 ## PROFILE
 
