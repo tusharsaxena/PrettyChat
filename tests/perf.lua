@@ -43,6 +43,8 @@ local env, NS = inst.env, inst.NS
 -- The Categories rows' `api` grew by 2 (PL-R-PrettyChat review, 2026-12-20): each render now runs
 -- one OpenTimer, whose start and Done each read the clock (debugprofilestop), so `/pc debug` prints
 -- the [TIMING] line the audit asked for. The select's bytes grew by the timer's table and line.
+-- LibKa0s v1.148.0 (RV-PC, 2026-12-28): reportDiagnostics grew by the library's own 4,423 bytes (261,886 -> 266,309,
+-- the same without the Tool window scale row), with no count moved: 265,900 -> 271,700.
 local CEIL = {
     categoriesFirstOpen = { bytes = 629900, api = 19, widgets = 17, frames = 12 },
     tabLoot             = { bytes = 210300, api = 5, widgets = 15, frames = 0 },
@@ -60,7 +62,7 @@ local CEIL = {
     formatEdit          = { bytes = 3900, api = 0, widgets = 0, frames = 0 },
     generalFirstOpen    = { bytes = 324300, api = 8, widgets = 15, frames = 5 },
     reportList          = { bytes = 193400, api = 0, widgets = 0, frames = 0, lines = 226 },
-    reportDiagnostics   = { bytes = 265900, api = 69, widgets = 0, frames = 0, lines = 62 },
+    reportDiagnostics   = { bytes = 271700, api = 69, widgets = 0, frames = 0, lines = 62 },
     -- The Test report and the eye's quiet sample (PL-R-PrettyChat STEP, 2026-12-20): `lines` in the
     -- caller's frame went 395 -> 1 (the header) and 394 -> 0. The quiet fill's 395 is its 394 lines
     -- and the stepper's one [TIMING] line (logging is on by then: the diagnostics run turned it on).

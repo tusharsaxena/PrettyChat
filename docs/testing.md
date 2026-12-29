@@ -270,8 +270,9 @@ see a hit, and fails rather than passes when `git ls-files` cannot run.
 ### `tests/test_window_tab.lua` — the Window tab and the fade
 
 The General > Window tab (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`):
-the `window.*` defaults equal the library's `lib.FadeDefaults()`, the three rows are `O.FadeRows`'s (label, type,
-default and range compared field by field), the General strip reads Master controls, Window, Skin, a write reaches
+the `window.*` defaults equal the library's `lib.FadeDefaults()`, the four rows are `O.FadeRows`'s (label, type,
+default and range compared field by field), the General strip reads Master controls, Window, Skin, a Tool window scale write resizes the open console
+(LibKa0s#167), a write reaches
 `W.FadeConfig("PrettyChat")` (the `RegisterFade` wiring), the two sliders gray while the fade is off, and a profile
 reset puts the defaults back. PrettyChat builds no window of its own, so the fade itself is characterized on the
 library window it shows, the debug console. Kit revision 76 sets `LIBKA0S_FADE_MODE = "instant"`, so every fade

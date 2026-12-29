@@ -165,8 +165,8 @@ The entry that selects a string *is* its name, which is why the `Heading` each b
 ## The `Window` tab
 
 The General page's second tab (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks
-`docs/2026-12-15-FADE_AND_FOLDED_MARKER/`). Its three rows are the library's `O.FadeRows`
-(OptionsAppearance minor 9), taken in `settings/SchemaWindow.lua` and stored at `db.profile.window`
+`docs/2026-12-15-FADE_AND_FOLDED_MARKER/`). Its four rows are the library's `O.FadeRows`
+(OptionsWindowTab minor 1, with `toolScale`, LibKa0s#167), taken in `settings/SchemaWindow.lua` and stored at `db.profile.window`
 ([schema.md](schema.md#row-kinds)); the words, the range and the order are the library's, and only the
 stored path and the get/set pair are this addon's. It is drawn by `H.RenderTabbedSchema` like
 Master controls, from the rows' group, `Window`, and sits between Master controls and Skin because the
@@ -177,6 +177,7 @@ rows are declared there (standard v2.133.0 puts it after the schema-drawn Genera
 | **Fade windows and displays** | `window.fade` (default on) | Whether this addon's windows fade in when they open and out when they close. Off, they show and hide at once. |
 | **Fade-in duration (s)** | `window.fadeIn` (default 0.2) | A slider, 0 to 1 s in 0.05 steps; 0 shows at once. Grayed while the fade is off. |
 | **Fade-out duration (s)** | `window.fadeOut` (default 0.2) | The same range; 0 hides at once. Grayed while the fade is off. |
+| **Tool window scale** | `window.toolScale` (default 1) | A slider, 0.5 to 2 in 0.05 steps: the size of the debug console, copy and skin picker windows. A change resizes the open ones at once, each around its own center. Never grayed. The library's tooltip compares it to Master scale, a setting this addon does not have. |
 
 The library reads them through `W.RegisterFade("PrettyChat", ...)`, which `core/PrettyChat.lua`'s
 `OnInitialize` points at `db.profile.window` right after AceDB exists. It is read at every show and

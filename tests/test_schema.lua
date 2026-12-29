@@ -200,7 +200,7 @@ test("exactly one addon-wide row exists, under the virtual General category", fu
     -- Twelve General rows: the block's four, then the Skin tab's eight skin.* rows (seven since the
     -- skinning rollout's PC-01, skin.outline the eighth at LibKa0s v1.82.0), which are General-page
     -- settings but no part of the block. Fifteen since FF-2: the Window tab's three window.* rows
-    -- (LibKa0s#98) are General-page settings too, and no part of the block either.
+    -- (LibKa0s#98) are General-page settings too, and no part of the block either, and Tool window scale (LibKa0s#167) makes sixteen.
     local block, skin, window = 0, 0, 0
     for _, r in ipairs(Schema.RowsByCategory("General")) do
         if r.kind == "skin" then
@@ -213,7 +213,7 @@ test("exactly one addon-wide row exists, under the virtual General category", fu
     end
     t.eq(block, 4, "and General hosts the whole block")
     t.eq(skin, 8, "beside the Skin tab's eight rows")
-    t.eq(window, 3, "and the Window tab's three")
+    t.eq(window, 4, "and the Window tab's four")
 end)
 
 test("the Master controls block is the composed one, in canonical order", function()
@@ -441,11 +441,11 @@ end)
 -- The General page's second tab (PC-01) is the Skin tab: its group is "Appearance", the key
 -- O.AppearanceTab answers (labeled "Skin"), and its eight skin.* rows (skin.outline since v1.82.0) are stored under the same
 -- virtual category, so a tab is counted by its category AND its group. The Window tab (FF-2,
--- LibKa0s#98) sits between them, its three window.* rows stored under the same category too.
+-- LibKa0s#98) sits between them, its four window.* rows stored under the same category too.
 local PARTITION = {
     { page = "General", tabs = {
         { tab = "Master controls", category = "General", rows = 4 },
-        { tab = "Window",          category = "General", rows = 3 },
+        { tab = "Window",          category = "General", rows = 4 },
         { tab = "Appearance",      category = "General", rows = 8 },
     } },
     { page = "Categories", tabs = {

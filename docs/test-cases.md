@@ -590,7 +590,7 @@ Total.
 - diagnostics: a secret value in the store or in a global does not raise
 - diagnostics: the report writes nothing, anywhere, and clears nothing
 
-### test_panel.lua (32)
+### test_panel.lua (33)
 
 - registration builds the parent category and three sub-pages
 - the strip carries one tab per message category, in CATEGORY_ORDER
@@ -624,6 +624,7 @@ Total.
 - the parent page lists every slash command through the one row formatter
 - the landing logo is hidden when its group goes back to AceGUI's pool
 - the parent page shows the TOC tagline
+- a composed row's tooltip says its default once
 
 ### test_panel_categories.lua (46)
 
@@ -727,14 +728,16 @@ Total.
 - /pc profile refuses to switch in combat, and still lists
 - /pc profile answers while the addon is disabled, and can bring it back up
 
-### test_window_tab.lua (11)
+### test_window_tab.lua (13)
 
 - Window tab: profile.window carries the library's fade defaults
-- Window tab: three General rows from O.FadeRows, in the library's order and words
+- Window tab: four General rows from O.FadeRows, in the library's order and words
+- Window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- Window tab: a new Tool window scale reaches the open debug console at once
 - Window tab: the General strip reads Master controls, Window, Skin
 - Window tab: a write reaches the fader's config for this owner
 - Window tab: the two sliders are disabled while the fade is off
-- Window tab: a profile reset puts the three defaults back
+- Window tab: a profile reset puts the defaults back
 - Window tab: the console fades out over the configured time, then hides
 - Window tab: the console fades in to full strength, and a show mid fade-out reverses it
 - Window tab: with the fade off, or at 0 s, the console hides at once
@@ -900,12 +903,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -977,12 +981,12 @@ Total.
 | test_slash.lua | 55 |
 | test_disabled.lua | 19 |
 | test_diagnostics.lua | 18 |
-| test_panel.lua | 32 |
+| test_panel.lua | 33 |
 | test_panel_categories.lua | 46 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
-| test_window_tab.lua | 11 |
+| test_window_tab.lua | 13 |
 | test_skinsetup.lua | 25 |
 | test_skin_outline.lua | 11 |
 | test_skin_surfaces.lua | 11 |
@@ -996,10 +1000,10 @@ Total.
 | test_register.lua | 1 |
 | test_eol.lua | 2 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 13 |
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **780** |
+| **Total** | **784** |
