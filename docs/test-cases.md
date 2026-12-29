@@ -728,12 +728,13 @@ Total.
 - /pc profile refuses to switch in combat, and still lists
 - /pc profile answers while the addon is disabled, and can bring it back up
 
-### test_window_tab.lua (13)
+### test_window_tab.lua (14)
 
 - Window tab: profile.window carries the library's fade defaults
 - Window tab: four General rows from O.FadeRows, in the library's order and words
 - Window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
 - Window tab: a new Tool window scale reaches the open debug console at once
+- Window tab: Tool window scale's tooltip names this addon's own tool windows, no Master scale
 - Window tab: the General strip reads Master controls, Window, Skin
 - Window tab: a write reaches the fader's config for this owner
 - Window tab: the two sliders are disabled while the fade is off
@@ -986,7 +987,7 @@ Total.
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 19 |
-| test_window_tab.lua | 13 |
+| test_window_tab.lua | 14 |
 | test_skinsetup.lua | 25 |
 | test_skin_outline.lua | 11 |
 | test_skin_surfaces.lua | 11 |
@@ -1006,4 +1007,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **784** |
+| **Total** | **785** |

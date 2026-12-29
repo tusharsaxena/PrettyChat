@@ -42,6 +42,10 @@ local BASE = "window"
 local LEAVES = { { "fade", "bool" }, { "fadeIn", "number" }, { "fadeOut", "number" },
                  { "toolScale", "number" } }
 
+-- What Tool window scale's tooltip names (LibKa0s#179): the library windows this addon opens and no
+-- others, so one added here one day joins the list. No masterScale: a frameless addon has no such row.
+local TOOL_SCALE = { windows = { "debugConsole", "copy", "skinPicker" } }
+
 local OptionsLib = LibStub and LibStub("LibKa0s-Options-1.0", true)
 
 local function windowStore()
@@ -52,7 +56,8 @@ end
 --- The library's rows, or the degraded leaves.
 local function fadeRows()
     if OptionsLib and type(OptionsLib.FadeRows) == "function" then
-        return OptionsLib.FadeRows({ base = BASE, page = "General", owner = addonName, toolScale = true })
+        return OptionsLib.FadeRows({ base = BASE, page = "General", owner = addonName,
+                                     toolScale = TOOL_SCALE })
     end
     local out = {}
     for i, leaf in ipairs(LEAVES) do

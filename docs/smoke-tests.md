@@ -18,7 +18,7 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 34 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines, Tool window scale, the default a composed row's tooltip says |
+| PANEL-1 – 35 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines, Tool window scale, the default a composed row's tooltip says, the windows Tool window scale's tooltip names |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
@@ -419,6 +419,11 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Fade-in duration ("Default: 0.2 seconds.") and Tool window scale ("Default: 1."). Each tooltip gives the
   default once, and before any "Needs ..." line. **Fail:** no default, the default twice, or a Lua error.
   Result: pass (owner-marked 2026-12-29)
+- **PANEL-35. Tool window scale names this addon's windows (R2-PC, LibKa0s#179).** On both clients: General →
+  Window → hover **Tool window scale** → "Scales this addon's debug console, copy and skin picker windows.",
+  then "Default: 1.". Open each: `/pc debug`, the console's **Copy** and `/pc skin`. **Fail:** an export,
+  simulator, performance or icon window named, Master scale named, one of the three missing, or a Lua error.
+  Result:
 
 ## PROFILE
 
@@ -1695,6 +1700,8 @@ Owed from the same run's review fixes (PL-R-PrettyChat, 2026-12-20): TEST-16 and
 Owed from the IS redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-RV-PrettyChat and IR-R-PrettyChat, LibKa0s v1.138.0, 2026-12-22): RV-138 and DIAG-34, new.
 
 Owed from the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-PC of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): PANEL-33 (Tool window scale) and PANEL-34 (the default a composed row's tooltip says), new; SLASH-3's counts grew by one row (212 rows, 222 lines), and it was already pending.
+
+Owed from the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-PC of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): PANEL-35 (the windows Tool window scale's tooltip names), new.
 
 ## Release load check
 
