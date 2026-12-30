@@ -320,6 +320,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "LAYOUT:settings/Panel.lua+tests/test_panel_categories.lua",
+      "asked_by": "tests",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Split the two files that have been over 1000 lines since 2.1.0?",
+      "evidence": "docs/automated-tests/RESULTS.md:144",
+      "before": "settings/Panel.lua (1158 lines) and tests/test_panel_categories.lua (1135) are listed as Accepted at the 2.1.0, 2.1.1 and 2.2.0 release runs. Both are under the 1500-line limit. The standard allows no further plain acceptance: split them, or track them under an id with an owner.",
+      "after": "The Categories page moves out of settings/Panel.lua into its own file, and the message editor's test cases into their own suite. No change in game. A no keeps both files as they are, and the 2.3.0 test record lists them under this id as tracked, with you as owner.",
+      "recommendation": "No for 2.3.0: track them and split right after the release. The split moves about 600 lines of the settings page, and neither file has grown since 2.1.1.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
