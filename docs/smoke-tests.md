@@ -18,7 +18,7 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 35 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines, Tool window scale, the default a composed row's tooltip says, the windows Tool window scale's tooltip names |
+| PANEL-1 – 37 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines, Tool window scale, the default a composed row's tooltip says, the windows Tool window scale's tooltip names, the New format save box, and its unsaved text through a redraw and a profile switch |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
@@ -166,9 +166,9 @@ Find the cause before changing anything; a fix that only makes the check pass is
   LOOT_ITEM_SELF supplies [string]. …`, then `Invalid value for Loot.LOOT_ITEM_SELF.format` with
   `conversion signature` under it, in place of the echo. `/pc get Loot.LOOT_ITEM_SELF.format` →
   unchanged. On the panel, type a format with an extra conversion into the New box and press Enter →
-  refused the same way, and the box snaps back to the stored format. **Fail:** a surplus conversion
-  that saves; some write path bypasses `Schema.Set`, and the raise would then land in Blizzard's chat
-  handler on every matching message. Result: pass (owner-marked 2026-10-10)
+  refused the same way, and the text stays in the box, orange, until you press Escape. **Fail:** a surplus
+  conversion that saves; some write path bypasses `Schema.Set`, and the raise would then land in Blizzard's
+  chat handler on every matching message. Result:
 - **SLASH-10. Fewer conversions are allowed.** `/pc set Loot.LOOT_ITEM_SELF.format Loot: %s`, loot → it
   saves and the line renders. `/pc set Loot.LOOT_ITEM_SELF.format Loot happened` (no conversion at
   all), loot → it saves and the line reads `Loot happened`; `/pc test formatstring LOOT_ITEM_SELF`
@@ -176,12 +176,12 @@ Find the cause before changing anything; a fix that only makes the check pass is
   equality rather than a positional prefix. `/pc reset Loot.LOOT_ITEM_SELF.format`. Result: pass (owner-marked 2026-10-10)
 - **SLASH-11. A blank format is refused.** `/pc config` → Categories → Loot, select any string, clear
   its New box and press Enter → `Not saved — Loot.<GLOBAL>.format: a format can't be blank. Use Reset
-  message to restore it.`, and the box snaps back to the stored format. `/pc test category Loot` → in the
-  debug console, that message still prints formatted, not blank. **Fail:** the box stays empty, or the test line is
-  blank; the cleared box stored `""` (PC-R-02). Result: pass (owner, 2026-10-24)
+  message to restore it.`, and the box stays empty with an orange edge. `/pc test category Loot` → in the
+  debug console, that message still prints formatted, not blank. Press Escape in the box → the stored format
+  is back. **Fail:** the test line is blank; the cleared box stored `""` (PC-R-02). Result:
 - **SLASH-12. A lone `%` is refused.** `/pc config` → Categories → Loot → `LOOT_ITEM_SELF`, type
   `+5% %s` into the New box and press Enter → `Not saved — Loot.LOOT_ITEM_SELF.format: a lone % is not a
-  conversion; write %% for a literal percent sign.`, and the box snaps back to the stored format. Repeat
+  conversion; write %% for a literal percent sign.`, and the text stays in the box, orange; press Escape. Repeat
   with `/pc set Loot.LOOT_ITEM_SELF.format Loot 100%` → the same refusal. Then set `100%% %s`, loot an
   item → it saves and the chat line reads `100% ` followed by the item link. `/pc reset
   Loot.LOOT_ITEM_SELF.format`. Repeat the first step on WoW Forever. **Fail:** a format with a lone `%`
@@ -424,6 +424,24 @@ Find the cause before changing anything; a fix that only makes the check pass is
   then "Default: 1.". Open each: `/pc debug`, the console's **Copy** and `/pc skin`. **Fail:** an export,
   simulator, performance or icon window named, Master scale named, one of the three missing, or a Lua error.
   Result:
+- **PANEL-36. New is a save box (SB-PC, LibKa0s v1.151.0).** Both clients. Categories → Loot →
+  `LOOT_ITEM_SELF`: New reads the stored format with a plain edge, a check mark and **Saved** inside its right end;
+  Original and Preview have no button. Add a word at the front → orange edge, lit **Save**, the Preview unchanged. Click
+  elsewhere, pick another message and come back, close and open the window → the text is still there, still orange.
+  Press **Escape** → the stored format is back. Change it and press **Enter** → green edge for two seconds, then
+  **Saved**, and the Preview follows. Change it again and click **Save** → the same. Type a space at the very
+  end → orange; save it → **Saved**, and the space is still there. Clear the box and press **Enter** → the refusal in
+  chat, the box still empty and orange. Click **Reset message** → the default is back, not orange. Untick
+  **Rewrite this message** → the box and its button are grayed out, and a click on the button does nothing.
+  **Fail:** a format stored or lost by clicking away, a state whose edge and word disagree, the button over the text,
+  or a Lua error. Result:
+- **PANEL-37. Unsaved text through a redraw and a profile switch (SB-PC, LibKa0s v1.151.0).** Both clients.
+  Type in New on two Loot messages and save neither. `/pc set Money.enabled false`, which draws the page again → both
+  texts are still in their own boxes, orange, and no other message shows either. Set it back to `true`. Switch to
+  another profile on the Profiles page and return to Categories → no box is orange, and each reads what that profile
+  stores. Switch back → the same. Type again, then use **Reset Profile** on a spare profile → the text is gone. Type
+  again and accept the page's header **Defaults** → gone. Type again and `/reload` → gone. **Fail:** text
+  shown on another message or carried into another profile, or a Lua error. Result:
 
 ## PROFILE
 
@@ -1712,6 +1730,8 @@ Owed from the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-
 Owed from the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-PC of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): PANEL-35 (the windows Tool window scale's tooltip names), new.
 
 Owed from the test and sim data re-look of 2026-12-30 (`docs/test-sim/2026-12-30/`): TEST-17, new.
+
+Owed from the save box run (SB-PC-01 and SB-PC-02, Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`, `docs/revendor/2026-12-31-v1.151.0/`): PANEL-36 and PANEL-37, new; SLASH-9 and SLASH-11, whose refused text now stays in the New box, so their pass marks came off; SLASH-12 says the same.
 
 ## Release load check
 

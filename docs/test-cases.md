@@ -678,6 +678,21 @@ Total.
 - a string select redraws only the editor pane, keeping the strip, the Enable row and the list
 - the Categories first open, a tab click and a string select each write a [TIMING] line
 
+### test_save_boxes.lua (12)
+
+- New: typing, leaving, a refresh, a redraw and closing the window store nothing and keep the text
+- New: Enter stores the format, and so does the Save button
+- New: Escape puts the stored format back and lets go of the keys
+- New: unsaved text stays with its message, and is there when that message is picked again
+- New: a refused format is said in chat, stays in the box unsaved, and stores nothing
+- New: spaces at either end of a format count, and are stored as typed
+- New: a shipped format that ends in a space opens saved, and can be typed back to the default
+- New: a format written elsewhere shows at once, or waits under unsaved text
+- New: a profile switch, copy and reset drop the unsaved text
+- New: Reset message drops that message's unsaved text, and the page's Defaults drops them all
+- New: with Rewrite this message off the box is off and saves nothing
+- Save boxes: every box the settings files make by hand is read-only
+
 ### test_flow_report.lua (2)
 
 - the recorder reaches the flow engine: a stray row is reported once
@@ -988,6 +1003,7 @@ Total.
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 33 |
 | test_panel_categories.lua | 46 |
+| test_save_boxes.lua | 12 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
 | test_profiles.lua | 20 |
@@ -1011,4 +1027,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **789** |
+| **Total** | **801** |

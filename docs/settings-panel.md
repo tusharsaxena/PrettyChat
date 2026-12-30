@@ -271,7 +271,7 @@ The selected format string renders in the **right-hand column** — the `TreeGro
 ```
 [Rewrite this message]  GLOBALNAME (gray)
 Original  [disabled EditBox]
-New       [editable EditBox]
+New       [editable EditBox  Save]
 Preview   [disabled EditBox]
 [Reset message]
 ```
@@ -280,7 +280,7 @@ Preview   [disabled EditBox]
 |-----|----------|
 | 1 | `[Rewrite this message]` checkbox at `TICK_W` (50% of the pane) beside the `GLOBALNAME` caption at `CAPTION_W` (50%) — the global is long, and it is what `/pc set` and `/pc test formatstring` take. It was a bare *Enable* at 30/70 until item 020 (PRC-L08): directly under the full-width *Enable `<Category>`*, two "Enable" checkboxes were told apart only by position |
 | 2 | Original format `EditBox`, full width (disabled, `:SetLabel("Original")`), seeded from `NS.OriginalFormat(PrettyChat, globalName)` — the `OnEnable` snapshot of this client's `_G`, the same source `/pc test` prints (PC-R-04) |
-| 3 | New format `EditBox`, full width (editable, `:SetLabel("New")`, commits on Enter) |
+| 3 | New format `EditBox`, full width (editable, labeled *New*): a **save box**, stored on Enter or its **Save** button (below) |
 | 4 | Preview `EditBox`, full width (disabled, `:SetLabel("Preview")`, `NS.RenderSample` output) |
 | 5 | `[Reset message]` button at `RESET_W` (40% of the pane), on a row of its own, held off the fields by `Const.STRING_VSPACER` — the gap that used to separate one whole string block from the next |
 
@@ -289,21 +289,25 @@ The three format boxes are **full width inside the pane**, which is the width th
 State derived per block in the block's `refresh()` closure (run on first build and on every `Schema.NotifyPanelChange`):
 
 - `[Rewrite this message]` checkbox: `enable:SetValue(strEnabled)` and disabled when master OR category is off.
-- New format `EditBox`: `:SetText` from the schema; disabled when master, category, or per-string is off.
+- New format `EditBox`: not touched here. It is a settings row (`newFormatRow`) whose own refresher sits on the same list: it shows the stored format unless the box holds unsaved text, and its `disabledIf` grays it when master, category, or per-string is off.
 - Preview `EditBox`: always shows `NS.RenderSample(current)` — the rendered sample with sample args substituted in. The backing `InputBoxTemplate` FontString renders WoW `|c…|r` color escapes, so the preview shows with its formatting intact. On `string.format` failure, the error message is shown instead.
 - `[Reset message]` button: always visible. Clicking when the value already equals the default is a harmless no-op (the schema's auto-clear-on-default short-circuits to nil).
 
-The new-format `EditBox` commits on `OnEnterPressed` through `NS.Schema.Set(formatPath, …)` after un-escaping `||` → `|`. The schema runs `PrettyChat:ApplyStrings()` and calls `Schema.NotifyPanelChange(category)`, which dispatches to the category's refresher (see below).
+**New is a save box** (`options-ui-§36`; `Ka0sAddonsCommonTasks` `docs/2026-12-31-SAVE_BOXES/`). It stores on Enter or a click on the **Save** button inside its right end, and on nothing else. Its edge is orange while the text is not stored and green for two seconds after a save, and the button then reads **Saved** beside a check mark. Unsaved text is kept through a click elsewhere, a refresh, a page redraw and the window closing, for the message it was typed for (`draftKey` is the format path); Escape takes it back. A profile switch, copy or reset drops it (`core/PrettyChat.lua`), and so do **Reset message**, for its own message, and the page's **Defaults**. `/pc reset` on the path moves only what is stored under it.
 
-A commit whose conversion signature is not a positional prefix of the shipped default's is **refused** (see [schema.md](./schema.md)): nothing is stored, `NS.Print` names both signatures, and the refresher still runs — which is what snaps the box back from the rejected text to the value that is actually stored. The Preview cannot stand in for this check, because it synthesizes its sample arguments from the format it is handed. A cleared box committed with Enter is refused the same way, by the gate's blank-format rule (`Not saved — <path>: a format can't be blank. Use Reset message to restore it.`, PC-R-02), and snaps back to the stored format; **Reset message** is how a string goes back to its default, and the refusal names it by that label. A format holding a lone `%` that starts no conversion (`100%`) is refused too, by the gate's render check (`Not saved — <path>: a lone % is not a conversion; write %% for a literal percent sign.`, PCS-2), and snaps back the same way.
+It is drawn by the library's text row, `H.RenderField` over the path-less row `newFormatRow` builds, and not by `H.SaveBox`, because `H.SaveBox` trims the text and the spaces at the ends of a format count: six shipped defaults end in one. A row compares and stores the text as typed. The Profiles page's **New** box is not this addon's: AceConfigDialog draws it from AceDBOptions' table, with its own **Okay** button, and it names a profile to create rather than showing a stored value.
+
+A save goes through `NS.Schema.Set(formatPath, …)` after un-escaping `||` → `|`. The schema runs `PrettyChat:ApplyStrings()` and calls `Schema.NotifyPanelChange(category)`, which dispatches to the category's refresher (see below).
+
+A commit whose conversion signature is not a positional prefix of the shipped default's is **refused** (see [schema.md](./schema.md)): nothing is stored, `NS.Print` names both signatures, and the rejected text stays in the box, still not saved, to be corrected or taken back with Escape. The Preview cannot stand in for this check, because it synthesizes its sample arguments from the format it is handed. A cleared box is refused the same way, by the gate's blank-format rule (`Not saved — <path>: a format can't be blank. Use Reset message to restore it.`, PC-R-02); **Reset message** is how a string goes back to its default, and the refusal names it by that label. A format holding a lone `%` that starts no conversion (`100%`) is refused too, by the gate's render check (`Not saved — <path>: a lone % is not a conversion; write %% for a literal percent sign.`, PCS-2).
 
 ## Edit-box pipe escaping
 
 WoW's chat input interprets `|c…|r` as inline color escapes the moment Enter is pressed, so a raw `|` typed into the edit box would be eaten. The new-format input wraps `|` ↔ `||` at the UI boundary:
 
 ```lua
-:SetText(current:gsub("|", "||"))                         -- on read
-NS.Schema.Set(formatPath, value:gsub("||", "|"))          -- on commit
+get = function() return ((NS.Schema.Get(formatPath) or ""):gsub("|", "||")) end
+set = function(value) return NS.Schema.Set(formatPath, ((value or ""):gsub("||", "|"))) end
 ```
 
 `NS.Schema` always stores raw single-`|` format strings. The disabled Original input shows the doubled form too (read-only — the user never sends it back through chat input). `/pc set` users have to type `||` themselves; see [slash-dispatch.md](./slash-dispatch.md#edit-box-pipe-escaping).

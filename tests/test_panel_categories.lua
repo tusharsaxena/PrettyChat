@@ -597,7 +597,6 @@ test("a cleared New box committed with Enter stores nothing (PC-R-02)", function
     t.eq(Schema.Get(path), "CUSTOM", "the cleared box did not overwrite it")
     t.eq(addon.db.profile.categories.Loot.strings[sortedNames("Loot")[1]], before,
         "db.profile is unchanged")
-    t.eq(lootBlock.new.text, "CUSTOM", "and the refresh snaps the box back to what is stored")
     addon:ResetAll()
 end)
 

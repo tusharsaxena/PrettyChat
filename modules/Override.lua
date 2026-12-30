@@ -426,6 +426,8 @@ end
 -- `[Set] reset Categories: N rows` line (debug-logging-§10).
 function PrettyChat.ResetCategoriesPage()
     local Schema = NS.Schema
+    -- Formats typed and not saved go too (options-ui-§36): the library drops them on its own resets only.
+    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
     local list = {}
     for _, category in ipairs(Schema.CATEGORY_ORDER) do
         if category ~= "General" then
