@@ -18,22 +18,6 @@
       "applied": false
     },
     {
-      "id": "PC-115",
-      "asked_by": "audit",
-      "apply_in": "fixes",
-      "kind": "code",
-      "question": "Name docs/pre-release-checklist/ in the documentation map (05_EXECUTION_PLAN row S3-2; documentation-§3 MUST; Low)?",
-      "evidence": "docs/ARCHITECTURE.md:269",
-      "before": "The map's list of record folders leaves out docs/pre-release-checklist/.",
-      "after": "The list names it once.",
-      "recommendation": "Yes: one line.",
-      "changes_files": true,
-      "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
-    },
-    {
       "id": "PC-116",
       "asked_by": "audit",
       "apply_in": "fixes",
