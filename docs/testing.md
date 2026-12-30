@@ -6,7 +6,7 @@ Contributor-facing verification guide. (Player-facing docs live in the root [REA
 
 PrettyChat runs on the **shared LibKa0s test kit** (testing-§1), vendored whole to `tests/_kit/` and never edited there. The kit owns the case registry, the assertions, the runner, the `--list` renderer, the sandboxed source loader and the TOC reader; what stays in this repo is the instance factory, the mock extender and the suite list.
 
-It runs under stock Lua 5.1 with no WoW client, loading the vendored library files and then the addon's own sources into a mock WoW environment, and exercises constants, string helpers, locale manifest, defaults data, schema, sample renderer, apply pipeline and override engine, migration runner, addon lifecycle, debug console, diagnostics report, slash dispatcher, settings panel, Profiles page — and the ten adopted LibKa0s seams.
+It runs under stock Lua 5.1 with no WoW client, loading the vendored library files and then the addon's own sources into a mock WoW environment, and exercises constants, string helpers, locale manifest, defaults data, schema, sample renderer, apply pipeline and override engine, migration runner, addon lifecycle, debug console, diagnostics report, slash dispatcher, settings panel, Profiles page — and the twelve adopted LibKa0s majors.
 
 ```sh
 lua tests/run.lua          # run every suite (exits non-zero on failure)
@@ -21,7 +21,7 @@ lua tests/run.lua --list   # print the test-case inventory (runs nothing)
 
 ```
 tests/
-  _kit/              -- VENDORED, never edited (kit revision 82, LibKa0s v1.145.0):
+  _kit/              -- VENDORED, never edited (its revision is `Kit.VERSION`):
                      --   the framework: framework.lua, asserts.lua, inventory.lua, loader.lua,
                      --     latch.lua, secrets.lua, glyphs.lua, bindings_xml.lua, flush_notes.lua,
                      --     real_name.lua, perf_budget.lua;
@@ -36,7 +36,8 @@ tests/
                      --     client_globals.lua, client_globals_live.lua, client_globals_forever.lua,
                      --     test_skin_values.lua, skin_values.lua, test_skin_switch.lua,
                      --     skin_switch.lua, lizard_sighted.lua, test_lizard_sighted.lua,
-                     --     foreverdb_loads.lua, test_foreverdb_loads.lua;
+                     --     foreverdb_loads.lua, test_foreverdb_loads.lua,
+                     --     degradation.lua;
                      --   run-automated-tests.sh, README.md
   run.lua            -- the suite list, the assertion aliases, Kit.layoutCap, and Kit.run
   prose_waivers.lua  -- the per-file, per-word waivers the kit's prose gate reads
@@ -84,7 +85,7 @@ To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/
 
 Every commit also runs the seed validator's own tests: `python3 -m pytest -q tools/seeds` (standard-library `unittest` cases, no network), the last line of the root `CLAUDE.md` gate since SF-GATE-01 and of [validate-seeds.md](./validate-seeds.md)'s `## Gate`. They are not counted in the badge.
 
-**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure covers 77 files as measured on 2026-12-25 (luacheck's own `in N files` total) rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
+**The `luacheck` figure is scoped, not repo-wide.** What is excluded is vendored or generated, not ours: `libs/`, `GlobalStrings/`, and `tests/_kit/` — the byte copy of LibKa0s' `testkit/`, which is linted in the library as source. The rest of `tests/` **is** linted, so the figure covers 77 files as measured on 2026-12-30 (luacheck's own `in N files` total) rather than the 18 it covered while the whole test tree sat outside the gate. Before quoting 0/0, confirm the ten seam files are inside the set that was actually checked:
 
 ```sh
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck . --formatter plain | tail -1     # and read the file count it reports
@@ -151,7 +152,7 @@ Two kit suites, new at kit revision 50 (`skinning-§1`), declared in `tests/run.
 ## The 1500-line cap gate
 
 `tests/_kit/test_layout_cap.lua` — the kit's gate since LibKa0s v1.55.0 (kit revision 25), and still
-the gate in the vendored LibKa0s v1.145.0 (kit revision 82), declared in `tests/run.lua` as
+the gate in the vendored kit, declared in `tests/run.lua` as
 `{ name = "test_layout_cap", dir = "tests/_kit/" }` — compares two things: every authored
 `.lua` git tracks, and the census under *Files over the 1500-line cap* in
 [ARCHITECTURE.md](ARCHITECTURE.md). It reads them in both directions, so a file that crosses the

@@ -5,7 +5,9 @@ summarizes and the `performance-§12` row of
 [`## Documented deviations`](./ARCHITECTURE.md#documented-deviations) ratifies: the committed
 whole-repo sweep that proves criterion (a), and the one load-time cost that was measured and removed.
 Moved here from `performance.md` so that page fits one screen (`documentation-§3`); the prose moved
-verbatim. The result block below was last re-taken on 2026-12-20, on the LibKa0s v1.137.0 tree, by running
+verbatim. The result block below was last re-taken on 2026-12-30, on the LibKa0s v1.150.0 tree, by running the
+command in the pre-release docs sync: the same forty-seven lines, with only `settings/Panel.lua`'s three
+moved. Before that it was re-taken on 2026-12-20, on the LibKa0s v1.137.0 tree, by running
 the command, in PL-R-PrettyChat's docs commit (the perf, loads and windows run): the same forty-seven lines,
 with line numbers moved by that run's edits and nothing added, because the stepped console fill's timer is
 the library's (below). Before that it was re-taken on 2026-12-08, on the LibKa0s v1.129.0 tree, in the commit that moved the skin notice's combat retry into the library's
@@ -35,7 +37,7 @@ under `docs/` and are covered by it. The rest are the vendored payloads (`libs/`
 the generated data (`GlobalStrings/`). **Nothing that ships is excluded**, and `tests/` is deliberately
 still in scope.
 
-Result, verbatim, as re-taken on 2026-12-20 — **forty-seven lines across thirteen files**, sorted
+Result, verbatim, as re-taken on 2026-12-30 — **forty-seven lines across thirteen files**, sorted
 by file and line:
 
 ```
@@ -58,9 +60,9 @@ modules/Override.lua:166:-- Registration goes through LibKa0s-Core's SafeRegiste
 modules/Override.lua:167:-- NS.Util.SafeRegisterEvents by core/CoreSetup.lua): the C_EventUtils.IsEventValid
 modules/Override.lua:240:        combatWatcher:SetScript("OnEvent", onCombatEdge)
 modules/Override.lua:252:    traceWatch(true, NS.Util.SafeRegisterEvents(combatWatcher, WATCH_EVENTS, nil, NS.RejectedEvents))
-settings/Panel.lua:788:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
-settings/Panel.lua:791:    if C_Timer and C_Timer.After then
-settings/Panel.lua:792:        C_Timer.After(0, function() fitTree(ctx) end)
+settings/Panel.lua:809:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
+settings/Panel.lua:812:    if C_Timer and C_Timer.After then
+settings/Panel.lua:813:        C_Timer.After(0, function() fitTree(ctx) end)
 settings/Profiles.lua:148:--- redrawn a frame later (the header above says why). Without C_Timer, which a live client
 settings/Profiles.lua:155:    if not (shown and C_Timer and C_Timer.After) then
 settings/Profiles.lua:161:    C_Timer.After(0, redrawNextFrame)

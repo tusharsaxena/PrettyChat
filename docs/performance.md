@@ -49,7 +49,7 @@ AceGUI widgets, frames and report lines:
 | Categories page | first open; a click on each of the eight category tabs; a string selected in the list (redraws the editor pane alone); a category's Enable toggle (redraws the muted tabs); an in-place format edit |
 | General page | first open (library-drawn from the schema, so it owes no scenario; measured as the page a player meets first) |
 | `/pc list` | the full listing, every row's stored value, to chat (222 lines) |
-| `/pc diagnostics` | the report into an emptied console (60 lines) |
+| `/pc diagnostics` | the report into an emptied console (59 lines headless) |
 | `Test messages` report | the lines written in the caller's frame (the header alone), then the fill a frame at a time (8 steps of at most 50 lines) |
 | The skin picker's eye sample | the lines written in the caller's frame (none), then the fill a frame at a time (8 steps) |
 
