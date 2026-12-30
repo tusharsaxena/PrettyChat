@@ -304,6 +304,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SIM:2026-12-30:TS-2",
+      "asked_by": "sim",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the Test report say when General visibility is keeping messages from being rewritten?",
+      "evidence": "docs/test-sim/2026-12-30/03_FIX_LIST.md:27",
+      "before": "With General visibility on Never, Only in combat or Only out of combat, /pc test shows every message in PrettyChat's style and gives no hint that chat may not. It does say so when the addon or a category is off.",
+      "after": "One more line near the top of the report, worded like the one on the Categories page, for example 'Messages are not rewritten while General visibility is Never'. Nothing changes on Always.",
+      "recommendation": "Yes. One line, and it matches what the Categories page already says.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
