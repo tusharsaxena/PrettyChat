@@ -31,7 +31,7 @@ did not change, so nothing asks for a major version. No level was raised or lowe
 | 0160e8a Showcase: render the deck | none | touches only paths .pkgmeta ignores |
 | 2b47592 Re-vendor LibKa0s v1.143.0: no visible change | patch | reads as a fix, re-vendor or wording change |
 
-## Release notes
+## Drafted highlights for 2.3.0
 
 Drafted by Claude in the version step, not the owner's words. They went through the de-AI pass there.
 
