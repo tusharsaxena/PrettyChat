@@ -1,0 +1,72 @@
+{
+  "after": "2.2.0-release",
+  "questions": [
+    {
+      "id": "PC-104",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Correct the ten stale facts in live docs and comments (05_EXECUTION_PLAN row S3-1; documentation-§5 MUST; Low)?",
+      "evidence": "docs/ARCHITECTURE.md:413",
+      "before": "Ten places name an old LibKa0s version, kit revision, count, date or line number.",
+      "after": "Each states today's fact, or points at the version line in CLAUDE.md.",
+      "recommendation": "Yes: docs and comments only, no change in game.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "PC-115",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Name docs/pre-release-checklist/ in the documentation map (05_EXECUTION_PLAN row S3-2; documentation-§3 MUST; Low)?",
+      "evidence": "docs/ARCHITECTURE.md:269",
+      "before": "The map's list of record folders leaves out docs/pre-release-checklist/.",
+      "after": "The list names it once.",
+      "recommendation": "Yes: one line.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "PC-116",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Strengthen steps 5 and 8 of the disabled-state test (05_EXECUTION_PLAN row S2-1; slash-commands-§7 MUST; Low)?",
+      "evidence": "tests/test_disabled.lua:296",
+      "before": "The test passes even if a window the addon opened stays up after a disable, and never checks that the launcher menu's other entry is grayed.",
+      "after": "It checks that the skin picker and the console it opened are hidden, that launcher clicks show no frame, and that the entry is grayed.",
+      "recommendation": "Yes: tests only; the addon already behaves correctly.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "PC-117",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Show the first-run skin picker a few seconds after login instead of during the login frame (05_EXECUTION_PLAN rows S1-1 to S1-3; performance-§13 MUST; Low)?",
+      "evidence": "core/PrettyChat.lua:287",
+      "before": "On a profile that has not closed the picker, login builds the picker, the debug console and the sample's lines in one frame.",
+      "after": "The picker opens a few seconds after the world loads, out of combat; a profile change and /pc skin still show it at once.",
+      "recommendation": "Yes: Ka0s KickCD already does it this way.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    }
+  ],
+  "version": null,
+  "waivers": [],
+  "interface": null
+}
