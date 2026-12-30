@@ -273,7 +273,9 @@ generated directories are named once each and never enumerated per run: `docs/au
 `docs/settings-rework/` (one bundle per `/dev-copilot:wow-settings-rework` run: the inventory, the
 proposal, its approval and the plan),
 `docs/settings/` (one bundle per `/dev-copilot:wow-settings` run: the inventory, the findings, the
-proposal and the plan with its rulings). Since kit revision 73 (LibKa0s v1.130.0) the kit's prose gate
+proposal and the plan with its rulings),
+`docs/debug-coverage/` (one bundle per `/dev-copilot:wow-debug-coverage` run: the flows and lines, the
+coverage and counts, the fix list and the plan with its rulings). Since kit revision 73 (LibKa0s v1.130.0) the kit's prose gate
 skips `docs/seed-research/`, `docs/test-sim/` and `docs/settings-rework/` itself, as frozen stores
 (`documentation-§3`).
 
