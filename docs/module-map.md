@@ -272,8 +272,8 @@ Source `.lua` is grouped under `core/`, `defaults/`, `locales/`, `modules/`, and
 
 | Path | Purpose |
 |------|---------|
-| `GlobalStrings/GlobalStrings.lua` | Blizzard reference (~1.7 MB, 24,732 entries, Retail 12.1.5.70783). Written only by `tools/seeds/globalstrings.py apply`; input to `tools/split_globalstrings.py`. |
-| `GlobalStrings/GlobalStrings_001.lua` … `_027.lua` | Chunk files, each a contiguous alphabetical range of keys. Each emits `NS.GlobalStrings["KEY"] = "value"` assignments. **Loaded by nothing at runtime** (PC-R-05) and not shipped; `tests/test_defaults.lua` reads them to check every override against Blizzard's real signature. |
+| `GlobalStrings/GlobalStrings.lua` | Blizzard reference (~1.7 MB, 25,357 entries, Retail 12.1.7.71586). Written only by `tools/seeds/globalstrings.py apply`; input to `tools/split_globalstrings.py`. |
+| `GlobalStrings/GlobalStrings_001.lua` … `_028.lua` | Chunk files, each a contiguous alphabetical range of keys. Each emits `NS.GlobalStrings["KEY"] = "value"` assignments. **Loaded by nothing at runtime** (PC-R-05) and not shipped; `tests/test_defaults.lua` reads them to check every override against Blizzard's real signature. |
 | `GlobalStrings/README.md` | Splitter usage instructions (where to source the latest `GlobalStrings.lua`, how to regenerate). |
 
 ### Dev tooling

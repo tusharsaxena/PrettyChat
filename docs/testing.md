@@ -166,7 +166,7 @@ from the runner's list: `Kit.assertSuiteInventory` reddens on that too, which is
 having one.
 
 **The part specific to this repo is the carve-out, and the gate is handed it rather than inferring
-it.** PrettyChat has no cap breach; what it has is `GlobalStrings/GlobalStrings.lua`, 24,736 lines
+it.** PrettyChat has no cap breach; what it has is `GlobalStrings/GlobalStrings.lua`, 25,361 lines
 of generated dump, exempt only while all three of the carve-out's conditions hold — a comment at the
 top saying it is generated, no load list carrying it, a `.pkgmeta` entry keeping it out of the zip.
 No path betrays those facts, so `tests/run.lua` sets `Kit.layoutCap = { exempt = { "GlobalStrings/" } }`

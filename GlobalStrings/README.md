@@ -1,13 +1,13 @@
 # GlobalStrings
 
-A searchable copy of Blizzard's GlobalStrings (24,732 entries, Retail 12.1.5.70783), split into 27 chunk files. The chunks populate the addon-private `NS.GlobalStrings` table (each chunk begins `local _, NS = ...; NS.GlobalStrings = NS.GlobalStrings or {}`).
+A searchable copy of Blizzard's GlobalStrings (25,357 entries, Retail 12.1.7.71586), split into 28 chunk files. The chunks populate the addon-private `NS.GlobalStrings` table (each chunk begins `local _, NS = ...; NS.GlobalStrings = NS.GlobalStrings or {}`).
 
 **Nothing loads these chunks at runtime (PC-R-05).** `PrettyChat.toc` carries no `GlobalStrings\` line and no `# GlobalStrings` section, and `.pkgmeta` keeps the whole folder out of the shipped zip. The chunks are repo-local reference data with exactly one reader, `tests/test_defaults.lua`, which loads them with `loadfile` to check every override against Blizzard's real signature — see [../docs/global-strings.md](../docs/global-strings.md) for why the eager load was removed and for the history of the removed LoadOnDemand sub-addon.
 
 ## Files
 
 - `GlobalStrings.lua` — Full Blizzard reference (~1.7 MB, source file, not loaded by any TOC; written only by `tools/seeds/globalstrings.py apply` and used as input to `tools/split_globalstrings.py`)
-- `GlobalStrings_001.lua` ... `GlobalStrings_027.lua` — Chunk files, each a contiguous alphabetical range of keys
+- `GlobalStrings_001.lua` ... `GlobalStrings_028.lua` — Chunk files, each a contiguous alphabetical range of keys
 
 ## The splitter: `tools/split_globalstrings.py`
 
