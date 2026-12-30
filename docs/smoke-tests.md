@@ -23,14 +23,14 @@ works.
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 12 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string, the skill-up and progression lines |
-| TEST-1 – 16 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain, the report and the eye's sample filling a step a frame, a fill stopped by the stand-down, Copy and a report while the sample fills |
+| TEST-1 – 17 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, a name or a sum of money previewed in the format's color, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain, the report and the eye's sample filling a step a frame, a fill stopped by the stand-down, Copy and a report while the sample fills |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
 | DIAG-1 – 34 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade, the diagnostics report queued behind a filling Test report |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
 | RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135, RV-137, RV-138 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged; v1.137.0: a clean load, the settings pages and the console's reports unchanged; v1.138.0: a clean load, window titles unclipped, settings pages' first visits and the library's 0.08 icon crop |
 | SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
-| FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade; TEST-11 and TEST-12 are written for both clients and run here as well |
+| FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade; TEST-11, TEST-12 and TEST-17 are written for both clients and run here as well |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
 | REL-LOAD-1 | Release load check | The release build loads clean on Retail and WoW Forever (releasing-§2.B7) |
 
@@ -713,6 +713,14 @@ Find the cause before changing anything; a fix that only makes the check pass is
   with `/pc skin` then `/pc test`) → the console holds the whole sample, then the `/pc test` header and the
   report after it, never blocks of the two alternating. **Fail:** a Copy without the sample's footer, report
   lines between sample lines, or a Lua error. Result: owner reported pass (2026-12-25)
+- **TEST-17. A name or a sum of money previews in the format's color (TS-1 of `docs/test-sim/2026-12-30/`).**
+  On both clients, `/pc test category Reputation` → no `Sample` in the uncommon-item green on any line, and in
+  each `Formatted:` line the faction's `Sample` wears the color before its slot. The same for Money, Experience
+  and Honor. `/pc test formatstring LOOT_ITEM` → the player's `Sample` is orange and the item's is green. Then
+  in play, on each client: gain reputation, loot money, kill a creature for experience (below the level cap),
+  and in a group see another player's loot line → each name or sum in chat has the color the Preview gives it
+  in Categories, and the item keeps its quality color. **Fail:** a live name or sum in a color of its own, a
+  green `Sample` where the live line has none, or a Lua error. Result:
 
 ## RESET
 
@@ -1702,6 +1710,8 @@ Owed from the IS redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks `docs/202
 Owed from the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-PC of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): PANEL-33 (Tool window scale) and PANEL-34 (the default a composed row's tooltip says), new; SLASH-3's counts grew by one row (212 rows, 222 lines), and it was already pending.
 
 Owed from the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-PC of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): PANEL-35 (the windows Tool window scale's tooltip names), new.
+
+Owed from the test and sim data re-look of 2026-12-30 (`docs/test-sim/2026-12-30/`): TEST-17, new.
 
 ## Release load check
 

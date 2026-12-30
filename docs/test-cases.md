@@ -189,7 +189,7 @@ Total.
 - every printed literal in the report and slash files is an L key, syntax or residue
 - the brand name is one literal in shipped source, and no addonName is hand-typed
 
-### test_defaults.lua (19)
+### test_defaults.lua (22)
 
 - the defaults table is non-empty and carries real entries
 - every defaults category appears in CATEGORY_ORDER
@@ -210,6 +210,9 @@ Total.
 - each format row's schema default is the defaults-table default
 - defaults are declared only in defaults/Profile.lua
 - PC-23: the skill-up line is rewritten under both of its keys, with one default
+- no money, reputation, experience or honor line previews in link green (TS-1 of 2026-12-30)
+- another player's name previews plain and the item beside it as a link (TS-1 of 2026-12-30)
+- every plain-slot hint names a %s that Blizzard passes
 
 ### test_schema.lua (49)
 
@@ -968,7 +971,7 @@ Total.
 | test_mediasetup.lua | 11 |
 | test_util.lua | 8 |
 | test_locale.lua | 14 |
-| test_defaults.lua | 19 |
+| test_defaults.lua | 22 |
 | test_schema.lua | 49 |
 | test_render.lua | 16 |
 | test_apply.lua | 11 |
@@ -1007,4 +1010,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **785** |
+| **Total** | **788** |

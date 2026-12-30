@@ -546,18 +546,81 @@ local CLASS_SAMPLE = {
     float  = 1.5,
 }
 
--- THE SLOTS THAT ARRIVE AS PLAIN TEXT, per string (TS-1 of 2026-12-14). A skill or
--- zone name is not a link: live, it draws in whatever color the format sets before
--- its slot, so the link-green placeholder above previews it wrong. Keyed by global
--- name, each listing the conversion indexes that take the bare word `Sample`
--- instead. Only the keys where the plain argument is certain; a slot that may carry
--- a spell, recipe or collectible link keeps the link placeholder until an in-game
--- check (smoke TEST-9) shows otherwise.
+-- THE SLOTS THAT ARRIVE AS PLAIN TEXT, per string (TS-1 of 2026-12-14, widened by TS-1 of
+-- 2026-12-30). A skill, zone, faction, creature or player name, a standing, a rank, a rested note
+-- and a sum of money are not links: live, each draws in whatever color the format sets before its
+-- slot, so the link-green placeholder above previews it wrong. Keyed by global name, each listing
+-- the conversion indexes, in Blizzard's own argument order, that take the bare word `Sample`
+-- instead. Only the slots where the plain argument is certain; a slot that may carry an item,
+-- spell, recipe or collectible link keeps the link placeholder.
 local PLAIN_SLOTS = {
-    SKILL_RANK_UP      = { 1 },
-    ERR_SKILL_UP_SI    = { 1 },
-    ERR_SKILL_GAINED_S = { 1 },
-    ERR_ZONE_EXPLORED  = { 1 },
+    -- Skills and zones
+    SKILL_RANK_UP        = { 1 },
+    ERR_SKILL_UP_SI      = { 1 },
+    ERR_SKILL_GAINED_S   = { 1 },
+    ERR_ZONE_EXPLORED    = { 1 },
+    ERR_ZONE_EXPLORED_XP = { 1 },
+
+    -- Another player's name, beside an item that stays a link
+    LOOT_ITEM                     = { 1 },
+    LOOT_ITEM_MULTIPLE            = { 1 },
+    LOOT_ITEM_PUSHED              = { 1 },
+    LOOT_ITEM_PUSHED_MULTIPLE     = { 1 },
+    LOOT_ITEM_BONUS_ROLL          = { 1 },
+    LOOT_ITEM_BONUS_ROLL_MULTIPLE = { 1 },
+    LOOT_DISENCHANT_CREDIT        = { 2 },
+    CREATED_ITEM                  = { 1 },
+    CREATED_ITEM_MULTIPLE         = { 1 },
+    TRADESKILL_LOG_THIRDPERSON    = { 1 },
+    OPEN_LOCK_OTHER               = { 1 },
+
+    -- Money: the looter's name and every sum
+    LOOT_MONEY                   = { 1, 2 },
+    LOOT_MONEY_REFUND            = { 1 },
+    LOOT_MONEY_SPLIT             = { 1 },
+    YOU_LOOT_MONEY               = { 1 },
+    YOU_LOOT_MONEY_GUILD         = { 1, 2 },
+    YOU_LOOT_MONEY_MOD           = { 1, 2 },
+    GENERIC_MONEY_GAINED_RECEIPT = { 1 },
+    ERR_QUEST_REWARD_MONEY_S     = { 1 },
+
+    -- Reputation: factions, guilds and standings
+    FACTION_STANDING_CHANGED                = { 1, 2 },
+    FACTION_STANDING_CHANGED_GUILD          = { 1 },
+    FACTION_STANDING_CHANGED_GUILDNAME      = { 1, 2 },
+    FACTION_STANDING_DECREASED              = { 1 },
+    FACTION_STANDING_DECREASED_GENERIC      = { 1 },
+    FACTION_STANDING_INCREASED              = { 1 },
+    FACTION_STANDING_INCREASED_ACH_BONUS    = { 1 },
+    FACTION_STANDING_INCREASED_BONUS        = { 1 },
+    FACTION_STANDING_INCREASED_DOUBLE_BONUS = { 1 },
+    FACTION_STANDING_INCREASED_GENERIC      = { 1 },
+    FACTION_STANDING_INCREASED_GUARDIAN     = { 1 },
+
+    -- Experience: the creature, then the rested amount and its name
+    COMBATLOG_XPGAIN_EXHAUSTION1       = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION1_GROUP = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION1_RAID  = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION2       = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION2_GROUP = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION2_RAID  = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION4       = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION4_GROUP = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION4_RAID  = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION5       = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION5_GROUP = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION5_RAID  = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_FIRSTPERSON       = { 1 },
+    COMBATLOG_XPGAIN_FIRSTPERSON_GROUP = { 1 },
+    COMBATLOG_XPGAIN_FIRSTPERSON_RAID  = { 1 },
+    COMBATLOG_XPGAIN_QUEST             = { 2, 3 },
+
+    -- Honor: the player killed, their rank, then the rested amount and its name
+    COMBATLOG_DISHONORGAIN                  = { 1 },
+    COMBATLOG_HONORGAIN                     = { 1, 2 },
+    COMBATLOG_HONORGAIN_EXHAUSTION1         = { 1, 2, 4, 5 },
+    COMBATLOG_HONORGAIN_NO_RANK             = { 1 },
+    COMBATLOG_HONORGAIN_NO_RANK_EXHAUSTION1 = { 1, 3, 4 },
 }
 NS.PLAIN_SLOTS = PLAIN_SLOTS
 local PLAIN_SAMPLE = "Sample"

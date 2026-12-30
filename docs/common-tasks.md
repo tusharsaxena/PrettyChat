@@ -19,7 +19,7 @@ The single source of truth is `defaults/Defaults.lua` — the schema, the settin
    - `default` is the PrettyChat format. Match Blizzard's `%`-conversion signature exactly — see [Fix a broken format string](#fix-a-broken-format-string) below for what happens if you don't.
 2. `/reload` in-game. The schema rebuilds at file-load, so the new row appears in `/pc list <Category>`, on the category's tab of the Categories page, and the override pipeline starts targeting `_G[YOUR_GLOBAL_NAME]`.
 
-No code changes needed. The Schema row, panel widgets, slash-set parsing, Test preview, and the Categories page's **Defaults** button all pick the new entry up automatically.
+One thing may need code: a `%s` that is not a link in chat (a name, a sum of money) goes in `PLAIN_SLOTS` (`modules/Override.lua`), so the Preview shows it in the format's color. `tests/test_defaults.lua` fails for a new Money, Reputation, Experience or Honor string without it. The Schema row, panel widgets, slash-set parsing, Test preview, and the Categories page's **Defaults** button all pick the new entry up automatically.
 
 ## Add a new category
 

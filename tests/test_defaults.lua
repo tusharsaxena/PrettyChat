@@ -408,3 +408,51 @@ test("PC-23: the skill-up line is rewritten under both of its keys, with one def
         end
     end
 end)
+
+-- TS-1 of docs/test-sim/2026-12-30/: the preview's plain-text slots. A faction, a creature, a player
+-- or a sum of money is not a link, so live it draws in the color the format sets before its slot, and
+-- the sample has to do the same. Read against Blizzard's signature, because `/pc test` renders the
+-- original too, and it may pass a slot PrettyChat's default leaves out.
+local ALL_PLAIN = { "Money", "Reputation", "Experience", "Honor" }
+local OTHER_PLAYER = {
+    LOOT_ITEM = "Loot", LOOT_ITEM_MULTIPLE = "Loot", LOOT_ITEM_PUSHED = "Loot", LOOT_ITEM_PUSHED_MULTIPLE = "Loot",
+    LOOT_ITEM_BONUS_ROLL = "Loot", LOOT_ITEM_BONUS_ROLL_MULTIPLE = "Loot",
+    CREATED_ITEM = "Tradeskill", CREATED_ITEM_MULTIPLE = "Tradeskill",
+}
+
+test("no money, reputation, experience or honor line previews in link green (TS-1 of 2026-12-30)", function()
+    -- red under: a %s of these four categories left out of PLAIN_SLOTS (modules/Override.lua), a string
+    -- added to one of them without its hint, or a hint on the wrong slot.
+    local shipped = loadShippedGlobalStrings()
+    local slots = 0
+    for _, category in ipairs(ALL_PLAIN) do
+        for globalName, strData in pairs(NS.Defaults[category].strings) do
+            for _, fmt in ipairs({ strData.default, shipped[globalName] }) do
+                local rendered = NS.RenderSample(fmt, globalName) or ""
+                t.falsy(rendered:find("|cff1eff00", 1, true), globalName .. " previews as a link: " .. rendered)
+                if rendered:find("Sample", 1, true) then slots = slots + 1 end
+            end
+        end
+    end
+    t.truthy(slots > 60, "the lines with a name or a sum were read: " .. slots)
+end)
+
+test("another player's name previews plain and the item beside it as a link (TS-1 of 2026-12-30)", function()
+    -- red under: slot 1 left as a link (`|cfff6b26b|cff1eff00Sample|r`), or the item's slot made plain too.
+    for globalName, category in pairs(OTHER_PLAYER) do
+        local rendered = NS.RenderSample(NS.Defaults[category].strings[globalName].default, globalName)
+        t.truthy(rendered:find("|cfff6b26bSample|cffffffff", 1, true), globalName .. ": the name: " .. rendered)
+        t.truthy(rendered:find("+ |cff1eff00Sample|r", 1, true), globalName .. ": the item: " .. rendered)
+    end
+end)
+
+test("every plain-slot hint names a %s that Blizzard passes", function()
+    -- red under: a hint on a number, or past the last argument the game sends.
+    local shipped = loadShippedGlobalStrings()
+    for globalName, slots in pairs(NS.PLAIN_SLOTS) do
+        local seq = conversionSequence(shipped[globalName] or "")
+        for _, i in ipairs(slots) do
+            t.eq(seq[i], "string", ("%s slot %d is a %%s in %s"):format(globalName, i, showSequence(seq)))
+        end
+    end
+end)

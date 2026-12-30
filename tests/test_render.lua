@@ -140,8 +140,10 @@ test("every plain-slot hint names a shipped string and one of its %s slots", fun
         t.truthy(default, globalName .. " is a shipped string")
         local seq = NS.ConversionSequence(default or "")
         for _, i in ipairs(slots) do
-            t.eq(seq[i], "string", globalName .. " slot " .. i .. " is a %s")
+            -- A slot past the default's last conversion is one the default drops and Blizzard's
+            -- original still shows; tests/test_defaults.lua reads those against the original.
+            if i <= seq.n then t.eq(seq[i], "string", globalName .. " slot " .. i .. " is a %s") end
         end
     end
-    t.eq(n, 4, "the four certain plain-text keys")
+    t.truthy(n > 4, "the skill and zone names, and the names and sums of 2026-12-30: " .. n)
 end)
