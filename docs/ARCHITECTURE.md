@@ -95,11 +95,12 @@ thing that differs is the default skin a fresh profile wears, and that answer is
 ids (clients-§5's seeds). Every one of them exists in WoW Forever's enUS GlobalStrings with text and
 placeholders byte-identical to Retail's, compared on 2026-11-08 between Ketho/BlizzardInterfaceResources
 `forever` (1.60.1, build 70532) and `live` (12.1.5, build 70448), both dated 2026-10-22,
-`Resources/GlobalStrings/enUS.lua`. Re-measured on 2026-11-15 from each client's own `GlobalStrings` DB2
-(wago.tools `wowf` 1.60.1.70938 against `wow` 12.1.5.70783), with the same result
-([seed-research/2026-11-15-forever/](./seed-research/2026-11-15-forever/)), and re-measured on every new
+`Resources/GlobalStrings/enUS.lua`. Last re-measured on 2026-12-30 from each client's own `GlobalStrings` DB2
+(wago.tools `wowf` 1.60.1.71619 against `wow` 12.1.7.71586), all 94 keys, with the same result
+([seed-research/2026-12-30-forever/](./seed-research/2026-12-30-forever/)), and re-measured on every new
 Forever build by `/dev-copilot:wow-validate-seeds PrettyChat forever` ([validate-seeds.md](./validate-seeds.md)).
-None of them is a Warband, crafting-order or Delve string. So there
+None of them is a crafting-order or Delve string, and the one Warband string, `ERR_LEARN_WARBAND_SCENE_S`,
+has the same text on Forever. So there
 is no second list and no client branch. What reopens it: a string missing or reworded on Forever, found
 in game (LOC-4's `(original not available)` placeholder, or a `/pc test` `Original:` line that differs
 from Retail's). A string the client does not define is already tolerated: `SnapshotOriginals` records it
