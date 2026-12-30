@@ -304,6 +304,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:Tool window scale",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Add one sentence to the README about Tool window scale, the new setting it never mentions?",
+      "evidence": "README.md:61 (Skins); settings/SchemaWindow.lua:47",
+      "before": "The Skins section ends its settings with: \"The General page's Skin tab also sets the skin, the font and its outline.\" The Window tab is only named in the FAQ, for the fade.",
+      "after": "After that sentence: \"If the debug console, its copy window or the picker is too small to read or takes up too much room, change **Tool window scale** on the **Window** tab.\" README text only.",
+      "recommendation": "Yes. The setting is new since 2.2.0 and a player has no other way to learn of it than opening the tab.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
