@@ -709,7 +709,7 @@ Total.
 - with LibKa0s absent the gated call sites write nothing and raise nothing
 - the launcher's state line from OnEnable lands at the first enable, once
 
-### test_profiles.lua (19)
+### test_profiles.lua (20)
 
 - Profiles: the page is the last in the rail, and its file is the last the TOC loads
 - Profiles: the page hosts AceDBOptions' table over the live db, with no Defaults button
@@ -718,6 +718,7 @@ Total.
 - Profiles: a switch made elsewhere redraws the open page, and a plain refresh does not
 - Profiles: a switch while the page is hidden redraws it on its next show
 - Profiles: a copy and a reset redraw the open page too
+- Profiles: a switch, a copy and a reset each drop the boxes' unsaved text, before anything else
 - Profiles: a change from the page's own control never re-opens the page under its callback
 - Profiles: a switch takes the incoming profile's enabled flag, both ways
 - Profiles: the global reset empties the active profile and nothing else
@@ -989,7 +990,7 @@ Total.
 | test_panel_categories.lua | 46 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
-| test_profiles.lua | 19 |
+| test_profiles.lua | 20 |
 | test_window_tab.lua | 14 |
 | test_skinsetup.lua | 25 |
 | test_skin_outline.lua | 11 |
@@ -1010,4 +1011,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **788** |
+| **Total** | **789** |

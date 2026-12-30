@@ -195,6 +195,11 @@ if not lib then
         -- picker on this path, so SkinVerb opens nothing and answers nil, "absent".
         SkinVerb             = function() return nil, "absent" end,
         SkinNotice = function() return nil, "unavailable" end,
+        -- The save box (LibKa0s v1.151.0, OptionsSaveBox minor 1). Each answers what the live
+        -- member answers with nothing to act on: no box made, no state, no unsaved text to drop.
+        SaveBox              = function() return nil end,
+        SaveBoxState         = function() return nil end,
+        DropSaveDrafts       = function(_rows) end,
         -- ── the ONE stub member that is reached at LOAD ──────────────────
         --
         -- options-ui-§1's degradation rule is LOAD-COMPLETING, and the measured
