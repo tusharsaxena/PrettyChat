@@ -7,7 +7,8 @@ whole-repo sweep that proves criterion (a), and the one load-time cost that was 
 Moved here from `performance.md` so that page fits one screen (`documentation-§3`); the prose moved
 verbatim. The result block below was last re-taken on 2026-12-31, on the LibKa0s v1.151.1 tree, by running the
 command after the fixes of that day's audit (PC-104): forty-nine lines, the two new ones in the save box
-tests' helper, `tests/save_box_bench.lua`, the rest unchanged but for moved line numbers. Before that it was
+tests' helper, `tests/save_box_bench.lua`, the rest unchanged but for moved line numbers; and once more that day, after
+the settings review's changes, which moved only `settings/Panel.lua`'s three lines. Before that it was
 re-taken on 2026-12-30, on the LibKa0s v1.150.0 tree, in the pre-release docs sync: forty-seven lines, with
 only `settings/Panel.lua`'s three moved. Before that it was re-taken on 2026-12-20, on the LibKa0s v1.137.0 tree, by running
 the command, in PL-R-PrettyChat's docs commit (the perf, loads and windows run): the same forty-seven lines,
@@ -62,9 +63,9 @@ modules/Override.lua:166:-- Registration goes through LibKa0s-Core's SafeRegiste
 modules/Override.lua:167:-- NS.Util.SafeRegisterEvents by core/CoreSetup.lua): the C_EventUtils.IsEventValid
 modules/Override.lua:240:        combatWatcher:SetScript("OnEvent", onCombatEdge)
 modules/Override.lua:252:    traceWatch(true, NS.Util.SafeRegisterEvents(combatWatcher, WATCH_EVENTS, nil, NS.RejectedEvents))
-settings/Panel.lua:825:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
-settings/Panel.lua:828:    if C_Timer and C_Timer.After then
-settings/Panel.lua:829:        C_Timer.After(0, function() fitTree(ctx) end)
+settings/Panel.lua:827:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
+settings/Panel.lua:830:    if C_Timer and C_Timer.After then
+settings/Panel.lua:831:        C_Timer.After(0, function() fitTree(ctx) end)
 settings/Profiles.lua:148:--- redrawn a frame later (the header above says why). Without C_Timer, which a live client
 settings/Profiles.lua:155:    if not (shown and C_Timer and C_Timer.After) then
 settings/Profiles.lua:161:    C_Timer.After(0, redrawNextFrame)

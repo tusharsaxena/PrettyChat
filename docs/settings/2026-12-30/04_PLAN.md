@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # Settings review 2026-12-30: plan
@@ -36,8 +36,8 @@ the last one now reading *Discoveries*.
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-1 | SC-1 | yes | `docs/settings-panel.md` | none: documentation | none | done | "Settings D-1" |
-| D-2 | SR-1, SR-2 | yes | `settings/Schema.lua`, `locales/enUS.lua` | `tests/test_panel.lua`: "Test messages and General visibility say what they do here" | PANEL-38 | done | "Settings D-2" |
-| D-3 | SR-3 to SR-7 | yes | `settings/Schema.lua`, `settings/Panel.lua`, `locales/enUS.lua` | `tests/test_panel_categories.lua`: "a category's Enable grays with the addon, and /pc set still writes it", and the tooltip cases beside it; `tests/test_panel.lua`: the Defaults tooltip | PANEL-39 | done | "Settings D-3" |
-| D-4 | SR-8 | yes | `settings/Schema.lua`, `settings/Panel.lua`, `modules/Override.lua`, `locales/enUS.lua` | `tests/test_panel_categories.lua`: "the Misc category reads Discoveries on the page, and commands keep Misc", and the tab name cases | PANEL-40 | done | "Settings D-4" |
-| D-5 | U-1 | yes | none here | none | none | done | "Pre-release: LibKa0s findings filed upstream" |
+| D-1 | SC-1 | yes | `docs/settings-panel.md` | none: documentation | none | done | `66ad617` |
+| D-2 | SR-1, SR-2 | yes | `settings/Schema.lua`, `locales/enUS.lua` | `tests/test_panel.lua`: "Test messages and General visibility say what they do here" | PANEL-38 | done | `efe0607` |
+| D-3 | SR-3 to SR-7 | yes | `settings/Schema.lua`, `settings/Panel.lua`, `locales/enUS.lua` | `tests/test_panel_categories.lua`: "a category's Enable grays with the addon, and /pc set still writes it", and the tooltip cases beside it; `tests/test_panel.lua`: the Defaults tooltip | PANEL-39 | done | `5ff385b` |
+| D-4 | SR-8 | yes | `settings/Schema.lua`, `settings/Panel.lua`, `modules/Override.lua`, `locales/enUS.lua` | `tests/test_panel_categories.lua`: "the Misc category reads Discoveries on the page, and commands keep Misc", and the tab name cases | PANEL-40 | done | `eec0e75` |
+| D-5 | U-1 | yes | none here | none | none | done | `870c343`, as LibKa0s#188 |
