@@ -351,7 +351,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "PC-120",
@@ -365,6 +365,22 @@
       "recommendation": "Yes: a small change, and Ka0s Range Master already made the same one. The one-time notice may show once more in a later session.",
       "changes_files": true,
       "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SHOWCASE:03-editor:preview-as-you-type",
+      "asked_by": "fixes",
+      "apply_in": "fixes",
+      "kind": "other",
+      "question": "Correct the gallery slide \"Your wording, your colors\", which also says the Preview updates as you type?",
+      "evidence": "media/screenshots/showcase.json:118",
+      "before": "The slide says: 'Pick a message, write your version and watch the Preview update as you type.' In game the Preview changes only after Enter or Okay. PC-119 corrected the README only.",
+      "after": "The slide says: 'Pick a message, write your version, press Enter and see it in the Preview.' The slides, the animation and the CurseForge gallery have to be built and uploaded again.",
+      "recommendation": "Yes, but at the next showcase build; it need not hold this release.",
+      "changes_files": true,
+      "blocks_release": false,
       "answer": null,
       "date": null,
       "applied": false
