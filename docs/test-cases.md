@@ -685,21 +685,6 @@ Total.
 - a string select redraws only the editor pane, keeping the strip, the Enable row and the list
 - the Categories first open, a tab click and a string select each write a [TIMING] line
 
-### test_save_boxes.lua (12)
-
-- New: typing, leaving, a refresh, a redraw and closing the window store nothing and keep the text
-- New: Enter stores the format, and so does the Save button
-- New: Escape puts the stored format back and lets go of the keys
-- New: unsaved text stays with its message, and is there when that message is picked again
-- New: a refused format is said in chat, stays in the box unsaved, and stores nothing
-- New: spaces at either end of a format count, and are stored as typed
-- New: a shipped format that ends in a space opens saved, and can be typed back to the default
-- New: a format written elsewhere shows at once, or waits under unsaved text
-- New: a profile switch, copy and reset drop the unsaved text
-- New: Reset message drops that message's unsaved text, and the page's Defaults drops them all
-- New: with Rewrite this message off the box is off and saves nothing
-- Save boxes: every box the settings files make by hand is read-only
-
 ### test_flow_report.lua (2)
 
 - the recorder reaches the flow engine: a stray row is reported once
@@ -750,7 +735,7 @@ Total.
 - a login held by combat and over before logging is on shows both lines
 - the picker shown at login is in the log once logging is turned on
 
-### test_profiles.lua (20)
+### test_profiles.lua (19)
 
 - Profiles: the page is the last in the rail, and its file is the last the TOC loads
 - Profiles: the page hosts AceDBOptions' table over the live db, with no Defaults button
@@ -759,7 +744,6 @@ Total.
 - Profiles: a switch made elsewhere redraws the open page, and a plain refresh does not
 - Profiles: a switch while the page is hidden redraws it on its next show
 - Profiles: a copy and a reset redraw the open page too
-- Profiles: a switch, a copy and a reset each drop the boxes' unsaved text, before anything else
 - Profiles: a change from the page's own control never re-opens the page under its callback
 - Profiles: a switch takes the incoming profile's enabled flag, both ways
 - Profiles: the global reset empties the active profile and nothing else
@@ -1033,10 +1017,9 @@ Total.
 | test_diagnostics.lua | 20 |
 | test_panel.lua | 34 |
 | test_panel_categories.lua | 48 |
-| test_save_boxes.lua | 12 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 42 |
-| test_profiles.lua | 20 |
+| test_profiles.lua | 19 |
 | test_window_tab.lua | 14 |
 | test_skinsetup.lua | 25 |
 | test_skin_outline.lua | 11 |
@@ -1057,4 +1040,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **831** |
+| **Total** | **818** |

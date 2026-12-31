@@ -102,7 +102,7 @@ local enUS = {
     "Blizzard's original format. Read-only.",
     "(original not available)",
     "New",
-    "Your format for this message. Press Enter or click Save to store it. Type `||` for a literal `|` (color codes use this). Default: PrettyChat's own format. Needs Rewrite this message.",
+    "Your format for this message. Press Enter or click Okay to store it. Type `||` for a literal `|` (color codes use this). Default: PrettyChat's own format. Needs Rewrite this message.",
     -- The write gate's refusal (PC-R-01), shown wherever the write came from:
     -- the panel's New box, `/pc set`, or a preset load. The four placeholders are
     -- the schema path, the signature asked for, the Blizzard global and the

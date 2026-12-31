@@ -394,30 +394,6 @@ local RESET_W = 0.4
 local ENABLE_W = 0.5
 local TEST_W   = 0.492
 
---- The New box's row: a save box (options-ui-§36), stored on Enter or its Save button and nothing else.
----
---- A ROW, NOT `H.SaveBox`, and the spaces are why. `H.SaveBox` trims the text; the spaces at the ends of a
---- chat format count: six shipped defaults end in one, and a player may indent a line with some. Trimmed,
---- the default could not be typed back, and adding or dropping a space would read as no change. The
---- library's text row compares and stores what was typed.
----
---- Path-less, because the box shows `||` for the stored `|`: its own get and set convert, so the write is
---- still the one seam. `draftKey` names the message, so unsaved text never shows on another.
-local function newFormatRow(category, globalName, formatPath)
-    return {
-        type = "string", dialogControl = "EditBox", draftKey = formatPath,
-        label = L["New"],
-        tooltip = L["Your format for this message. Press Enter or click Save to store it. Type `||` for a literal `|` (color codes use this). Default: PrettyChat's own format. Needs Rewrite this message."],
-        -- Parenthesized: gsub returns (string, count), and the count must not travel (PC-R-10).
-        get = function() return ((NS.Schema.Get(formatPath) or ""):gsub("|", "||")) end,
-        set = function(value) return NS.Schema.Set(formatPath, ((value or ""):gsub("||", "|"))) end,
-        disabledIf = function()
-            return not (PrettyChat:IsAddonEnabled() and PrettyChat:IsCategoryEnabled(category)
-                and PrettyChat:IsStringEnabled(category, globalName))
-        end,
-    }
-end
-
 --- One string's editor, into the RIGHT-hand column.
 ---
 --- Reset restores BOTH per-string dimensions (custom format + enable state) via
@@ -477,9 +453,16 @@ local function buildStringRow(pane, category, globalName, refreshers)
         L["Blizzard's original format. Read-only."])
     pane:AddChild(origInput)
 
-    -- Its refresher goes on this block's own list, not the page's: a string select swaps the editor alone.
-    local newRow = newFormatRow(category, globalName, formatPath)
-    H.RenderField({ refreshers = refreshers }, newRow, pane)
+    local newInput = AceGUI:Create("EditBox")
+    newInput:SetLabel(L["New"])
+    newInput:SetFullWidth(true)
+    newInput:SetCallback("OnEnterPressed", function(_, _, value)
+        -- Parenthesized so gsub's count never reaches Set as instanceId (PC-R-10).
+        NS.Schema.Set(formatPath, ((value or ""):gsub("||", "|")))
+    end)
+    H.AttachTooltip(newInput, L["New"],
+        L["Your format for this message. Press Enter or click Okay to store it. Type `||` for a literal `|` (color codes use this). Default: PrettyChat's own format. Needs Rewrite this message."])
+    pane:AddChild(newInput)
 
     local previewInput = AceGUI:Create("EditBox")
     previewInput:SetLabel(L["Preview"])
@@ -503,7 +486,6 @@ local function buildStringRow(pane, category, globalName, refreshers)
     resetBtn:SetText(L["Reset message"])
     resetBtn:SetRelativeWidth(RESET_W)
     resetBtn:SetCallback("OnClick", function()
-        H.DropSaveDrafts({ newRow })   -- text typed and not saved goes with the reset
         PrettyChat:ResetString(category, globalName)
     end)
     H.AttachTooltip(resetBtn, L["Reset message"],
@@ -511,7 +493,7 @@ local function buildStringRow(pane, category, globalName, refreshers)
     resetRow:AddChild(resetBtn)
     pane:AddChild(resetRow)
 
-    -- Refresh closure: re-syncs every widget in this block from the DB but New, whose row brings its own.
+    -- Refresh closure: re-syncs every widget in this block from the DB.
     -- Called on category-level changes (Enable toggled, Defaults pressed,
     -- /pc set, /pc reset). Programmatic SetValue/SetText on AceGUI
     -- widgets do NOT re-fire the user callbacks, so this is safe to call
@@ -524,6 +506,8 @@ local function buildStringRow(pane, category, globalName, refreshers)
 
         enable:SetValue(strEnabled)
         enable:SetDisabled(not (addonEnabled and catEnabled))
+        newInput:SetText(((current or ""):gsub("|", "||")))  -- parenthesized: no count
+        newInput:SetDisabled(not (addonEnabled and catEnabled and strEnabled))
 
         local rendered, err = NS.RenderSample(current, globalName)
         previewInput:SetText(rendered or tostring(err))
@@ -585,9 +569,14 @@ local function activeString(ctx, category, catData, sortedNames)
     return key
 end
 
---- The tree's rows, in the order they are offered.
+--- The tree's rows, in the order they are offered: built once per category, because the names and
+--- labels are defaults that never move and the page draws often. The widget only reads them.
+local stringTrees = {}
 local function stringTree(catData, sortedNames)
-    local tree = {}
+    local tree = stringTrees[catData]
+    if tree then return tree end
+    tree = {}
+    stringTrees[catData] = tree
     for i, globalName in ipairs(sortedNames) do
         tree[i] = { value = globalName, text = catData.strings[globalName].label }
     end

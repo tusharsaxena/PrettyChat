@@ -99,9 +99,6 @@ has to follow. `OnInitialize` registers **one** reaction for all three AceDB cal
 `core/PrettyChat.lua`. The fourth, `OnProfileDeleted`, changes nothing that is applied, so its handler
 only writes its log line, `[Set] deleted profile '<name>'`. The reload:
 
-Before any of these it drops the text typed into a settings box and not saved
-(`NS.Helpers.DropSaveDrafts`, `options-ui-§36`): it was typed under the profile that is gone.
-
 1. **Migrations**, `Database.RunMigrations`. The version walk is a no-op here (the stamp is already
    at target); the work is the orphan repair, `Database.PruneOrphans`, on the incoming profile
    (`savedvariables-§1`).

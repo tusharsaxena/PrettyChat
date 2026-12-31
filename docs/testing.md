@@ -45,7 +45,6 @@ tests/
   wow_mock.lua       -- a thin EXTENDER over tests/_kit/mock_base.lua
   mock_menu.lua      -- a fake MenuUtil for the launcher's right-click menu, modeled on LibKa0s's own; checkboxes and action buttons
   panel_fixture.lua  -- the panel helpers test_panel.lua and test_panel_categories.lua both call
-  save_box_bench.lua -- edit boxes that behave as the client's, for test_save_boxes.lua
   skin_surfaces.lua  -- the painted surfaces the kit's skin-switch test flips (Kit.skinSwitch)
   settings_snapshot.lua -- every stored setting path and its default, pinned (test_schema.lua reads it)
   test_<module>.lua  -- one suite per module; each reads _G.PC_TEST

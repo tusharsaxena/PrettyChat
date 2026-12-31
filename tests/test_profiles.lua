@@ -150,25 +150,6 @@ test("Profiles: a copy and a reset redraw the open page too", function()
     t.eq(opens(inst), before + 2, "and so did the reset")
 end)
 
--- red under: no DropSaveDrafts in the profile handler, or one after the settings move: text typed into a
--- settings box and not saved belongs to the profile that is gone (options-ui-§36).
-test("Profiles: a switch, a copy and a reset each drop the boxes' unsaved text, before anything else", function()
-    local inst = ctx.loadAddon()
-    inst.addon.db:SetProfile("Alt")
-    inst.addon.db:SetProfile("Default")
-    local H, D, order = inst.NS.Helpers, inst.NS.Database, {}
-    local drop, migrate = H.DropSaveDrafts, D.RunMigrations
-    H.DropSaveDrafts = function(rows)
-        order[#order + 1] = rows == nil and "drop" or "some"
-        return drop(rows)
-    end
-    D.RunMigrations = function(...) order[#order + 1] = "reload"; return migrate(...) end
-    inst.addon.db:SetProfile("Alt")
-    inst.addon.db:CopyProfile("Default")
-    inst.addon:ResetAll()
-    t.eq(table.concat(order, ","), "drop,reload,drop,reload,drop,reload")
-end)
-
 -- A switch, new profile, copy or reset made with the page's OWN AceDBOptions control fires the
 -- profile event from inside AceConfigDialog's ActivateControl, which reads `user.rootframe` off
 -- the control's userdata after the callback returns. A re-open inside the callback releases that

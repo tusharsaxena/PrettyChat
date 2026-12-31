@@ -175,9 +175,6 @@ Kit.run{
         -- reached the 1000-1500 band's third release (anti-pattern #53). Straight after it,
         -- because it is the same page read one level down.
         "test_panel_categories",
-        -- The same page's New format box as a save box (options-ui-§36), over edit boxes that behave
-        -- as the client's (tests/save_box_bench.lua).
-        "test_save_boxes",
         -- Every settings page and tab opened under a recording geterrorhandler: OptionsFlow minor 4
         -- (LibKa0s v1.130.0) reports a no-subgroup row drawn under the subsection above it (G-39).
         "test_flow_report",

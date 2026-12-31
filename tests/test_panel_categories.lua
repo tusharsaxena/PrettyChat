@@ -597,6 +597,7 @@ test("a cleared New box committed with Enter stores nothing (PC-R-02)", function
     t.eq(Schema.Get(path), "CUSTOM", "the cleared box did not overwrite it")
     t.eq(addon.db.profile.categories.Loot.strings[sortedNames("Loot")[1]], before,
         "db.profile is unchanged")
+    t.eq(lootBlock.new.text, "CUSTOM", "and the refresh snaps the box back to what is stored")
     addon:ResetAll()
 end)
 
@@ -1004,7 +1005,7 @@ test("the editor's controls say what they do, and their tooltip titles match", f
     t.eq((hover(block.orig)), "Original", "Original's tooltip title is its label")
     title, body = hover(block.new)
     t.eq(title, "New", "New's tooltip title is its label")
-    t.eq(body, "Your format for this message. Press Enter or click Save to store it. "
+    t.eq(body, "Your format for this message. Press Enter or click Okay to store it. "
         .. "Type `||` for a literal `|` (color codes use this). "
         .. "Default: PrettyChat's own format. Needs Rewrite this message.",
         "New's body says how to save, gives the default and ends on the tick it needs")

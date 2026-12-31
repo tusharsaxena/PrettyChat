@@ -91,9 +91,6 @@ end
 -- re-arm the combat watcher, re-apply every string and redraw the panel. Returns
 -- ApplyStrings' (applied, restored) counts.
 local function reloadProfile(self)
-    -- Text typed into a settings box and not saved goes before anything else (options-ui-§36): it was
-    -- typed under the profile that is gone, and Reapply's refresh below would keep it on the new one.
-    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
     if NS.Database and NS.Database.RunMigrations then
         NS.Database.RunMigrations(self.db)
     end

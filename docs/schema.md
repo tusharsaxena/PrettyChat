@@ -57,8 +57,8 @@ The line comes before the re-apply (the library's order, its JC-4). A raising re
 A `string_format` write is refused unless its conversion sequence is a **positional prefix** of the
 shipped default's — never longer, never a different class at a position they share.
 `NS.ConversionSequence(fmt)` (`modules/Override.lua`) is the walk both sides read; the refusal names
-the path, both signatures and the Blizzard global, through `NS.Print`, refreshes the panel, and writes
-a `[Set] … refused` trace. The New box keeps the refused text, still not saved (`options-ui-§36`).
+the path, both signatures and the Blizzard global, through `NS.Print`, refreshes the panel so the New
+box snaps back to what is stored, and writes a `[Set] … refused` trace.
 
 The gate is **each format row's `validate`**, not a wrapper in front of `Schema.Set`. The runtime
 runs `validate` on every entry: a panel write, `/pc set`, `/pc reset` through `ApplyDefault`, and
