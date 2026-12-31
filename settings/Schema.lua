@@ -22,6 +22,17 @@ local CATEGORY_ORDER = {
 }
 Schema.CATEGORY_ORDER = CATEGORY_ORDER
 
+-- The name a category wears ON SCREEN, where it is not its key (settings review 2026-12-30, D-4). "Misc"
+-- is a catch-all tab name options-ui-§31 rules out, so its tab and its Enable switch read Discoveries.
+-- The key stays the path segment and the word `/pc` takes (`/pc set Misc.enabled`, `/pc test category
+-- Misc`), so nothing saved moves; the tab's tooltip gives the command's word.
+local CATEGORY_LABELS = { Misc = NS.L["Discoveries"] }
+
+--- What the panel calls `category`. A command, a path or a debug line uses the key itself.
+function Schema.CategoryLabel(category)
+    return CATEGORY_LABELS[category] or category
+end
+
 -- The page key every message-category row declares, and the name settings/Panel.lua
 -- registers that page under. Not a category: it is deliberately absent from
 -- CATEGORY_ORDER, whose entries are schema path segments
@@ -413,6 +424,7 @@ end
 -- true. The group IS the category, which is the tab it is drawn under.
 local function buildCategoryRow(category)
     local default = (NS.Defaults[category] and NS.Defaults[category].enabled) and true or false
+    local shown = Schema.CategoryLabel(category)
     addRow({
         path     = category .. ".enabled",
         category = category,
@@ -425,13 +437,13 @@ local function buildCategoryRow(category)
         -- that puts the category first cannot express it. The category NAME
         -- interpolated here is still English — see the `localization-§1` row in
         -- docs/ARCHITECTURE.md's deviations register.
-        label    = NS.L["Enable %s"]:format(category),
+        label    = NS.L["Enable %s"]:format(shown),
         -- Two placeholders, both the category (item 020, PRC-L07: one word, "rewrite").
         -- It ends on the master switch it needs and where that lives, because the
         -- switch is on another page (options-ui-§21, Dependent rows; settings rework
         -- 2026-12-09, P4).
         tooltip  = NS.L["Rewrite %s messages. While it is off, every %s message uses Blizzard's original wording, whatever the switches below say. Default: on. Needs Enable PrettyChat (General > Master controls)."]
-            :format(category, category),
+            :format(shown, shown),
         -- Gray with the addon, as the editor under it is (options-ui-§32; settings review 2026-12-30,
         -- D-3). The stored switch, never the latch, as New's own disabledIf reads it. The write seam
         -- does not look at it, so `/pc set` still turns a category on or off while the addon is off.

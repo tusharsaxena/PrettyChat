@@ -108,8 +108,9 @@ assert(ctx and ctx.__tabLayout, "the first open built the Categories page")
 -- A click on each tab, reached from the one before it: the strip's onSelect rebuilds the page. The
 -- button list is re-read every click, because the rebuild draws a new strip.
 local function clickTab(key)
+    local shown = NS.Schema.CategoryLabel(key)
     for _, b in ipairs(ctx.__tabLayout.buttons) do
-        if b.text == key then b:FireScript("OnClick"); return end
+        if b.text == shown then b:FireScript("OnClick"); return end
     end
     error("no tab " .. key)
 end

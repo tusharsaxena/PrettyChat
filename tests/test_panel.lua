@@ -71,7 +71,7 @@ test("the strip carries one tab per message category, in CATEGORY_ORDER", functi
     categoriesPanel:Show()
     local expected = {}
     for _, category in ipairs(Schema.CATEGORY_ORDER) do
-        if category ~= "General" then expected[#expected + 1] = category end
+        if category ~= "General" then expected[#expected + 1] = Schema.CategoryLabel(category) end
     end
     t.eq(table.concat(tabNames("Categories"), ","), table.concat(expected, ","),
         "the strip order IS the order /pc list and /pc test print")
@@ -250,7 +250,7 @@ test("both pages' strips read in their pinned order, by name", function()
     t.eq(table.concat(tabNames("General"), ","), "Master controls,Window,Skin",
         "General: Master controls, the Window tab, then the Skin tab")
     t.eq(table.concat(tabNames("Categories"), ","),
-        "Loot,Currency,Money,Reputation,Experience,Honor,Tradeskill,Misc",
+        "Loot,Currency,Money,Reputation,Experience,Honor,Tradeskill,Discoveries",
         "Categories: the eight message families, in the order docs/settings-panel.md lists them")
 end)
 

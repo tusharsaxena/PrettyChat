@@ -632,7 +632,7 @@ Total.
 - the parent page shows the TOC tagline
 - a composed row's tooltip says its default once
 
-### test_panel_categories.lua (47)
+### test_panel_categories.lua (48)
 
 - a category tab builds a toggle, a secondary strip, and ONE string block
 - the category Enable stays ABOVE the tree
@@ -678,6 +678,7 @@ Total.
 - the category toggle's tooltip says what off means
 - a category's Enable grays with the addon, and /pc set still writes it
 - every category tab carries a tooltip naming what it covers
+- the Misc category reads Discoveries on the page, and commands keep Misc
 - clicking a tab swaps the body and drops the tab it left
 - a string select redraws only the editor pane, keeping the strip, the Enable row and the list
 - the Categories first open, a tab click and a string select each write a [TIMING] line
@@ -1010,7 +1011,7 @@ Total.
 | test_disabled.lua | 19 |
 | test_diagnostics.lua | 18 |
 | test_panel.lua | 34 |
-| test_panel_categories.lua | 47 |
+| test_panel_categories.lua | 48 |
 | test_save_boxes.lua | 12 |
 | test_flow_report.lua | 2 |
 | test_debug_coverage.lua | 23 |
@@ -1035,4 +1036,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **809** |
+| **Total** | **810** |

@@ -226,9 +226,10 @@ Find the cause before changing anything; a fix that only makes the check pass is
   strip; a tab named `General`; Test messages or Reset missing; the button reading a bare **Test**; Test messages and Reset on separate rows; the Skin tab
   missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab; by FF-2, 2026-12-15: the Window tab.) Result: pass (owner-marked 2026-12-16)
 - **PANEL-8. The Categories tab strip.** Open Categories → eight tabs in the order Loot, Currency,
-  Money, Reputation, Experience, Honor, Tradeskill, Misc (the order `/pc list` and `/pc test` print).
+  Money, Reputation, Experience, Honor, Tradeskill, Discoveries (the order `/pc list` and `/pc test` print,
+  where the last one is Misc).
   The selected tab reads as attached to the page and does not highlight on hover; the others do. Click
-  Currency, Misc, Currency → the body swaps to that category's Enable row, string list and editor, with
+  Currency, Discoveries, Currency → the body swaps to that category's Enable row, string list and editor, with
   no flicker of the previous tab's rows. Narrow the Settings window until the strip wraps → two flush
   rows, and the first control sits below the whole strip. **Fail:** every tab on its own row, or a
   second copy of a category's controls under the first. Result: pass (owner-marked 2026-10-10)
@@ -322,8 +323,8 @@ Find the cause before changing anything; a fix that only makes the check pass is
   global-name order, or a setting lost or reset by the update. Result: pass (owner, 2026-10-24)
 - **PANEL-24. The Categories page's words (item 020).** Categories → hover each of the eight tabs → each
   shows its name and one sentence of what it covers (Loot points at Tradeskill for crafted items,
-  Currency at Loot for refunds, Experience at Misc, Tradeskill opens "Professions:"); the tab labels
-  are still Loot, Currency, Money, Reputation, Experience, Honor, Tradeskill, Misc. Hover *Enable Loot*
+  Currency at Loot for refunds, Experience at Discoveries, Tradeskill opens "Professions:"); the tab labels
+  are Loot, Currency, Money, Reputation, Experience, Honor, Tradeskill, Discoveries. Hover *Enable Loot*
   → "Rewrite Loot messages. While it is off, every Loot message uses Blizzard's original wording, whatever the
   switches below say. Default: on." and the row it needs. Pick Experience ▸ *XP Gain (No Source, Group)*, whose global
   `COMBATLOG_XPGAIN_FIRSTPERSON_UNNAMED_GROUP` is the longest → *Rewrite this message* and the gray
@@ -361,7 +362,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   a grayed unselected tab, never looking unselected), the same string stays selected in the list, and no tab
   moves or rewraps. Check it again → the tab is plain. With the page open, `/pc set Honor.enabled false` →
   Honor's tab grays without a click; `/pc reset Honor` → plain again. Open General (Categories hidden),
-  `/pc set Misc.enabled false`, then open Categories → Misc is gray on first sight. Switch to a skin other
+  `/pc set Misc.enabled false`, then open Categories → Discoveries (the Misc category) is gray on first sight. Switch to a skin other
   than Ka0s Default and back: the grayed tab stays gray under each. Editing a format or toggling **Rewrite
   this message** redraws nothing (the list's scroll stays put). **Fail:** a tab that stays plain until a tab
   click or `/reload`, a selected disabled tab that looks unselected, tabs shifting width, or a Lua error. Result: pass (owner-marked 2026-12-16)
@@ -460,6 +461,15 @@ Find the cause before changing anything; a fix that only makes the check pass is
   it back to `true`. Turn **Enable PrettyChat** on → the box is live again. With the addon on and only *Enable Loot* off,
   the box stays live. **Fail:** a gray box while the addon is on, a live one while it is off, a tooltip too long
   to read, or a Lua error. Result:
+- **PANEL-40. The Misc tab reads Discoveries (settings review 2026-12-30, D-4).** Both clients. Before you
+  update, untick **Enable Misc** and give *Zone Explored* a format of your own. After: Categories → the last
+  tab reads **Discoveries**, on one line, with that switch still off, now **Enable Discoveries**, and your
+  format still there. Hover the tab → its text ends "In commands this category is called Misc."; hover
+  **Experience** → "... are under Discoveries."; hover **Rewrite this message** on the last tab → "Needs Enable
+  Discoveries.". Click **Test this category** there → the console's header reads *Category: Misc*, and the line
+  under it says *Enable Discoveries* is off. `/pc set Misc.enabled true` → the box ticks and the tab is no longer gray.
+  `/pc list misc` and `/pc test category Misc` still work. **Fail:** *Misc* on the tab or its switch, a setting
+  lost by the rename, or a Lua error. Result:
 
 ## PROFILE
 
@@ -619,16 +629,16 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Categories ▸ Tradeskill lists the old eight and then *Skill Up*, *Skill Up (Alternate)*, *Skill Gained*,
   *Recipe Learned*, *Recipe Discovered*; hovering the Tradeskill tab names skill-ups and recipes. **Fail:**
   the stock sentence with every Tradeskill switch on, a raw placeholder, or a Lua error. Result: pass (owner-marked 2026-12-16)
-- **OVR-12. Exploration, learning and collection lines on Misc (PC-23, issue #23).** Discover a new
+- **OVR-12. Exploration, learning and collection lines on Discoveries (PC-23, issue #23).** Discover a new
   subzone that gives no XP (or at max level) → `Discovery | <zone>`; learn a spell, ability or passive from
   a trainer or a level-up → `Learned | Spell | + …` (or *Ability*, *Passive*), one line per spell, never
   wrapped. On Retail, add a mount, pet, toy, heirloom or appearance to your collection → `Collection |
   Mount | + …` (or *Pet*, *Toy*, *Heirloom*, *Appearance*); loot or vendor-learn a stack of appearances at
   once → one rewritten line each, each on one line. The Campsite (warband scene) line is Retail-only content:
   check it only if you unlock one. On Forever, the heirloom, toy, appearance and campsite keys exist in the
-  client's strings but those systems may never fire them; that is not a failure. Categories ▸ Misc lists
+  client's strings but those systems may never fire them; that is not a failure. Categories ▸ Discoveries lists
   *Quest Reward XP*, *Zone Explored XP*, *Zone Explored*, the three *Learned* rows and the six *Collected*
-  rows; hovering the Misc tab names them. **Fail:** a stock sentence with Misc on, a raw placeholder, a
+  rows; hovering the tab names them. **Fail:** a stock sentence with *Enable Discoveries* on, a raw placeholder, a
   line that wraps where the stock one did not, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## TEST
@@ -1769,7 +1779,7 @@ Owed from the save box run (SB-PC-01 and SB-PC-02, Ka0sAddonsCommonTasks `docs/2
 
 Owed from the fixes of the 2026-12-31 audit (`docs/audits/2026-12-31/`, PC-117): SKIN-36, new, on both clients.
 
-Owed from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`): PANEL-38 and PANEL-39, new, on both clients.
+Owed from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`): PANEL-38, PANEL-39 and PANEL-40, new, on both clients.
 
 ## Release load check
 

@@ -4,7 +4,7 @@ What's in scope, what's out, and the resolved decisions that shaped the contract
 
 ## In scope
 
-- **GlobalString overrides** for system chat lines — loot, currency, money, reputation, experience, honor, tradeskill, and a small Misc bucket. Format strings come from `defaults/Defaults.lua`; per-string user overrides live in SavedVariables.
+- **GlobalString overrides** for system chat lines — loot, currency, money, reputation, experience, honor, tradeskill, and a small Misc bucket (shown as *Discoveries* on the panel). Format strings come from `defaults/Defaults.lua`; per-string user overrides live in SavedVariables.
 - **Three enable layers** — addon-wide master toggle → per-category toggle → per-string toggle. Disabled strings revert to the captured Blizzard original at runtime.
 - **Settings panel** integrated into Blizzard's AddOns settings via canvas-layout subcategories: a virtual `General` sub-page for the master switch / Test / Reset all controls and the Window and Skin tabs, and a `Categories` sub-page carrying one tab per message category.
 - **Schema-driven slash CLI** (`/pc list / get / set / reset / resetall / profile / test / debug`) sharing one write path with the panel. Every panel-shaped operation is reachable from chat by dot path.

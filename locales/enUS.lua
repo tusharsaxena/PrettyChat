@@ -62,10 +62,10 @@ local enUS = {
     "Currency gained and lost. Currency refunds are under Loot.",
     "Gold looted, split, refunded or rewarded.",
     "Faction standing going up and down.",
-    "XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Misc.",
+    "XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Discoveries.",
     "Honor you earn.",
     "Professions: crafting (yours and others'), opening locks, skill-ups, and recipes learned or discovered.",
-    "Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites).",
+    "Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites). In commands this category is called Misc.",
     -- The page's Defaults tooltip. The button resets every tab (options-ui-§13), and the
     -- tooltip lists what that is: the switches and ticks as well as the formats (settings
     -- rework 2026-12-09, P3).
@@ -86,6 +86,8 @@ local enUS = {
     -- three again since the settings rework of 2026-12-09 (P4): the per-string tick's
     -- tooltip names the category switch it needs, `Needs Enable %s.`
     "Enable %s",
+    -- The Misc category's name on the page; the commands and the saved settings keep Misc.
+    "Discoveries",
     -- Each dependent row's tooltip ends on the row it needs, with a location when that
     -- row is on another page (options-ui-§21, Dependent rows; settings rework 2026-12-09, P4).
     "Rewrite %s messages. While it is off, every %s message uses Blizzard's original wording, whatever the switches below say. Default: on. Needs Enable PrettyChat (General > Master controls).",

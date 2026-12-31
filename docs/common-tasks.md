@@ -42,7 +42,7 @@ Categories are top-level keys in `NS.Defaults`. Adding one requires:
    }
    ```
 3. (Optional) Add a category-color line to the [color palette](./settings-panel.md#color-palette) section of `docs/settings-panel.md` if you're introducing a new label color.
-4. `/reload`. The category appears as a new **tab** on the Categories page — `settings/Panel.lua` derives its `TAB_ORDER` from `CATEGORY_ORDER`, so there is no second list to add it to — the schema picks up its rows, and `/pc list YourCategory` works. Update the page/tab partition case in `tests/test_schema.lua` with the new tab and its row count, and the page table in `docs/settings-panel.md`.
+4. `/reload`. The category appears as a new **tab** on the Categories page, labeled with its key unless `settings/Schema.lua`'s `CATEGORY_LABELS` gives it another name (Misc reads *Discoveries*) — `settings/Panel.lua` derives its `TAB_ORDER` from `CATEGORY_ORDER`, so there is no second list to add it to — the schema picks up its rows, and `/pc list YourCategory` works. Update the page/tab partition case in `tests/test_schema.lua` with the new tab and its row count, and the page table in `docs/settings-panel.md`.
 
 No `settings/Panel.lua` edits — `buildCategoryBody` is generic and iterates whatever's in `NS.Defaults[category].strings`.
 

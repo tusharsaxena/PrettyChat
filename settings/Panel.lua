@@ -447,7 +447,8 @@ local function buildStringRow(pane, category, globalName, refreshers)
     -- switch above it, and New needs the tick (options-ui-§21, Dependent rows). The
     -- category name is interpolated like `Enable %s` (the localization-§1 register row).
     H.AttachTooltip(enable, L["Rewrite this message"],
-        L["Show this message in the format below. While it is off, Blizzard's original wording is used. Default: on. Needs Enable %s."]:format(category))
+        L["Show this message in the format below. While it is off, Blizzard's original wording is used. Default: on. Needs Enable %s."]
+            :format(Schema.CategoryLabel(category)))
     row1:AddChild(enable)
 
     -- The Blizzard GLOBALNAME, beside the tick rather than under it. It is what
@@ -668,6 +669,7 @@ end
 
 local function buildCategoryBody(ctx, scroll, category, catData)
     local refreshers = {}
+    local shown = Schema.CategoryLabel(category)
 
     -- One Flow line: the category toggle at half width, and "Test this category" in
     -- the right half at BUTTON_PAIR_REL (PC-22, options-ui-§6). The toggle still
@@ -692,7 +694,7 @@ local function buildCategoryBody(ctx, scroll, category, catData)
     end)
     H.AttachTooltip(testBtn, L["Test this category"],
         L["Write a sample of every %s message to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its messages as inactive."]
-            :format(category, category, category))
+            :format(shown, category, shown))
     enableRow:AddChild(testBtn)
     scroll:AddChild(enableRow)
     -- This file acquired the row and the button from AceGUI itself, past the Options
@@ -878,7 +880,7 @@ local categoriesCtx
 -- is a page rather than a message category. Derived rather than restated, so
 -- the strip, `/pc list` and `/pc test` cannot disagree about what comes first —
 -- Loot leads because it is what a player opens this page to change, and Misc
--- trails because it is the drawer.
+-- (Discoveries on screen) trails because it is the drawer.
 local TAB_ORDER = {}
 for _, category in ipairs(CATEGORY_ORDER) do
     if category ~= "General" and NS.Defaults[category] then
@@ -887,18 +889,19 @@ for _, category in ipairs(CATEGORY_ORDER) do
 end
 
 -- What each tab covers, and where its look-alikes went, on hover (item 020, PRC-L09).
--- The labels stay the raw category keys: they are the schema path segments `/pc set`,
--- `/pc list` and `/pc test category` take (the localization-§1 row in
--- docs/ARCHITECTURE.md), so a tooltip is how "Professions" reaches the player.
+-- The labels are the category keys, the schema path segments `/pc set`, `/pc list` and
+-- `/pc test category` take (the localization-§1 row in docs/ARCHITECTURE.md), so a tooltip is
+-- how "Professions" reaches the player. Misc alone reads Discoveries (Schema.CategoryLabel),
+-- and its tooltip gives the word the commands take.
 local TAB_TOOLTIPS = {
     Loot       = L["Item pickups, your own and group loot, bonus rolls, refunds. Crafted items are under Tradeskill."],
     Currency   = L["Currency gained and lost. Currency refunds are under Loot."],
     Money      = L["Gold looted, split, refunded or rewarded."],
     Reputation = L["Faction standing going up and down."],
-    Experience = L["XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Misc."],
+    Experience = L["XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Discoveries."],
     Honor      = L["Honor you earn."],
     Tradeskill = L["Professions: crafting (yours and others'), opening locks, skill-ups, and recipes learned or discovered."],
-    Misc       = L["Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites)."],
+    Misc       = L["Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites). In commands this category is called Misc."],
 }
 
 -- The visible tab, healed against a category that no longer exists — the same
@@ -973,11 +976,11 @@ function buildCategoriesBody(ctx)
     -- states read at a glance. The library's `muted` (OptionsTabs minor 19), not a color escape
     -- in the label: the dim is applied after the label is measured, so the strip's widths and
     -- wrap never move, and a selected muted tab keeps the selected font rather than reading as
-    -- unselected. The label stays the raw category key. The strip is drawn once per render, so a
+    -- unselected. The label stays plain text. The strip is drawn once per render, so a
     -- <Cat>.enabled write redraws the page through NS.Config.RefreshCategoriesPage below.
     local tabs = {}
     for i, name in ipairs(TAB_ORDER) do
-        tabs[i] = { key = name, label = name, tooltip = TAB_TOOLTIPS[name],
+        tabs[i] = { key = name, label = Schema.CategoryLabel(name), tooltip = TAB_TOOLTIPS[name],
                     muted = not PrettyChat:IsCategoryEnabled(name) }
     end
     ctx.__pcMuted = mutedState()

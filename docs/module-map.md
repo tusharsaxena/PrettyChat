@@ -147,6 +147,7 @@ See [schema.md](./schema.md) for the row kinds, the single write path, and the a
 
 ```lua
 NS.Schema.RowsByCategory(category)             -- filtered subset for one category
+NS.Schema.CategoryLabel(category)              -- the name the panel shows for a category: Discoveries for Misc, else the key itself
 NS.Schema.FindByPath(path)                     -- indexed lookup by dot path (the runtime's FindRow)
 NS.Schema.Get(path)                            -- read through the row's get() closure
 NS.Schema.Set(path, value)                     -- conversion-signature gate → DB write (row's set closure) → ApplyStrings → NotifyPanelChange

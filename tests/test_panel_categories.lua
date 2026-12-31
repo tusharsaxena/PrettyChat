@@ -912,7 +912,7 @@ test("PC-21: every tab is plain while every category is on", function()
     for name, tab in pairs(last()) do
         n = n + 1
         t.eq(tab.muted, false, name .. " is not muted")
-        t.eq(tab.label, name, name .. " keeps its raw label, no color escape")
+        t.eq(tab.label, name == "Misc" and "Discoveries" or name, name .. " keeps its plain label, no color escape")
     end
     t.eq(n, 8, "all eight tabs")
 end)
@@ -1058,20 +1058,56 @@ test("every category tab carries a tooltip naming what it covers", function()
         Money = "Gold looted, split, refunded or rewarded.",
         Reputation = "Faction standing going up and down.",
         Experience = "XP from kills and quests, by rest state, solo, group or raid. Quest-reward and "
-            .. "exploration XP lines are under Misc.",
+            .. "exploration XP lines are under Discoveries.",
         Honor = "Honor you earn.",
         Tradeskill = "Professions: crafting (yours and others'), opening locks, skill-ups, and recipes "
             .. "learned or discovered.",
-        Misc = "Quest-reward XP, zones explored, spells and abilities learned, and collection adds "
-            .. "(mounts, pets, toys, heirlooms, appearances, campsites).",
+        Discoveries = "Quest-reward XP, zones explored, spells and abilities learned, and collection adds "
+            .. "(mounts, pets, toys, heirlooms, appearances, campsites). In commands this category is called Misc.",
     }
     local n = 0
     for _, b in ipairs(tabButtons("Categories")) do
         n = n + 1
-        t.truthy(want[b.text], "tab " .. tostring(b.text) .. " keeps its raw category label")
+        t.truthy(want[b.text], "tab " .. tostring(b.text) .. " is a label the page is meant to show")
         t.eq(b.__ka0sTabTip, want[b.text], tostring(b.text) .. "'s tooltip")
     end
     t.eq(n, 8, "all eight tabs")
+end)
+
+-- The Misc category reads Discoveries on screen and stays Misc in the commands and the saved
+-- settings (settings review 2026-12-30, D-4; options-ui-§31 rules out a catch-all tab name).
+-- red under: the raw key drawn as the label, or a path that moved with the name.
+test("the Misc category reads Discoveries on the page, and commands keep Misc", function()
+    t.eq(Schema.CategoryLabel("Misc"), "Discoveries", "the one category with a name of its own")
+    t.eq(Schema.CategoryLabel("Loot"), "Loot", "every other category shows its key")
+    local row = Schema.FindByPath("Misc.enabled")
+    t.eq(row.label, "Enable Discoveries", "the switch reads the same name, at the same path")
+    t.truthy(row.tooltip:find("Rewrite Discoveries messages", 1, true), "and so does its tooltip")
+
+    local g = gatePage()
+    local pc = g.NS.Helpers.__panelFor("Categories")
+    for _, b in ipairs(pc.__tabLayout.buttons) do
+        if b.text == "Discoveries" then b:FireScript("OnClick") end
+    end
+    t.eq(pc.activeTab, "Misc", "the tab's key is still Misc")
+    local line = enableLine(pc.scroll)
+    t.eq(line.toggle.labelText, "Enable Discoveries", "the switch on the tab")
+    local tip = g.env.GameTooltip
+    tip.lines = nil
+    line.test:Fire("OnEnter")
+    t.eq((tip.lines or {})[1], "Write a sample of every Discoveries message to the debug console. "
+        .. "`/pc test category Misc` writes the same report there. With Enable Discoveries off, the report marks "
+        .. "its messages as inactive.", "Test names the tab, and the command by the word it takes")
+    tip.lines = nil
+    paneParts(stringTreeOf(pc.scroll)).enable:Fire("OnEnter")
+    t.truthy(((tip.lines or {})[1] or ""):find("Needs Enable Discoveries.", 1, true), "the tick names its switch")
+
+    g.NS.Schema.Set("Misc.enabled", false)
+    local out = {}
+    g.addon:Test({ kind = "category", value = "Misc" }, function(text) out[#out + 1] = text end)
+    local report = table.concat(out, "\n")
+    t.truthy(report:find("Category: Misc", 1, true), "the report's header is the command's word")
+    t.truthy(report:find("(Enable Discoveries is off", 1, true), "and its note names the switch on the page")
 end)
 
 test("clicking a tab swaps the body and drops the tab it left", function()
