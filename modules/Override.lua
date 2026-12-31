@@ -328,8 +328,8 @@ end
 -- core/LifecycleSetup.lua hands the latch the gated sink, and it writes one line per
 -- edge naming the hold and the resulting set before either arm runs. A line here too
 -- would be the same edge twice in the console. The counts of strings stay out of it
--- on purpose: inside a settings write they belong to that write's own [Set] line
--- (Batch above).
+-- on purpose: they are the settings write's own [Apply] line, or the profile
+-- switch's [Profile] one, written once that act is over (TraceApply below).
 function PrettyChat.StandDown()
     -- The one timer this addon arms, the skin notice's combat retry, goes first: a retry that
     -- fired on a disabled addon would record the notice in db.global.skinNotice (PCS-1).
