@@ -619,6 +619,14 @@ test("the Preview box renders the live format with sample arguments", function()
     selectEntry("Categories", index)
     local block   = paneParts(stringSplit(pageCtx.scroll).pane)
     local preview = block.preview
+
+    -- red under: a Preview that follows the text being typed. It shows the stored format until Enter
+    -- or Okay, as the README says (TS-1 of docs/test-sim/2026-12-31-2/).
+    local storedSample = preview.text
+    block.new:SetText("You got %s x%d")
+    block.new:Fire("OnTextChanged", "You got %s x%d")
+    t.eq(preview.text, storedSample, "text not yet stored leaves the Preview alone")
+
     block.new:Fire("OnEnterPressed", "You got %s x%d")
     t.eq(preview.text, NS.RenderSample("You got %s x%d"), "preview matches the shared renderer")
     t.eq(preview.text, "You got |cff1eff00Sample|r x42", "with the documented placeholder values")
