@@ -70,7 +70,7 @@ Which checks to run. Every row after the first also runs the routine row's four 
 | `core/DebugLogSetup.lua`, `media/`, or panel chrome (fonts, textures, borders) | DEGRADED, DIAG-9 – 21, PANEL-1 – 9, PANEL-14, RESET-3 – 7, RESET-10, COMBAT-1 – 2, INSTALL-2, OVR-8 |
 | `core/LauncherSetup.lua`, the minimap row, `media/logos/` or the TOC's `## IconTexture` | LAUNCH, STATE, COMBAT-3 |
 | The Profiles page or `/pc profile` | PROFILE, LAUNCH-6, SKIN-9 |
-| `core/SkinSetup.lua`, a `skin.*` row, the Skin tab or picker wiring, a skin token at a call site, or `NS.SkinPaintAceTree` in `settings/Panel.lua` / `settings/Profiles.lua` | SKIN, PANEL-7, SLASH-3, DIAG-16 – 18, STATE-7 – 8 |
+| `core/SkinSetup.lua`, a `skin.*` row, the Skin tab or picker wiring, a skin token at a call site, or `NS.SkinPaintAceTree` in `settings/Panel.lua` / `settings/Profiles.lua` | SKIN, PANEL-7, SLASH-3, DIAG-16 – 18, STATE-7 – 9 |
 | A re-vendor of `libs/LibKa0s/`, or a `core/*Setup.lua` seam file | DEGRADED, DIAG-16 – 21, PANEL-1 – 9, PANEL-14, RESET-3 – 7, RESET-10, COMBAT-1 – 2, INSTALL-2 |
 | `ApplyStrings`, the combat watcher or `General.visibility`, or a sibling addon that parses loot or currency chat | OVR-4 – 6, OVR-9, STATE-5 – 6 |
 | Before a tag, or after a client patch | Everything; after a patch also regenerate `GlobalStrings/` per [global-strings.md](./global-strings.md#regenerating-chunks-after-a-wow-patch) |
