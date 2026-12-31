@@ -26,7 +26,7 @@ works.
 | TEST-1 – 18 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, a name or a sum of money previewed in the format's color, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain, the report and the eye's sample filling a step a frame, a fill stopped by the stand-down, Copy and a report while the sample fills, the General visibility line |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
-| DIAG-1 – 34 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade, the diagnostics report queued behind a filling Test report |
+| DIAG-1 – 38 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade, the diagnostics report queued behind a filling Test report, what a change did to the messages and why, profiles in the log, the login's lines held until logging is on, what an overwritten message holds and the page times |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
 | RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135, RV-137, RV-138 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged; v1.137.0: a clean load, the settings pages and the console's reports unchanged; v1.138.0: a clean load, window titles unclipped, settings pages' first visits and the library's 0.08 icon crop |
 | SKIN-1 – 36 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels, the first-run picker's wait after login |
@@ -65,7 +65,7 @@ Which checks to run. Every row after the first also runs the routine row's four 
 | `OnEnable`, `ApplyStrings` or `settings/Schema.lua` | INSTALL, STATE, OVR, SLASH-1 |
 | `settings/Panel.lua` | PANEL, RESET, DIAG-9 – 18, INSTALL-6, INSTALL-8, LAUNCH-6, OVR-8 |
 | The slash surface in `settings/Slash.lua` | SLASH, STATE-3 – 4, PANEL-19 – 21, INSTALL-6, RESET-5, RESET-10, COMBAT-1, COMBAT-4, DIAG-1 – 8 |
-| `modules/Diagnostics.lua`, the `diagnostics` row or the `debug` word | DIAG-1 – 8, DIAG-11 – 15, COMBAT-4 |
+| `modules/Diagnostics.lua`, the `diagnostics` row, the `debug` word or a trace line | DIAG-1 – 8, DIAG-11 – 15, DIAG-35 – 38, COMBAT-4 |
 | A reset path (`ResetString` / `ResetCategoriesPage` / `ResetAll`) or a Reset / Defaults button | RESET |
 | `core/DebugLogSetup.lua`, `media/`, or panel chrome (fonts, textures, borders) | DEGRADED, DIAG-9 – 21, PANEL-1 – 9, PANEL-14, RESET-3 – 7, RESET-10, COMBAT-1 – 2, INSTALL-2, OVR-8 |
 | `core/LauncherSetup.lua`, the minimap row, `media/logos/` or the TOC's `## IconTexture` | LAUNCH, STATE, COMBAT-3 |
@@ -1058,6 +1058,26 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   *Clear* and run `/pc diagnostics` alone → chat reads `Diagnostic report written to the debug console: N lines`, as
   before. **Fail:** the two reports interleave, either is cut short, the chat line is wrong, or a Lua error.
   Result: owner reported pass (2026-12-25)
+- **DIAG-35. The log says what a change did, and why it did nothing (debug coverage 2026-12-30, DC-3).** Both
+  clients. `/pc debug on`, then `/pc debug`. On Categories → Money untick **Enable Money** → under its `[Set]` line,
+  one `[Apply] applied N restored M (off: Money)`. Edit a Money message's format → its `[Set]` line and no second `[Apply]`.
+  On General set **General visibility** to *Never* → `[Apply] applied 0 restored N (visibility 'never')`. `/pc disable`
+  → `... (stood down)`; `/pc enable`. Set visibility to *Only in combat*, press **Clear** and fight for a minute → one
+  `[Visibility]` line as the fight starts and one as it ends, and nothing in between. Put everything back. **Fail:** a
+  line for each edit, a wrong or missing reason, lines during the fight, or a Lua error. Result:
+- **DIAG-36. Profiles in the log (DC-5, DC-6).** Both clients. `/pc debug on`. On the Profiles page make a profile
+  *Alt* → `[Profile] switched to 'Alt' → applied N restored M`; switch back → the same with the old name. Delete *Alt* →
+  `[Set] deleted profile 'Alt'`, once. **Fail:** a line without the name, no line for the deletion, or a Lua error.
+  Result:
+- **DIAG-37. The login's lines wait for logging (DC-4, DC-9).** Both clients. On a new profile, `/reload` with its skin
+  picker left open and wait until it shows. `/pc debug on` → after the `[Init]` line, one `[Skin] picker shown (first
+  run)`. `/pc debug off`, then `on` → it does not come again. Close the picker, `/reload` and `/pc debug on` → no `[Skin]`
+  line and no `[Migrate]` line. **Fail:** the line missing or repeated, or a `[Migrate]` line on data that is already
+  current. Result:
+- **DIAG-38. What an overwritten message holds, and the page times (DC-7, DC-8).** Both clients. Open Categories and
+  click three tabs. `/run LOOT_ITEM_SELF = "Other: %s"`, then `/pc diagnostics` → `mismatching globals: LOOT_ITEM_SELF
+  holds "Other: %s"`, and one `[TIMING] categories:<tab>` line for each tab opened, with real times. `/reload`.
+  **Fail:** the name without the text, no `[TIMING]` lines, or a Lua error. Result:
 
 ## DEGRADED
 
@@ -1780,6 +1800,8 @@ Owed from the save box run (SB-PC-01 and SB-PC-02, Ka0sAddonsCommonTasks `docs/2
 Owed from the fixes of the 2026-12-31 audit (`docs/audits/2026-12-31/`, PC-117): SKIN-36, new, on both clients.
 
 Owed from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`): PANEL-38, PANEL-39 and PANEL-40, new, on both clients.
+
+Owed from the debug coverage fixes of 2026-12-31 (`docs/debug-coverage/2026-12-30/`): DIAG-35 to DIAG-38, new, on both clients.
 
 ## Release load check
 

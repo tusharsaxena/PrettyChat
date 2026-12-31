@@ -8,7 +8,8 @@ Moved here from `performance.md` so that page fits one screen (`documentation-§
 verbatim. The result block below was last re-taken on 2026-12-31, on the LibKa0s v1.151.1 tree, by running the
 command after the fixes of that day's audit (PC-104): forty-nine lines, the two new ones in the save box
 tests' helper, `tests/save_box_bench.lua`, the rest unchanged but for moved line numbers; and once more that day, after
-the settings review's changes, which moved only `settings/Panel.lua`'s three lines. Before that it was
+the settings review's changes, which moved only `settings/Panel.lua`'s three lines; and a third time, after the
+debug coverage fixes (DC-1 to DC-9), which moved line numbers and nothing else. Before that it was
 re-taken on 2026-12-30, on the LibKa0s v1.150.0 tree, in the pre-release docs sync: forty-seven lines, with
 only `settings/Panel.lua`'s three moved. Before that it was re-taken on 2026-12-20, on the LibKa0s v1.137.0 tree, by running
 the command, in PL-R-PrettyChat's docs commit (the perf, loads and windows run): the same forty-seven lines,
@@ -61,8 +62,8 @@ core/LifecycleSetup.lua:42:-- nothing else — this addon arms no AceTimer, no C
 core/SkinSetup.lua:392:-- hand-roll (PCS-1's C_Timer.NewTimer). A stand-down must leave nothing armed (slash-commands-§7):
 modules/Override.lua:166:-- Registration goes through LibKa0s-Core's SafeRegisterEvents (bound as
 modules/Override.lua:167:-- NS.Util.SafeRegisterEvents by core/CoreSetup.lua): the C_EventUtils.IsEventValid
-modules/Override.lua:240:        combatWatcher:SetScript("OnEvent", onCombatEdge)
-modules/Override.lua:252:    traceWatch(true, NS.Util.SafeRegisterEvents(combatWatcher, WATCH_EVENTS, nil, NS.RejectedEvents))
+modules/Override.lua:241:        combatWatcher:SetScript("OnEvent", onCombatEdge)
+modules/Override.lua:253:    traceWatch(true, NS.Util.SafeRegisterEvents(combatWatcher, WATCH_EVENTS, nil, NS.RejectedEvents))
 settings/Panel.lua:827:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
 settings/Panel.lua:830:    if C_Timer and C_Timer.After then
 settings/Panel.lua:831:        C_Timer.After(0, function() fitTree(ctx) end)

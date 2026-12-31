@@ -182,6 +182,7 @@ local function onCombatEdge(_, event)
     NS.Debug("Visibility", "combat %s (%s) \226\134\146 applied %d restored %d",
         event == "PLAYER_REGEN_DISABLED" and "entered" or "left",
         PrettyChat:GetVisibility(), applied, restored)
+    PrettyChat.ForgetApply()
 end
 
 -- The registration state, CHANGE-GATED (debug-logging-§9, quiet steady state):
@@ -418,6 +419,44 @@ function PrettyChat:ApplyStrings()
     return applied, restored
 end
 
+-- WHAT THE LAST PASS DID, AND WHY SOME MESSAGES ARE NOT REWRITTEN (debug-logging-§8, DC-3 of
+-- docs/debug-coverage/2026-12-30/): `[Apply] applied 86 restored 8 (off: Money)`. Written by the acts
+-- whose own line carries no counts (a setting, a reset, a profile copy), after that line; a combat
+-- edge and a profile switch carry theirs. Through the console's change gate, so an act that leaves
+-- the outcome as it was adds nothing (§9). The reason is worked out only while logging is on (§4).
+local APPLY_GATE = "apply"
+
+local function applyReason(addon)
+    if addon.IsStoodDown() then return "stood down" end
+    if not addon:IsVisible() then return "visibility '" .. tostring(addon:GetVisibility()) .. "'" end
+    local off, messages = {}, 0
+    for _, category in ipairs(NS.Schema.CATEGORY_ORDER) do
+        if NS.Defaults[category] and not addon:IsCategoryEnabled(category) then
+            off[#off + 1] = category
+        elseif NS.Defaults[category] then
+            for _, globalName in ipairs(NS.SortedStringNames(category)) do
+                if not addon:IsStringEnabled(category, globalName) then messages = messages + 1 end
+            end
+        end
+    end
+    local why = {}
+    if #off > 0 then why[1] = "off: " .. table.concat(off, ", ") end
+    if messages > 0 then why[#why + 1] = messages .. (messages == 1 and " message off" or " messages off") end
+    return table.concat(why, "; ")
+end
+
+--- A line of its own has just stated an outcome (a combat edge, a profile switch), so the next act
+--- states what it did even when that matches the last [Apply] line. Nothing while logging is off.
+function PrettyChat.ForgetApply() NS.DebugLog.DebugForget(APPLY_GATE) end
+
+--- `applied` and `restored` are ApplyStrings' counts.
+function PrettyChat.TraceApply(applied, restored)
+    if not NS.Util.DebugOn() then return end
+    local why = applyReason(PrettyChat)
+    if why ~= "" then why = " (" .. why .. ")" end
+    NS.DebugLog.DebugChanged(APPLY_GATE, "Apply", "applied %d restored %d%s", applied, restored, why)
+end
+
 -- The Categories page's Defaults button, and the Settings window's footer control
 -- that forwards to it. options-ui-§13: a page's Defaults stays PAGE-WIDE, and its
 -- blast radius MUST NOT narrow to the visible tab, so this is every message
@@ -472,7 +511,8 @@ end
 --- rows a profile reset cannot reach, the minimap row among them, then cancel out
 --- instead of being claimed. The parking is cleared even if the reset raises, so
 --- it can never label a later reset AceDB starts on its own (that one logs
---- without a count).
+--- without a count). The count walks every setting for the line alone, so it is
+--- taken only while logging is on (debug-logging-§4); `rows` is nil otherwise.
 ---
 --- A RAISE STILL WRITES THE ONE LINE. The handler writes it, marked, when its
 --- reload raises. When the raise comes first (inside AceDB, before the callback
@@ -483,15 +523,15 @@ function PrettyChat:ResetAll()
     local db = self.db
     if not (db and db.ResetProfile) then return false end
     local Schema = NS.Schema
-    local pending = { rows = Schema.CountChangedRows(), logged = false }
+    local pending = { rows = NS.Util.DebugOn() and Schema.CountChangedRows() or nil, logged = false }
     self.pendingReset = pending
     NS.Util.RunAct(function() db:ResetProfile() end, function()
         self.pendingReset = nil
-        if pending.logged then return end
+        if pending.logged or not pending.rows then return end
         local ok, left = pcall(Schema.CountChangedRows)
         local n = ok and math.max(0, pending.rows - left) or 0
         NS.Debug("Set", "reset profile '%s' to defaults (%d rows)%s",
-                 tostring(db.GetCurrentProfile and db:GetCurrentProfile() or "?"), n, NS.Util.STOPPED)
+                 db.GetCurrentProfile and db:GetCurrentProfile() or "?", n, NS.Util.STOPPED)
     end)
     self.pendingReset = nil
     return true

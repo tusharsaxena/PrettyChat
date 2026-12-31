@@ -73,9 +73,12 @@ Launcher descriptors, and `NS.Debug` itself to the Options one. The `Emitted by`
 | `Debug` | the library | `logging enabled` / `logging disabled`, at each flip of the flag, including the enable a diagnostics run makes when logging was off. The disable line is written ungated. |
 | `Init` | the library, from `core/DebugLogSetup.lua`'s summary | Once, right after `logging enabled`: version, schema, profile, then `, rejected events: <names>`, `, stood down: <holds>` and `, chat addons: <names>` when each applies. The last two carry what happened at load, while the flag was off. |
 | `Cmd` | `settings/Slash.lua`, and the library (`LibKa0s-Slash-1.0`) | **Host:** every `/pc` command, as typed (pipes doubled), with `(stood down: <holds>)` appended while any hold is taken; then a `<verb> refused: <guard>` line for each refusal of a verb the host owns: schema not ready, an unknown category, a category given to `reset`, an unknown format string, an unknown `test` or `debug` form. **Library** (Slash minor 18): one `refused <verb>[ <arg>]: <guard>` line after the command line for each refusal the dispatcher decides itself: a feature verb on a stood-down addon (`refused test: disabled`), an unknown verb, `get` / `set` / `reset` usage and not-found, a value that does not parse, a write the seam refused, a reset with no default, and the `profile` verb's unavailable, already-current, in-combat and unknown-profile refusals. |
-| `Set` | the schema write seam (`LibKa0s-Schema-1.0` through `settings/Schema.lua`), `core/PrettyChat.lua`, `modules/Override.lua` | Every setting write as `<path> = <value>`; a format string the signature gate refused, with both sequences (or the rule that refused it: `blank format`, `unrenderable format`); one line per bulk reset (`reset <scope>: N rows`), per profile copy and per profile reset (debug-logging-§10). |
-| `Profile` | `core/PrettyChat.lua` | A profile switch, with the strings it applied and restored. |
-| `Migrate` | `core/Database.lua` | The migration steps that ran, and stored keys pruned for having no schema row, once per pass. Silent when nothing ran or nothing was pruned. |
+| `Set` | the schema write seam (`LibKa0s-Schema-1.0` through `settings/Schema.lua`), `core/PrettyChat.lua`, `modules/Override.lua` | Every setting write as `<path> = <value>`; a format string the signature gate refused, with both sequences (or the rule that refused it: `blank format`, `unrenderable format`); one line per bulk reset (`reset <scope>: N rows`), per profile copy, per profile reset and per profile deleted (`deleted profile '<name>'`) (debug-logging-§10, §8). |
+| `Apply` | `modules/Override.lua` (`PrettyChat.TraceApply`) | What a setting, a reset or a profile copy did to the messages, after that act's own `[Set]` line: `applied 86 restored 8 (off: Money)`. The reason is `stood down`, `visibility '<mode>'`, the categories that are off, and how many single messages are off (`1 message off`); none when every message is rewritten. Written only when it differs from the last `[Apply]` line, through the console's change gate, so editing one format twenty times adds one line at most. A combat edge and a profile switch carry the counts in their own line and write no `[Apply]`; the first act after one states its outcome again. |
+| `Profile` | `core/PrettyChat.lua` | A profile switch, with the profile's name and the strings it applied and restored: `switched to 'Alt' → applied N restored M`. A switch whose reload raised: `switched to 'Alt' (stopped by an error)`. |
+| `Migrate` | `core/Database.lua` | The migration steps that ran, stored keys pruned for having no schema row, a step that failed with its reason (`step v3 failed: <reason>; data stays at v2`), and data written by a newer build. The pass runs at login, while the flag is off, so these lines wait in the console's at-enable queue (`D.DebugAtEnable`) and land once, right after `[Init]`, when logging is turned on. Silent for a store that is current. A brand-new store is stamped v0, so its first session says `v0→v3 (2 steps)`: on an install that had settings before, that line means they were not found. The failure and the newer-build line are each said once a session, however many profile events run the pass again. |
+| `Skin` | `core/SkinSetup.lua` | What became of the first-run skin picker: `picker shown (first run)` (or `(one-time skin notice)` on a profile that has already closed it), `picker held: in combat`, `picker queued behind another addon's`, and `picker asked for again: combat ended` when a held notice's wait is over. The ask after login waits in the at-enable queue as `Migrate` does. Also a color token the skin library refused, in its own words. |
+| `TIMING` | the library (`LibKa0s-DebugLog-1.0`), from `settings/Panel.lua`'s timers | How long each draw of a Categories page took, and each message picked in its list (performance-§13). |
 | `Lifecycle` | the library (`LibKa0s-Lifecycle-1.0`), through `core/LifecycleSetup.lua` | One line per edge of the latch, before the arm runs: `stood down: added <key> (holds: <set>)` and `stood up: released <key> (holds: none)` (Lifecycle minor 3). A call that fires no edge writes nothing. `modules/Override.lua`'s arms write no line of their own. |
 | `Events` | `modules/Override.lua` | `combat watch armed: N/2 events` and `combat watch disarmed`, on a change of registration only, through the console's change gate (`D.DebugChanged`, so a Clear or the enable edge re-arms it). `rejected <names>` follows the arm line when the client refused a name. |
 | `Visibility` | `modules/Override.lua` | Each combat boundary while a combat-scoped mode is stored: `combat entered` or `combat left`, the mode, and the strings applied and restored. |
@@ -98,17 +101,19 @@ re-applies with the mode unchanged add no line (debug-logging-§9). The gate is 
 is off and a Clear re-arms it: the first re-apply after a Clear states the watcher again. The
 combat-boundary line itself is not steady state: each boundary is a real recompute.
 
-### Deliberately not traced
+## Not traced on purpose
 
-- **Per-string work.** `ApplyStrings` returns its counts, and its callers put them on their own one
-  line. A line per global would be one line for every overridden global, each pass (debug-logging-§9).
-- **Load-time work.** The snapshot, the latch armed from the stored path, panel registration and a
-  migration step that fails. The flag is off at every load, so a line there could never land (the
-  launcher's state lines are the exception: they wait in the at-enable queue). The `[Init]` tails
-  carry the stand-down; a failed migration is printed to chat, and the report's
-  `state` section shows the stored and code schema versions.
-- **The Preview's render errors.** `NS.RenderSample` catches a `string.format` raise per string and
-  shows it in the panel's Preview and in `/pc test`, which is where the player is looking.
+Flows the owner ruled out of the log (debug-logging-§8), all on 2026-12-31, from
+`docs/debug-coverage/2026-12-30/` (DC-10).
+
+| Flow | Why | Ruled |
+|---|---|---|
+| Each message as it is rewritten or put back | 94 lines a pass. The `[Apply]` line carries the counts and the reason, and the report names the exceptions. | 2026-12-31 |
+| Remembering Blizzard's texts and registering the settings pages at login | The report prints the result (`snapshot`, `ui`). | 2026-12-31 |
+| A sample that cannot be shown | The Preview and the sample report show the error where the player is looking. | 2026-12-31 |
+| Which General tab or Profiles page is open | The library draws them, `[Cfg]` says the settings were opened, and every change made there has its line. | 2026-12-31 |
+| A sample report cut short by *Clear* or by turning the addon off | The act that cut it is in the log, or emptied it. | 2026-12-31 |
+| A reset the player cancels | Nothing happened, and an accepted one has its line. | 2026-12-31 |
 
 ## The diagnostics report
 
@@ -166,14 +171,15 @@ this order. The tag in brackets is what each line carries in the paste.
 |---|---|---|
 | (begin) | `Diag` | `==== Ka0s Pretty Chat diagnostics begin ====` |
 | identity | `Diag` | The `[Init]` summary (version, schema, profile, rejected events); the client's version, build, date and interface from `GetBuildInfo()`; the locale; the logging flag; `InCombatLockdown` and `UnitAffectingCombat("player")`; the **running** LibKa0s minors, file by file, which under LibStub may come from another addon's vendored copy |
-| state | `State` | The stored master switch, whether the addon is stood down and the Lifecycle holds; the visibility mode, whether it is visible now and whether the apply gate is open; the stored and code schema versions and the profile; the combat watcher (built, wanted, and each event's registration); rejected events; the schema path check (checked, failed, unresolved paths); a pending reset |
+| state | `State` | The stored master switch, whether the addon is stood down and the Lifecycle holds; the visibility mode, whether it is visible now and whether the apply gate is open; the stored and code schema versions and the profile; the combat watcher (built, wanted, and each event's registration); rejected events; the schema path check (checked, failed, unresolved paths); a pending reset, whose row count reads `not counted` when logging was off as it started |
 | settings | `Set` | The count of changed rows, the disabled categories, the disabled strings per category, then every row that differs from its default as `path = value (default)`. `General.enabled` and `General.visibility` always print, whatever their value. A format string prints with every `\|` doubled to `\|\|`, so it pastes back into `/pc set` unchanged |
-| globals | `Globals` | For every string the addon manages, whether `_G` holds what `ApplyStrings` would have written (the override) or restored (the snapshot): expected, match and mismatch counts, then the mismatching names. A mismatch usually means another addon wrote the global after PrettyChat |
+| globals | `Globals` | For every string the addon manages, whether `_G` holds what `ApplyStrings` would have written (the override) or restored (the snapshot): expected, match and mismatch counts, then each mismatching name with what it holds now: `LOOT_ITEM_SELF holds "Other addon: %s"` (pipes doubled), `holds Blizzard's text` or `holds nothing`. A mismatch usually means another addon wrote the global after PrettyChat, and the text often gives away which |
 | apply | `Apply` | How many strings `ApplyStrings` would apply and restore right now |
 | snapshot | `Snapshot` | Whether the snapshot of the client's originals was taken, how many keys it holds, the globals this client does not define, and globals that more than one category claims |
 | drift | `Drift` | Patch drift: each shipped default whose conversion sequence no longer fits the client's own string, as `NAME default=<seq> client=<seq>`; then any stored override the signature gate would refuse today |
 | render | `Render` | Whether each live global renders through the sample renderer: ok and failed counts, then each failure with its error |
 | ui | `UI` | Whether the settings pages are built, whether the console is shown, whether the launcher is registered, and whether the minimap button is hidden |
+| timing | `TIMING` | How long each Categories page took to draw this session, one line per page opened: how many times, and the first, last and largest time. The times are kept with logging on or off. The library's own section (`D.TimingSection`) |
 | addons | `Addons` | Which known chat-rewriting addons are loaded (Prat, Chatter, ElvUI, Chattynator, BasicChatMods, Glass) |
 | (end) | `Diag` | `==== Ka0s Pretty Chat diagnostics end: N line(s) ====`, with `N` counting both markers |
 
@@ -213,6 +219,7 @@ With no LibKa0s the stub's `RunDiagnostics` prints
 
 The command rows are in [slash-dispatch.md](./slash-dispatch.md), and the player-facing steps are
 the README's `## Reporting a bug`. The in-game checks are DIAG-1 to DIAG-8, DIAG-11 to DIAG-15,
-DIAG-23 to DIAG-25 (the library's own lines) and COMBAT-4 (the report in combat) in [smoke-tests.md](./smoke-tests.md). The suites are `tests/test_diagnostics.lua` (this addon's
+DIAG-23 to DIAG-25 (the library's own lines), DIAG-35 to DIAG-38 (what a change did, profiles, the
+held lines, and the report's texts and times) and COMBAT-4 (the report in combat) in [smoke-tests.md](./smoke-tests.md). The suites are `tests/test_diagnostics.lua` (this addon's
 sections), the kit's shared `tests/_kit/test_diagnostics_contract.lua` (wired in `tests/run.lua`),
 `tests/test_debuglog.lua`, `tests/test_debug_coverage.lua` (the Coverage lines above), `tests/test_disabled.lua` and `tests/test_slash.lua`.

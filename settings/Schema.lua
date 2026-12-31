@@ -408,7 +408,7 @@ local function formatAccepted(row, value)
     Schema.NotifyPanelChange(row.category)
     if why == "blank format" or why == "unrenderable format" then
         NS.Debug("Set", "%s refused: %s", row.path, why)
-    else
+    elseif NS.Util.DebugOn() then   -- the sequences are put into words for the line alone
         NS.Debug("Set", "%s refused: %s is not a prefix of %s", row.path,
             NS.DescribeSequence(NS.ConversionSequence(value)),
             NS.DescribeSequence(NS.ConversionSequence(row.default)))
@@ -668,12 +668,13 @@ local S = SchemaLib:New({
     -- a full pass over 79 Blizzard globals behind it. The panel refresh still runs,
     -- because the checkbox mirroring the window is what has to move.
     announce = function(row)
-        if not (row.sessionOnly or row.noReapply) then PrettyChat:ApplyStrings() end
+        if not (row.sessionOnly or row.noReapply) then PrettyChat.TraceApply(PrettyChat:ApplyStrings()) end
         Schema.NotifyPanelChange(row.category)
     end,
     -- The single settings-change trace (debug-logging-§10): `[Set] <path> = <value>`,
-    -- through the shared value formatter so it reads like `/pc get`. ApplyStrings'
-    -- re-apply is an implied consequence and is deliberately not re-echoed.
+    -- through the shared value formatter so it reads like `/pc get`. What the re-apply
+    -- then did is `announce`'s [Apply] line, written only when the outcome changed:
+    -- how many messages are rewritten, and why the rest are not, is not in the [Set] line.
     debug  = function(tag, fmt, ...) return NS.Debug(tag, fmt, ...) end,
     format = function(row, v) return Schema.FormatValue(row, v) end,
     print  = function(line) return NS.Print(line) end,
@@ -793,7 +794,7 @@ Schema.refreshers = {}
 
 local function runRefresher(name, fn)
     local ok, err = pcall(fn)
-    if not ok then NS.Util.TraceCaught("UI", "refresher " .. tostring(name), err) end
+    if not ok and NS.Util.DebugOn() then NS.Util.TraceCaught("UI", "refresher " .. tostring(name), err) end
 end
 
 function Schema.RegisterRefresher(category, fn)
@@ -915,7 +916,7 @@ local function resetWalk(eligible, counter)
             category = false
         end
     end
-    if reapply then PrettyChat:ApplyStrings() end
+    if reapply then counter.applied, counter.restored = PrettyChat:ApplyStrings() end
     Schema.NotifyPanelChange(category or nil)
 end
 
@@ -924,6 +925,8 @@ function Schema.ResetRows(list, label)
     if #eligible == 0 then return 0 end
     local counter = { n = 0 }
     S.BulkRun("reset", label, function() resetWalk(eligible, counter) end)
+    -- After the bracket's own line, as a single write's follows its [Set].
+    if counter.applied then PrettyChat.TraceApply(counter.applied, counter.restored) end
     return counter.n
 end
 

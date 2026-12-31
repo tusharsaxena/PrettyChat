@@ -96,7 +96,8 @@ is absent, and nothing else in the panel is affected (`library-stack-§4`).
 A profile act is not a settings change: every stored value can differ afterwards, and every surface
 has to follow. `OnInitialize` registers **one** reaction for all three AceDB callbacks
 (`OnProfileChanged`, `OnProfileCopied`, `OnProfileReset`), the file-local `reloadProfile` in
-`core/PrettyChat.lua`:
+`core/PrettyChat.lua`. The fourth, `OnProfileDeleted`, changes nothing that is applied, so its handler
+only writes its log line, `[Set] deleted profile '<name>'`. The reload:
 
 Before any of these it drops the text typed into a settings box and not saved
 (`NS.Helpers.DropSaveDrafts`, `options-ui-§36`): it was typed under the profile that is gone.

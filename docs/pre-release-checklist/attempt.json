@@ -143,7 +143,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:core/PrettyChat.lua:OnProfileCopied",
@@ -159,7 +159,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Override.lua:ApplyStrings",
@@ -175,7 +175,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/Database.lua:RunMigrations",
@@ -191,7 +191,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/PrettyChat.lua:OnInitialize:OnProfileDeleted",
@@ -207,7 +207,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/PrettyChat.lua:OnProfileChanged",
@@ -223,7 +223,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:diagnostics:globals",
@@ -239,7 +239,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:diagnostics:timing",
@@ -255,7 +255,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker",
@@ -271,7 +271,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Override.lua:ApplyStrings:untraced-flows",
@@ -287,7 +287,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Agree to all six. A line for any of them would not explain a bug.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SIM:2026-12-30:TS-2",

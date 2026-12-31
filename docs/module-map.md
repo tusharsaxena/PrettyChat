@@ -106,15 +106,17 @@ The object is registered in `core/PrettyChat.lua`; its methods hang off that sha
 
 ```lua
 -- Lifecycle (core/PrettyChat.lua)
-PrettyChat:OnInitialize()              -- AceDB, migrations, the three AceDB profile callbacks, slash registration ("/pc" + "/prettychat")
+PrettyChat:OnInitialize()              -- AceDB, migrations, the AceDB profile callbacks, slash registration ("/pc" + "/prettychat")
 PrettyChat:OnEnable()                  -- snapshot Blizzard originals → SyncCombatWatch → ApplyStrings → RegisterPanels → the first-run skin picker queued for idle
 PrettyChat:OpenConfig()                -- a one-line delegate to NS.Helpers.OpenOptionsPanel(); the library owns the combat gate, the OpenToCategory call and the pcall'd left-tree expansion
 
 -- Override pipeline (modules/Override.lua — also see data-flow.md)
 PrettyChat:ApplyStrings()              -- writes enabled overrides to _G; restores originals for disabled ones
+PrettyChat.TraceApply(applied, restored)      -- the [Apply] line: what the last pass did and why some messages are not rewritten, only when it changed and only while logging is on
+PrettyChat.ForgetApply()                      -- the next [Apply] is written whatever the last one said: a combat edge or a profile switch has just stated its own counts
 PrettyChat:ResetString(category, globalName)  -- resets BOTH per-string rows (format + enable) through Schema.ResetRows: one ApplyStrings, one NotifyPanelChange
 PrettyChat:ResetCategoriesPage()       -- the Categories page's Defaults: every message category's rows in ONE Schema.ResetRows batch ([Set] reset Categories: N rows)
-PrettyChat:ResetAll()                  -- counts the rows it will change (Schema.CountChangedRows), then db:ResetProfile() -- a PROFILE reset (options-ui-§12). OnProfileReset re-runs the migrations, re-applies every string, notifies the panel and logs the one [Set] reset profile line
+PrettyChat:ResetAll()                  -- while logging is on, counts the rows it will change (Schema.CountChangedRows); then db:ResetProfile() -- a PROFILE reset (options-ui-§12). OnProfileReset re-runs the migrations, re-applies every string, notifies the panel and logs the one [Set] reset profile line
 PrettyChat.CombatWatchState()         -- the combat watcher frame (nil until a combat-scoped mode is stored), its event list and whether the current state wants it armed; a read for the diagnostics report
 PrettyChat:Test(filter, sink)          -- prints a per-category Original-vs-Formatted block per string (ignores enable toggles); filter is nil | {kind="category", value=…} | {kind="formatstring", value=…}; sink defaults to NS.Print, and the General page's Test messages button passes the debug console's writer instead
 PrettyChat:ConfirmResetAll()           -- the ONE way into ResetAll: registers (first use only) and raises the PRETTYCHAT_RESET_ALL StaticPopup (settings/Panel.lua)
@@ -122,10 +124,11 @@ PrettyChat:ConfirmResetCategories()    -- the Categories header Defaults: raises
 
 -- AceDB profile callbacks (core/PrettyChat.lua). One shared reload -- migrations, SyncCombatWatch,
 -- ApplyStrings, NotifyPanelChange(), the Profiles page's redraw -- then ONE line worded by the event (debug-logging-§10)
-PrettyChat:OnProfileChanged()          -- [Profile] switched → applied N restored M
+PrettyChat:OnProfileChanged()          -- [Profile] switched to '<active>' → applied N restored M
 PrettyChat:OnProfileCopied(_, _, src)  -- [Set] copied profile '<src>' → '<active>'  (AceDB passes the source key third)
 PrettyChat:OnProfileReset()            -- [Set] reset profile '<active>' to defaults (N rows); no count unless ResetAll parked one
-                                       -- a reload that raises: the same line + " (stopped by an error)", then re-raised (copy too)
+                                       -- a reload that raises: the same line + " (stopped by an error)", then re-raised (switch and copy too)
+PrettyChat:OnProfileDeleted(_, _, key) -- [Set] deleted profile '<key>', and no reload: AceDB never deletes the active one
 
 -- Read helpers (used by Schema closures, ApplyStrings, panel widgets)
 PrettyChat:GetStringValue(category, globalName)   -- user override falling back to NS.Defaults

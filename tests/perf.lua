@@ -52,6 +52,9 @@ local env, NS = inst.env, inst.NS
 -- Settings review 2026-12-30, D-3 (2026-12-31): a category's Enable has a disabledIf, so each draw of the
 -- page makes one more refresher closure, 192 to 224 bytes and no count moved. tabCurrency had 115 bytes of
 -- room (187,585 -> 187,809): 187,700 -> 191,600.
+-- Debug coverage 2026-12-30, DC-8 (2026-12-31): the report lists the console's `timing` section, one line per
+-- page opened, 9 here with all eight tabs and a string select timed. Measured 290,697 bytes, 78 calls, 69 lines:
+-- 271,700 -> 296,600, 69 -> 80 and 62 -> 71.
 local CEIL = {
     categoriesFirstOpen = { bytes = 629900, api = 19, widgets = 17, frames = 12 },
     tabLoot             = { bytes = 210300, api = 5, widgets = 15, frames = 0 },
@@ -69,7 +72,7 @@ local CEIL = {
     formatEdit          = { bytes = 3900, api = 0, widgets = 0, frames = 0 },
     generalFirstOpen    = { bytes = 324300, api = 8, widgets = 15, frames = 5 },
     reportList          = { bytes = 193400, api = 0, widgets = 0, frames = 0, lines = 226 },
-    reportDiagnostics   = { bytes = 271700, api = 69, widgets = 0, frames = 0, lines = 62 },
+    reportDiagnostics   = { bytes = 296600, api = 80, widgets = 0, frames = 0, lines = 71 },
     -- The Test report and the eye's quiet sample (PL-R-PrettyChat STEP, 2026-12-20): `lines` in the
     -- caller's frame went 395 -> 1 (the header) and 394 -> 0. The quiet fill's 395 is its 394 lines
     -- and the stepper's one [TIMING] line (logging is on by then: the diagnostics run turned it on).

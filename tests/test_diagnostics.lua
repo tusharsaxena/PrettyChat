@@ -177,6 +177,44 @@ test("diagnostics: the live-global audit names a global that is not what the add
     t.truthy(list and list:find(name, 1, true), "and it is named: " .. tostring(list))
 end)
 
+-- DC-7 (docs/debug-coverage/2026-12-30/). red under: a list of names alone, which says another addon
+-- wrote the global and never what it wrote.
+test("diagnostics: a mismatching global is printed with what it holds", function()
+    local i = ctx.loadAddon()
+    local name = aLootString(i)
+    local function held(value)
+        i.env[name] = value
+        local lines = report(i)
+        local at = find(lines, "mismatching globals:")
+        t.eq(count(lines, "failed:"), 0, "no section raised")
+        return table.concat(lines, "\n", at, at + 1)
+    end
+    local got = held("|cff00ff00Other|r 100%% %s")
+    t.truthy(got:find(name .. ' holds "||cff00ff00Other||r 100%% %s"', 1, true), "its text, as typed: " .. got)
+    got = held(i.addon.originalStrings[name])
+    t.truthy(got:find(name .. " holds Blizzard's text", 1, true), "the client's own: " .. got)
+    got = held(nil)
+    t.truthy(got:find(name .. " holds nothing", 1, true), "none at all: " .. got)
+    got = held(setmetatable({}, { __concat = function() error("secret") end,
+                                  __tostring = function() error("secret") end }))
+    t.truthy(got:find(name .. ' holds "<secret>"', 1, true), "a secret: " .. got)
+end)
+
+-- DC-8. red under: a section list without the console's own `timing`.
+test("diagnostics: the report prints how long each category page took to draw", function()
+    local i = ctx.loadAddon()
+    t.truthy(find(report(i), "[TIMING] no timed opens this session"), "none opened, and it says so")
+    local fixture = dofile(ctx.root .. "/tests/panel_fixture.lua")(i.NS)
+    fixture.panelFrame(i.env, "Categories"):Show()
+    for _, b in ipairs(fixture.tabButtons("Categories")) do
+        if b.text == "Money" then b:FireScript("OnClick"); break end
+    end
+    local lines = report(i)
+    t.eq(count(lines, "[TIMING]"), 2, "one line per page opened: " .. table.concat(lines, "\n"))
+    t.truthy(find(lines, "[TIMING] categories:Loot: 1x"), "the first page")
+    t.truthy(find(lines, "[TIMING] categories:Money: 1x"), "and the tab clicked")
+end)
+
 test("diagnostics: patch drift lists a client original whose conversions no longer match", function()
     local i = realOriginals(ctx.loadAddon())
     local name = aLootString(i)

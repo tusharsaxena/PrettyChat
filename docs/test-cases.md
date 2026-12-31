@@ -420,7 +420,7 @@ Total.
 - bare /pc debug toggles the window without changing the flag
 - header toggle click flips state through the same seam
 - NS.Debug is a no-op when off and appends one line when on
-- Schema.Set emits one [Set] line with no separate [Apply] echo
+- Schema.Set emits one [Set] line, and a session-only row no [Apply] line after it
 - the console line and the copy buffer describe the same event
 - the plain buffer never carries color escapes of its own
 - NS.Debug neutralizes a protected value inside its format args
@@ -574,7 +574,7 @@ Total.
 - disabled/10: and the same with the holds taken in the other order
 - disabled/10: the perf hold is session-only and the disabled hold is stored
 
-### test_diagnostics.lua (18)
+### test_diagnostics.lua (20)
 
 - diagnostics: /pc diagnostics is a COMMANDS row and writes the report
 - diagnostics: `debug diagnostics` is tested before the other debug words
@@ -584,6 +584,8 @@ Total.
 - diagnostics: a format override prints with its escapes doubled, never stripped
 - diagnostics: a disabled category and a disabled string are named
 - diagnostics: the live-global audit names a global that is not what the addon wrote
+- diagnostics: a mismatching global is printed with what it holds
+- diagnostics: the report prints how long each category page took to draw
 - diagnostics: patch drift lists a client original whose conversions no longer match
 - diagnostics: the render check reports a live global string.format cannot render
 - diagnostics: would-apply and would-restore match what ApplyStrings then does
@@ -703,7 +705,7 @@ Total.
 - the recorder reaches the flow engine: a stray row is reported once
 - every settings page and every tab opens with no stray-row report
 
-### test_debug_coverage.lua (23)
+### test_debug_coverage.lua (41)
 
 - each combat boundary is one line naming the edge and the state it took
 - arming and disarming the combat watcher is one line each
@@ -728,6 +730,24 @@ Total.
 - a Clear re-arms the caught-error gate
 - with LibKa0s absent the gated call sites write nothing and raise nothing
 - the launcher's state line from OnEnable lands at the first enable, once
+- a reset counts no settings while logging is off, and still words its line while it is on
+- the report says a reset parked with logging off was not counted
+- a refused format describes its sequences for chat alone while logging is off
+- a profile copy and a caught refresher make no text while logging is off
+- the Categories page's timer label is made once, not on every draw
+- a change says how many messages it rewrote, and why some were not
+- an unchanged outcome writes no [Apply] line, however many edits or passes
+- a reset and a copy say it after their own line; a switch and a combat edge do not repeat it
+- an act after a profile switch or a combat edge states its outcome again
+- with logging off a pass works out no reason
+- an upgrade at login waits, and lands once when logging is turned on
+- a step that fails gives its reason, once however many profile switches retry it
+- a store that is already current writes no [Migrate] line
+- deleting a profile is one [Set] line naming it
+- a profile switch names the profile, and says so when an error stopped it
+- the first-run skin picker's fate is one [Skin] line: shown, held or queued
+- a picker held by combat says when the wait ended
+- the picker shown at login is in the log once logging is turned on
 
 ### test_profiles.lua (20)
 
@@ -1009,12 +1029,12 @@ Total.
 | test_launcher_skin_entry.lua | 2 |
 | test_slash.lua | 55 |
 | test_disabled.lua | 19 |
-| test_diagnostics.lua | 18 |
+| test_diagnostics.lua | 20 |
 | test_panel.lua | 34 |
 | test_panel_categories.lua | 48 |
 | test_save_boxes.lua | 12 |
 | test_flow_report.lua | 2 |
-| test_debug_coverage.lua | 23 |
+| test_debug_coverage.lua | 41 |
 | test_profiles.lua | 20 |
 | test_window_tab.lua | 14 |
 | test_skinsetup.lua | 25 |
@@ -1036,4 +1056,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **810** |
+| **Total** | **830** |

@@ -839,7 +839,9 @@ local function buildCategoryBody(ctx, scroll, category, catData)
     Schema.RegisterRefresher(category, function()
         for i, fn in ipairs(refreshers) do
             local ok, err = pcall(fn)
-            if not ok then NS.Util.TraceCaught("UI", tostring(category) .. "#" .. i, err) end
+            if not ok and NS.Util.DebugOn() then
+                NS.Util.TraceCaught("UI", tostring(category) .. "#" .. i, err)
+            end
         end
     end)
 end
@@ -882,9 +884,12 @@ local categoriesCtx
 -- Loot leads because it is what a player opens this page to change, and Misc
 -- (Discoveries on screen) trails because it is the drawer.
 local TAB_ORDER = {}
+-- Each tab's timer label, made once: a page is timed with logging off too, and draws often.
+local TIMER_LABELS = {}
 for _, category in ipairs(CATEGORY_ORDER) do
     if category ~= "General" and NS.Defaults[category] then
         TAB_ORDER[#TAB_ORDER + 1] = category
+        TIMER_LABELS[category] = "categories:" .. category
     end
 end
 
@@ -958,7 +963,7 @@ function buildCategoriesBody(ctx)
     -- is checked against the open budget and every later one (a tab click, a gate or Enable redraw)
     -- against the transition budget, one gated line each, so `/pc debug` confirms in game what the
     -- audit could only estimate (its rows 2 and 3). The library-absent stub times nothing.
-    local timer = NS.DebugLog:OpenTimer("categories:" .. tostring(category),
+    local timer = NS.DebugLog:OpenTimer(TIMER_LABELS[category],
         ctx.__pcTimedOnce and "transition" or "open")
     ctx.__pcTimedOnce = true
 

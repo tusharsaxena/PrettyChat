@@ -592,7 +592,13 @@ function()
     local from = #D.buffer
     inst.addon:OnSlashCommand("resetall")
     local lines = {}
-    for i = from + 1, #D.buffer do lines[#lines + 1] = D.buffer[i] end
+    for i = from + 1, #D.buffer do
+        -- Not the reset's own: what chat shows now, and the first-run picker shown again
+        -- (tests/test_debug_coverage.lua pins both).
+        if not (D.buffer[i]:find("| [Apply] ", 1, true) or D.buffer[i]:find("| [Skin] ", 1, true)) then
+            lines[#lines + 1] = D.buffer[i]
+        end
+    end
 
     -- The [Cmd] line for the verb as typed, then one line for the whole reset.
     t.eq(#lines, 2, "the command line, then one line for the whole reset")
