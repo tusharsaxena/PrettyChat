@@ -430,8 +430,12 @@ local function buildCategoryRow(category)
         -- It ends on the master switch it needs and where that lives, because the
         -- switch is on another page (options-ui-§21, Dependent rows; settings rework
         -- 2026-12-09, P4).
-        tooltip  = NS.L["Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say. Needs Enable PrettyChat (General > Master controls)."]
+        tooltip  = NS.L["Rewrite %s messages. While it is off, every %s message uses Blizzard's original wording, whatever the switches below say. Default: on. Needs Enable PrettyChat (General > Master controls)."]
             :format(category, category),
+        -- Gray with the addon, as the editor under it is (options-ui-§32; settings review 2026-12-30,
+        -- D-3). The stored switch, never the latch, as New's own disabledIf reads it. The write seam
+        -- does not look at it, so `/pc set` still turns a category on or off while the addon is off.
+        disabledIf = function() return not PrettyChat:IsAddonEnabled() end,
         default  = default,
         get      = function() return PrettyChat:IsCategoryEnabled(category) end,
         set      = batched(function(v)

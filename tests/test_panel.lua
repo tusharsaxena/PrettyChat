@@ -643,7 +643,7 @@ test("the Categories Defaults button asks, then resets every category, not only 
         "naming the page and counting the two changed rows: " .. tostring(lines[1]))
     t.eq(panel.defaultsBtn.text, fresh.NS.L["Defaults"], "the header button is the one wired")
     t.eq(panel.defaultsTooltip,
-        fresh.NS.L["Restore every category tab to its defaults: each category's Enable switch, and every message's Rewrite this message tick and format."],
+        fresh.NS.L["Restore every Categories setting on this profile to its default: each category's Enable switch, and every message's Rewrite this message tick and format."],
         "and its tooltip names every tab")
 end)
 

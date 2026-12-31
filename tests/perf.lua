@@ -49,10 +49,13 @@ local env, NS = inst.env, inst.NS
 -- the [TIMING] line the audit asked for. The select's bytes grew by the timer's table and line.
 -- LibKa0s v1.148.0 (RV-PC, 2026-12-28): reportDiagnostics grew by the library's own 4,423 bytes (261,886 -> 266,309,
 -- the same without the Tool window scale row), with no count moved: 265,900 -> 271,700.
+-- Settings review 2026-12-30, D-3 (2026-12-31): a category's Enable has a disabledIf, so each draw of the
+-- page makes one more refresher closure, 192 to 224 bytes and no count moved. tabCurrency had 115 bytes of
+-- room (187,585 -> 187,809): 187,700 -> 191,600.
 local CEIL = {
     categoriesFirstOpen = { bytes = 629900, api = 19, widgets = 17, frames = 12 },
     tabLoot             = { bytes = 210300, api = 5, widgets = 15, frames = 0 },
-    tabCurrency         = { bytes = 187700, api = 5, widgets = 15, frames = 0 },
+    tabCurrency         = { bytes = 191600, api = 5, widgets = 15, frames = 0 },
     tabMoney            = { bytes = 229500, api = 5, widgets = 15, frames = 0 },
     tabReputation       = { bytes = 189800, api = 5, widgets = 15, frames = 0 },
     tabExperience       = { bytes = 190700, api = 5, widgets = 15, frames = 0 },

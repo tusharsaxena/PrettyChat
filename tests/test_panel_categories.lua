@@ -161,8 +161,8 @@ test("the Enable line pairs the toggle with Test this category", function()
     line.test:Fire("OnEnter")
     t.eq(env.GameTooltip.text, "Test this category", "the tooltip title is the label")
     t.eq((env.GameTooltip.lines or {})[1],
-        "Write a sample of every Loot format string to the debug console. `/pc test category Loot` "
-        .. "writes the same report there. With Enable Loot off, the report marks its strings as inactive.",
+        "Write a sample of every Loot message to the debug console. `/pc test category Loot` "
+        .. "writes the same report there. With Enable Loot off, the report marks its messages as inactive.",
         "the body names the category, the console, and what off means")
 end)
 
@@ -745,7 +745,7 @@ test("no per-string enable tooltip carries a second-category note", function()
         env.GameTooltip.lines = nil
         block.enable:Fire("OnEnter")
         local joined = table.concat(env.GameTooltip.lines or {}, "\n")
-        t.truthy(joined:find("Rewrite this message", 1, true), "the enable tooltip rendered")
+        t.truthy(joined:find("Show this message in the format below", 1, true), "the enable tooltip rendered")
         t.falsy(joined:find("Blizzard global", 1, true), sorted[index] .. " carries no shared-global note")
         t.falsy(joined:find("Tradeskill", 1, true), sorted[index] .. " names no other category")
     end
@@ -998,27 +998,56 @@ test("the editor's controls say what they do, and their tooltip titles match", f
     t.eq(block.caption.relativeWidth, 0.5, "and the GLOBALNAME caption the other half")
     local title, body = hover(block.enable)
     t.eq(title, "Rewrite this message", "the tick's tooltip title is its label")
-    t.eq(body, "Rewrite this message. When off, Blizzard's original wording is used. Needs Enable Loot.",
-        "and its body ends on the category switch it needs")
+    t.eq(body, "Show this message in the format below. While it is off, Blizzard's original wording is used. "
+        .. "Default: on. Needs Enable Loot.",
+        "its body gives the default and ends on the category switch it needs")
     t.eq((hover(block.orig)), "Original", "Original's tooltip title is its label")
     title, body = hover(block.new)
     t.eq(title, "New", "New's tooltip title is its label")
-    t.eq(body, "Your rewritten format. Type `||` for a literal `|` (color codes use this). Needs Rewrite this message.",
-        "New's body ends on the tick it needs")
+    t.eq(body, "Your format for this message. Press Enter or click Save to store it. "
+        .. "Type `||` for a literal `|` (color codes use this). "
+        .. "Default: PrettyChat's own format. Needs Rewrite this message.",
+        "New's body says how to save, gives the default and ends on the tick it needs")
     title, body = hover(block.preview)
     t.eq(title, "Preview", "Preview keeps its label")
     t.eq(body, "Your rewritten format, rendered with sample values. Hover the entry in the list to "
         .. "see Blizzard's original rendered the same way.", "and says what it renders")
     t.eq(block.reset.text, "Reset message", "the per-string reset names its object")
-    t.eq((hover(block.reset)), "Reset message", "and its tooltip title matches")
+    title, body = hover(block.reset)
+    t.eq(title, "Reset message", "and its tooltip title matches")
+    t.eq(body, "Put this message back to PrettyChat's own format, and tick Rewrite this message again.",
+        "and its body names both things it puts back")
     t.eq(block.reset.relativeWidth, 0.4, "at the same 40% width")
 end)
 
 test("the category toggle's tooltip says what off means", function()
     t.eq(Schema.FindByPath("Loot.enabled").tooltip,
-        "Rewrite Loot messages. When off, every Loot message uses Blizzard's original wording, "
-        .. "whatever the switches below say. Needs Enable PrettyChat (General > Master controls).",
+        "Rewrite Loot messages. While it is off, every Loot message uses Blizzard's original wording, "
+        .. "whatever the switches below say. Default: on. Needs Enable PrettyChat (General > Master controls).",
         "both placeholders take the category, and it ends on the master switch and where it lives")
+end)
+
+-- A dependent row never sits live while its parent is off (options-ui-§32; settings review
+-- 2026-12-30, D-3): the switch says it needs Enable PrettyChat, and the editor under it was gray already.
+-- red under: a category row with no disabledIf.
+test("a category's Enable grays with the addon, and /pc set still writes it", function()
+    local g = gatePage()
+    local S = g.NS.Schema
+    local function toggle() return enableLine(g.NS.Helpers.__panelFor("Categories").scroll).toggle end
+    t.falsy(toggle().disabled, "live while the addon is on")
+    S.Set("Loot.enabled", false)
+    t.falsy(toggle().disabled, "and live while only its own category is off, or it could not be turned on")
+    S.Set("Loot.enabled", true)
+    S.Set("General.visibility", "never")
+    t.falsy(toggle().disabled, "General visibility does not gray it")
+    S.Set("General.visibility", "always")
+    S.Set("General.enabled", false)
+    t.truthy(toggle().disabled, "gray while Enable PrettyChat is off")
+    g.addon:OnSlashCommand("set Loot.enabled false")
+    t.eq(S.Get("Loot.enabled"), false, "/pc set writes it all the same")
+    t.truthy(toggle().disabled, "and the box stays gray")
+    S.Set("General.enabled", true)
+    t.falsy(toggle().disabled, "live again with the addon")
 end)
 
 test("every category tab carries a tooltip naming what it covers", function()

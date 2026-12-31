@@ -38,6 +38,6 @@ the last one now reading *Discoveries*.
 |---|---|---|---|---|---|---|---|
 | D-1 | SC-1 | yes | `docs/settings-panel.md` | none: documentation | none | done | "Settings D-1" |
 | D-2 | SR-1, SR-2 | yes | `settings/Schema.lua`, `locales/enUS.lua` | `tests/test_panel.lua`: "Test messages and General visibility say what they do here" | PANEL-38 | done | "Settings D-2" |
-| D-3 | SR-3 to SR-7 | yes | | | | open | |
+| D-3 | SR-3 to SR-7 | yes | `settings/Schema.lua`, `settings/Panel.lua`, `locales/enUS.lua` | `tests/test_panel_categories.lua`: "a category's Enable grays with the addon, and /pc set still writes it", and the tooltip cases beside it; `tests/test_panel.lua`: the Defaults tooltip | PANEL-39 | done | "Settings D-3" |
 | D-4 | SR-8 | yes | | | | open | |
 | D-5 | U-1 | yes | none here | none | none | done | "Pre-release: LibKa0s findings filed upstream" |

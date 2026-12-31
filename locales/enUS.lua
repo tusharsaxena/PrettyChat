@@ -69,7 +69,7 @@ local enUS = {
     -- The page's Defaults tooltip. The button resets every tab (options-ui-§13), and the
     -- tooltip lists what that is: the switches and ticks as well as the formats (settings
     -- rework 2026-12-09, P3).
-    "Restore every category tab to its defaults: each category's Enable switch, and every message's Rewrite this message tick and format.",
+    "Restore every Categories setting on this profile to its default: each category's Enable switch, and every message's Rewrite this message tick and format.",
     -- The confirmation that page's header Defaults raises (PC-R-03).
     "Restore every category tab to its defaults? Each category's Enable switch, and every message's Rewrite this message tick and format, go back to how they shipped. Your edits in every category are discarded.",
     -- Profiles sub-page (settings/Profiles.lua): its sidebar entry and header title.
@@ -88,19 +88,19 @@ local enUS = {
     "Enable %s",
     -- Each dependent row's tooltip ends on the row it needs, with a location when that
     -- row is on another page (options-ui-§21, Dependent rows; settings rework 2026-12-09, P4).
-    "Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say. Needs Enable PrettyChat (General > Master controls).",
+    "Rewrite %s messages. While it is off, every %s message uses Blizzard's original wording, whatever the switches below say. Default: on. Needs Enable PrettyChat (General > Master controls).",
     -- "Test this category", beside each category's Enable (PC-22): the act `/pc test category`
     -- runs, for the tab on screen. Three placeholders, all the category.
     "Test this category",
-    "Write a sample of every %s format string to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its strings as inactive.",
+    "Write a sample of every %s message to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its messages as inactive.",
     -- Per-string row. Each tooltip title is its control's label, so a label is one key.
     "Rewrite this message",
-    "Rewrite this message. When off, Blizzard's original wording is used. Needs Enable %s.",
+    "Show this message in the format below. While it is off, Blizzard's original wording is used. Default: on. Needs Enable %s.",
     "Original",
     "Blizzard's original format. Read-only.",
     "(original not available)",
     "New",
-    "Your rewritten format. Type `||` for a literal `|` (color codes use this). Needs Rewrite this message.",
+    "Your format for this message. Press Enter or click Save to store it. Type `||` for a literal `|` (color codes use this). Default: PrettyChat's own format. Needs Rewrite this message.",
     -- The write gate's refusal (PC-R-01), shown wherever the write came from:
     -- the panel's New box, `/pc set`, or a preset load. The four placeholders are
     -- the schema path, the signature asked for, the Blizzard global and the
@@ -113,7 +113,7 @@ local enUS = {
     -- conversion, which string.format raises on. The placeholder is the schema path.
     "Not saved — %s: a lone %% is not a conversion; write %%%% for a literal percent sign.",
     "Reset message",
-    "Restore this string to its default.",
+    "Put this message back to PrettyChat's own format, and tick Rewrite this message again.",
     "Preview",
     "Your rewritten format, rendered with sample values. Hover the entry in the list to see Blizzard's original rendered the same way.",
     -- Parent page

@@ -407,7 +407,7 @@ local function newFormatRow(category, globalName, formatPath)
     return {
         type = "string", dialogControl = "EditBox", draftKey = formatPath,
         label = L["New"],
-        tooltip = L["Your rewritten format. Type `||` for a literal `|` (color codes use this). Needs Rewrite this message."],
+        tooltip = L["Your format for this message. Press Enter or click Save to store it. Type `||` for a literal `|` (color codes use this). Default: PrettyChat's own format. Needs Rewrite this message."],
         -- Parenthesized: gsub returns (string, count), and the count must not travel (PC-R-10).
         get = function() return ((NS.Schema.Get(formatPath) or ""):gsub("|", "||")) end,
         set = function(value) return NS.Schema.Set(formatPath, ((value or ""):gsub("||", "|"))) end,
@@ -447,7 +447,7 @@ local function buildStringRow(pane, category, globalName, refreshers)
     -- switch above it, and New needs the tick (options-ui-§21, Dependent rows). The
     -- category name is interpolated like `Enable %s` (the localization-§1 register row).
     H.AttachTooltip(enable, L["Rewrite this message"],
-        L["Rewrite this message. When off, Blizzard's original wording is used. Needs Enable %s."]:format(category))
+        L["Show this message in the format below. While it is off, Blizzard's original wording is used. Default: on. Needs Enable %s."]:format(category))
     row1:AddChild(enable)
 
     -- The Blizzard GLOBALNAME, beside the tick rather than under it. It is what
@@ -506,7 +506,7 @@ local function buildStringRow(pane, category, globalName, refreshers)
         PrettyChat:ResetString(category, globalName)
     end)
     H.AttachTooltip(resetBtn, L["Reset message"],
-        L["Restore this string to its default."])
+        L["Put this message back to PrettyChat's own format, and tick Rewrite this message again."])
     resetRow:AddChild(resetBtn)
     pane:AddChild(resetRow)
 
@@ -691,7 +691,7 @@ local function buildCategoryBody(ctx, scroll, category, catData)
         PrettyChat:TestToConsole({ kind = "category", value = category })
     end)
     H.AttachTooltip(testBtn, L["Test this category"],
-        L["Write a sample of every %s format string to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its strings as inactive."]
+        L["Write a sample of every %s message to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its messages as inactive."]
             :format(category, category, category))
     enableRow:AddChild(testBtn)
     scroll:AddChild(enableRow)
@@ -1118,7 +1118,7 @@ H.RegisterOptionsPage(CATEGORY_PAGE, CATEGORY_PAGE, function(mainCategory)
         -- page's Defaults MUST NOT narrow to the visible tab), so the sentence names
         -- every tab rather than a category or the selected one, and lists what it
         -- resets on each: the switch, the ticks and the formats (settings rework 2026-12-09, P3).
-        defaultsTooltip = L["Restore every category tab to its defaults: each category's Enable switch, and every message's Rewrite this message tick and format."],
+        defaultsTooltip = L["Restore every Categories setting on this profile to its default: each category's Enable switch, and every message's Rewrite this message tick and format."],
     })
 
     -- Parked for the library to wire onto the Defaults button on first OnShow, and

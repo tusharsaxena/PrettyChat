@@ -324,13 +324,13 @@ Find the cause before changing anything; a fix that only makes the check pass is
   shows its name and one sentence of what it covers (Loot points at Tradeskill for crafted items,
   Currency at Loot for refunds, Experience at Misc, Tradeskill opens "Professions:"); the tab labels
   are still Loot, Currency, Money, Reputation, Experience, Honor, Tradeskill, Misc. Hover *Enable Loot*
-  → "Rewrite Loot messages. When off, every Loot message uses Blizzard's original wording, whatever the
-  switches below say." Pick Experience ▸ *XP Gain (No Source, Group)*, whose global
+  → "Rewrite Loot messages. While it is off, every Loot message uses Blizzard's original wording, whatever the
+  switches below say. Default: on." and the row it needs. Pick Experience ▸ *XP Gain (No Source, Group)*, whose global
   `COMBATLOG_XPGAIN_FIRSTPERSON_UNNAMED_GROUP` is the longest → *Rewrite this message* and the gray
   global share one line with neither wrapped nor clipped; record the window width you checked at.
   Hover each control in the editor → the tooltip titles read *Rewrite this message*, *Original*,
-  *New*, *Preview* and *Reset message*, the same as the controls, and New's and Preview's bodies say
-  "rewritten format". Clear New and press Enter → the refusal ends "Use Reset message to restore it."
+  *New*, *Preview* and *Reset message*, the same as the controls, and New's body says "Your format for
+  this message", Preview's "Your rewritten format". Clear New and press Enter → the refusal ends "Use Reset message to restore it."
   Then the settings check: `/reload`, and every value you set before the update still reads the same
   on the page and in `/pc get`. **Fail:** a wrapped or clipped first line, a tooltip title that differs
   from its control, a tab without a tooltip, or a setting lost or moved. Result: pass (owner, 2026-10-24)
@@ -369,7 +369,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   the first line holds *Enable Loot* in the left half and a **Test this category** button in the right half,
   on one line, with the button's right edge clear of the scroll bar. Walk every tab → *Enable Reputation* and
   *Enable Experience* read in full, not cut off. Hover the button → title *Test this category*, and a body
-  naming Loot, the debug console, `/pc test category Loot`, and that with Enable Loot off its strings are
+  naming Loot, the debug console, `/pc test category Loot`, and that with Enable Loot off its messages are
   marked inactive. Click it → the debug console opens with a `/pc test category Loot` header and only the
   Loot block, and chat gets the one `test: N lines written ...` pointer. Untick *Enable Loot* → the button
   stays live; click it → under `Category: Loot` the line `(Enable Loot is off — these formats aren't being
@@ -449,6 +449,17 @@ Find the cause before changing anything; a fix that only makes the check pass is
   "When this addon's display is shown at all. This addon has no display: here it sets when messages are
   rewritten. Default: Always.". **Fail:** the word *active* in the first, the note missing or after the
   default, or a Lua error. Result:
+- **PANEL-39. The category tabs' tooltips, and Enable grayed with the addon (settings review 2026-12-30,
+  D-3).** Both clients. Categories → Loot, hover each: **Enable Loot** and **Rewrite this message** each say
+  "Default: on." before their "Needs ..." ending; **New** says "Press Enter or click Save to store it." and "Default:
+  PrettyChat's own format."; **Reset message** says it puts the message back to PrettyChat's own format and
+  ticks **Rewrite this message** again; **Test this category** says *message* and *messages*, never *string*; the page's
+  **Defaults** opens "Restore every Categories setting on this profile to its default". Untick **Rewrite this
+  message**, click **Reset message** → it is ticked again. On General turn **Enable PrettyChat** off, go back → *Enable Loot* is
+  gray with the editor under it, on every tab. `/pc set Loot.enabled false` → the box unticks and stays gray; set
+  it back to `true`. Turn **Enable PrettyChat** on → the box is live again. With the addon on and only *Enable Loot* off,
+  the box stays live. **Fail:** a gray box while the addon is on, a live one while it is off, a tooltip too long
+  to read, or a Lua error. Result:
 
 ## PROFILE
 
@@ -1758,7 +1769,7 @@ Owed from the save box run (SB-PC-01 and SB-PC-02, Ka0sAddonsCommonTasks `docs/2
 
 Owed from the fixes of the 2026-12-31 audit (`docs/audits/2026-12-31/`, PC-117): SKIN-36, new, on both clients.
 
-Owed from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`): PANEL-38, new, on both clients.
+Owed from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`): PANEL-38 and PANEL-39, new, on both clients.
 
 ## Release load check
 
