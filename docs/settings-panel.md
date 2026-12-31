@@ -389,3 +389,21 @@ The default formats in `defaults/Defaults.lua` use this palette. Edit `defaults/
 WoW color escapes use `|cAARRGGBB...|r` (AA = alpha, always `ff`). The house style for new defaults is `Category | Context | Source | +/- value`, each segment color-coded.
 
 Addon UI escapes (slash output, `[PC]` prefix, panel gray captions, command-list colors, `/pc test` block markers) are centralized in `NS.Const.Color` (`core/Constants.lua`) — `cyan`/`reset` build the `[PC]` prefix, `yellow`/`white` color the slash-help command names + descriptions (and the gold-key / white-value `/pc list` / `get` / `set` rows), `gray` colors the `/pc test` report's error text (the panel's notes, the alias note and the per-string GLOBALNAME caption read the skin tokens above instead), `gold` is used for the `Category:` header in `/pc test` output, `green` is used for the `Name:` / `Original:` / `Formatted:` labels in the same. Those three hold only for the report sent to chat on a degraded load: the report in the debug console reads the owner tokens `pc.reportLabel`, `pc.reportHead` and `pc.note` instead, with no escape on its header and footer (owner ruling U-25, 2026-11-20; [ARCHITECTURE.md § Skins](./ARCHITECTURE.md#skins)). The mandated slash-commands-§5 output palette adds `listHead` (green "Available settings" / count headers) and `azure` (the `[Category]` group headers) — these exact codes are fixed across every Ka0s addon and must not be substituted. Edit `core/Constants.lua` to retune the addon UI palette; this table above governs the chat-message palette.
+
+## Fixed by design
+
+What the addon fixes on purpose, so that "not configurable" is a decision and not an omission
+(`options-ui-§27`). A row comes back for a ruling when its *Re-open when* happens. Colors kept out of the
+skin are in `Kit.skinValues`, not here.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Editor and list size | `settings/Panel.lua`: `TREE_W`, `TREE_MIN_H`, `TREE_MAX_H`, `TICK_W`, `CAPTION_W` | a 200 px list, at least 260 px tall and fitted to the page, beside half-width and full-width fields | The list has to fit the longest name and the panel's fixed width. | A message name no longer fits, or the panel becomes resizable. | 2026-12-31, `settings/2026-12-30` |
+| Order of tabs and messages | `settings/Schema.lua`: `CATEGORY_ORDER`; `modules/Override.lua`: `NS.SortedStringNames` | a fixed tab order, and a fixed message order in each tab | The page, `/pc list` and `/pc test` agree. | A player asks for another order. | 2026-12-31, `settings/2026-12-30` |
+| Sample values | `modules/Override.lua`: `CLASS_SAMPLE`, `PLAIN_SAMPLE` | *Sample*, 42 and 1.5 | One sample serves the preview, the hover and the report, so they always match. | A new message needs another kind of value. | 2026-12-31, `settings/2026-12-30` |
+| The `[PC]` tag | `core/Constants.lua`: `Const.PREFIX` | on every chat line the addon prints for itself | It tells the addon's own lines from game messages. | The standard changes its tag rule. | 2026-12-31, `settings/2026-12-30` |
+| Refused formats | `settings/Schema.lua`: `refusedBySignature` | a blank format, a placeholder added or changed, or a lone % sign is not saved | The game fills the placeholders in, and a wrong one raises an error in Blizzard's code. | The client stops raising on them. | 2026-12-31, `settings/2026-12-30` |
+| Reach of a rewrite | `modules/Override.lua`: `PrettyChat:ApplyStrings` | every chat frame and every addon sees the new text | The game has one global string for each message. | The client offers one per chat frame. | 2026-12-31, `settings/2026-12-30` |
+| Report speed | `settings/Panel.lua`: `SAMPLE_STEP_LINES` | 50 lines a frame | A full report at once would stall the game. | The report takes noticeably long. | 2026-12-31, `settings/2026-12-30` |
+| First-run skin picker | `core/SkinSetup.lua`: `NS.MaybeShowSkinPicker` | opens once per profile, a few seconds after login; `/pc skin` opens it again | The standard fixes it (`skinning-§3`). | The standard changes it. | 2026-12-31, `settings/2026-12-30` |
+| Profiles page inset | `settings/Profiles.lua`: `newContainer` | 8 px on each side | It lines the page up with the library's pages. | The library draws the page itself. | 2026-12-31, `settings/2026-12-30` |
