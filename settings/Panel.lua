@@ -911,14 +911,14 @@ local function activeCategory(ctx)
 end
 
 -- The gate notice's words, keyed by the gate that is closed (PC-20). Enable off wins over
--- visibility, because nothing is rewritten whatever visibility says. The two combat modes say
--- when rewriting IS active rather than claiming it is off. The visibility values are the
--- library's dropdown labels (OptionsCompose's VISIBILITY_VALUES), quoted as the player reads them.
+-- visibility, because nothing is rewritten whatever visibility says. The visibility sentences are
+-- NS.VISIBILITY_NOTES (modules/Override.lua), which the Test report prints too; they quote the
+-- library's dropdown labels (OptionsCompose's VISIBILITY_VALUES) as the player reads them.
 local GATE_NOTES = {
     disabled    = L["Messages are not rewritten while Enable PrettyChat is off (General > Master controls)."],
-    never       = L["Messages are not rewritten while General visibility is Never (General > Master controls)."],
-    inCombat    = L["Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls)."],
-    outOfCombat = L["Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls)."],
+    never       = NS.VISIBILITY_NOTES.never,
+    inCombat    = NS.VISIBILITY_NOTES.inCombat,
+    outOfCombat = NS.VISIBILITY_NOTES.outOfCombat,
 }
 
 --- Which master gate the Categories page has to explain, or nil while both are open. Reads the

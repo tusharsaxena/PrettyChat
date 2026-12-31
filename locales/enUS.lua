@@ -50,6 +50,7 @@ local enUS = {
     -- below it is fully translatable.
     "Categories",
     -- The gate notice, drawn only while a master gate is closed (PC-20): one line per closed gate.
+    -- The Test report prints the three visibility lines too (NS.VISIBILITY_NOTES).
     "Messages are not rewritten while Enable PrettyChat is off (General > Master controls).",
     "Messages are not rewritten while General visibility is Never (General > Master controls).",
     "Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls).",

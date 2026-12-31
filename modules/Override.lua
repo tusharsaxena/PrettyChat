@@ -848,6 +848,26 @@ local function printFooter(emit, pal, printed, errored)
     emit(paint(pal.note, footer .. ")"))
 end
 
+-- What General visibility does to live chat, keyed by its stored value, for the modes that hold
+-- messages back; `always`, and a value this table does not know, has no line, as
+-- PrettyChat:IsVisible reads them. ONE HOME, TWO SURFACES: the Categories page's gate notice
+-- (settings/Panel.lua's GATE_NOTES) and the Test report below say the same sentence. The two combat
+-- modes say when rewriting IS active rather than claiming it is off.
+NS.VISIBILITY_NOTES = {
+    never       = L["Messages are not rewritten while General visibility is Never (General > Master controls)."],
+    inCombat    = L["Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls)."],
+    outOfCombat = L["Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls)."],
+}
+
+-- The report's note on what keeps the whole addon out of live chat, or nil. Stood down wins:
+-- nothing is rewritten then, whatever visibility says.
+local function reportGateNote(addon)
+    if addon:IsStoodDown() then
+        return L["(addon is currently disabled — these formats aren't being applied to live chat)"]
+    end
+    return NS.VISIBILITY_NOTES[addon:GetVisibility()]
+end
+
 -- Print every format string in a per-category block. For each string
 -- show the global name, the rendered Blizzard original (from the
 -- snapshot taken in OnEnable), and the rendered PrettyChat-configured
@@ -877,9 +897,8 @@ function PrettyChat:Test(filter, sink)
     local emit = sink or NS.Print
     local pal = reportPalette(sink ~= nil)
     emit(paint(pal.note, L["sample of every format string (preview ignores enable toggles):"]))
-    if self:IsStoodDown() then
-        emit(paint(pal.note, L["(addon is currently disabled — these formats aren't being applied to live chat)"]))
-    end
+    local gateNote = reportGateNote(self)
+    if gateNote then emit(paint(pal.note, gateNote)) end
 
     local printed, errored = 0, 0
     local emittedAny = false
