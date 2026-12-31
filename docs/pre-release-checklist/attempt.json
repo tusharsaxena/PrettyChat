@@ -365,8 +365,8 @@
       "recommendation": "Yes: a small change, and Ka0s Range Master already made the same one. The one-time notice may show once more in a later session.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -381,8 +381,8 @@
       "recommendation": "Yes, but at the next showcase build; it need not hold this release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "not now",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
