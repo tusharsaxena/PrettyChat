@@ -39,7 +39,9 @@ local enUS = {
     -- "Test messages", never a bare "Test" (options-ui-§21, Test and Preview): it is a
     -- one-shot report, not a mode (settings rework 2026-12-09, P1).
     "Test messages",
-    "Write a sample of every active format string to the debug console, so you can see what real loot/currency/XP messages will look like. `/pc test` writes the same report there.",
+    "Write a sample of every message this addon covers to the debug console, switched on or not, so you can see what real loot, currency and XP lines look like. `/pc test` writes the same report there.",
+    -- The host note the library adds to General visibility's tooltip.
+    "This addon has no display: here it sets when messages are rewritten.",
     "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected.",
     -- The General sub-page's title and sidebar name (its page KEY stays the literal). Its
     -- header Defaults tooltip is the library's (O.ResetAllTooltip), the words `Reset all

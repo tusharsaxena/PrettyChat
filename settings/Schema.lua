@@ -176,6 +176,12 @@ local MASTER_SPEC = {
     -- `shown` key is ever written. The old `global.minimap.hide` path is simply
     -- an unknown setting now.
     minimapPath = "global.minimap.shown",
+    -- The one sentence the library's General visibility tooltip cannot know: this addon draws no
+    -- display, so the row decides when messages are rewritten (options-ui-§15's host note; settings
+    -- review 2026-12-30, D-2).
+    notes = {
+        visibility = NS.L["This addon has no display: here it sets when messages are rewritten."],
+    },
     -- options-ui-§12's global reset, through this addon's confirmation popup —
     -- the destructive path and its guard are one act (settings/Panel.lua).
     onResetAll = function() PrettyChat:ConfirmResetAll() end,
@@ -194,7 +200,7 @@ local MASTER_SPEC = {
     -- one-shot report reads as a mode otherwise (settings rework 2026-12-09, P1).
     leadButton = {
         text    = NS.L["Test messages"],
-        tooltip = NS.L["Write a sample of every active format string to the debug console, so you can see what real loot/currency/XP messages will look like. `/pc test` writes the same report there."],
+        tooltip = NS.L["Write a sample of every message this addon covers to the debug console, switched on or not, so you can see what real loot, currency and XP lines look like. `/pc test` writes the same report there."],
         onClick = function() PrettyChat:TestToConsole() end,
     },
 }

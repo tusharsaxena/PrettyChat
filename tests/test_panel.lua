@@ -204,6 +204,25 @@ test("the General page closes with [Test] [Reset all settings] on ONE row", func
     t.eq(pair[2], "Reset all settings", "and the reset still closes the tab")
 end)
 
+-- What the two controls say they do (settings review 2026-12-30, D-2; options-ui-§32).
+-- red under: "every active format string", which the report does not mean (it ignores every switch),
+-- and General visibility without the host's note, which speaks of a display this addon has not got.
+test("Test messages and General visibility say what they do here", function()
+    env.GameTooltip.lines, env.GameTooltip.text = nil, nil
+    byLabel(generalWidgets, "Button", L["Test messages"]):Fire("OnEnter")
+    t.eq(env.GameTooltip.text, "Test messages", "the title is the label")
+    t.eq((env.GameTooltip.lines or {})[1],
+        "Write a sample of every message this addon covers to the debug console, switched on or not, so you "
+        .. "can see what real loot, currency and XP lines look like. `/pc test` writes the same report there.",
+        "Test messages covers every message, on or off")
+    env.GameTooltip.lines, env.GameTooltip.text = nil, nil
+    byLabel(generalWidgets, "Dropdown", "General visibility"):Fire("OnEnter")
+    t.eq((env.GameTooltip.lines or {})[1],
+        "When this addon's display is shown at all. This addon has no display: here it sets when messages "
+        .. "are rewritten. Default: Always.",
+        "the library's words, this addon's note, then the default")
+end)
+
 test("the General page draws a strip whose first tab is Master controls", function()
     -- It used to draw NO strip at all: one group, one row, H.RenderRows. A page
     -- with one group still draws a one-tab strip (options-ui-§13), and this is the

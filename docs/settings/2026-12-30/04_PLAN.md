@@ -37,7 +37,7 @@ the last one now reading *Discoveries*.
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
 | D-1 | SC-1 | yes | `docs/settings-panel.md` | none: documentation | none | done | "Settings D-1" |
-| D-2 | SR-1, SR-2 | yes | | | | open | |
+| D-2 | SR-1, SR-2 | yes | `settings/Schema.lua`, `locales/enUS.lua` | `tests/test_panel.lua`: "Test messages and General visibility say what they do here" | PANEL-38 | done | "Settings D-2" |
 | D-3 | SR-3 to SR-7 | yes | | | | open | |
 | D-4 | SR-8 | yes | | | | open | |
 | D-5 | U-1 | yes | none here | none | none | done | "Pre-release: LibKa0s findings filed upstream" |

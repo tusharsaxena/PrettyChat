@@ -442,6 +442,13 @@ Find the cause before changing anything; a fix that only makes the check pass is
   stores. Switch back → the same. Type again, then use **Reset Profile** on a spare profile → the text is gone. Type
   again and accept the page's header **Defaults** → gone. Type again and `/reload` → gone. **Fail:** text
   shown on another message or carried into another profile, or a Lua error. Result:
+- **PANEL-38. What Test messages and General visibility say (settings review 2026-12-30, D-2).** Both clients.
+  General → Master controls: hover **Test messages** → "Write a sample of every message this addon covers to
+  the debug console, switched on or not, ...". Turn *Enable Loot* off on the Categories page and click **Test
+  messages** → the Loot messages are still in the report; turn it on again. Hover **General visibility** →
+  "When this addon's display is shown at all. This addon has no display: here it sets when messages are
+  rewritten. Default: Always.". **Fail:** the word *active* in the first, the note missing or after the
+  default, or a Lua error. Result:
 
 ## PROFILE
 
@@ -1750,6 +1757,8 @@ Owed from the test and sim data re-look of 2026-12-30 (`docs/test-sim/2026-12-30
 Owed from the save box run (SB-PC-01 and SB-PC-02, Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`, `docs/revendor/2026-12-31-v1.151.0/`): PANEL-36 and PANEL-37, new; SLASH-9 and SLASH-11, whose refused text now stays in the New box, so their pass marks came off; SLASH-12 says the same.
 
 Owed from the fixes of the 2026-12-31 audit (`docs/audits/2026-12-31/`, PC-117): SKIN-36, new, on both clients.
+
+Owed from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`): PANEL-38, new, on both clients.
 
 ## Release load check
 
