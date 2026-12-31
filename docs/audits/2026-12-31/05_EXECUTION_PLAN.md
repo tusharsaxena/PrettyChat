@@ -38,6 +38,7 @@ keeps their row numbers. Before each commit, run the green gate in root `CLAUDE.
 
 ## Watch at the release
 
-- Standard v2.154.0 and the LibKa0s tags v1.151.0 and v1.151.1 must be published before this addon is released.
+- Before this addon is released, the LibKa0s tags v1.151.0 and v1.151.1 must be pushed, and the rule
+  `options-ui-§36` must be on the standard's `master`.
 - `settings/Panel.lua` and `tests/test_panel_categories.lua` reach a third acceptance at the 2.3.0 release run,
   which owes the split or a tracked ID. The split was answered "not now".
