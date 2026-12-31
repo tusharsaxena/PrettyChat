@@ -705,7 +705,7 @@ Total.
 - the recorder reaches the flow engine: a stray row is reported once
 - every settings page and every tab opens with no stray-row report
 
-### test_debug_coverage.lua (41)
+### test_debug_coverage.lua (42)
 
 - each combat boundary is one line naming the edge and the state it took
 - arming and disarming the combat watcher is one line each
@@ -747,6 +747,7 @@ Total.
 - a profile switch names the profile, and says so when an error stopped it
 - the first-run skin picker's fate is one [Skin] line: shown, held or queued
 - a picker held by combat says when the wait ended
+- a login held by combat and over before logging is on shows both lines
 - the picker shown at login is in the log once logging is turned on
 
 ### test_profiles.lua (20)
@@ -1034,7 +1035,7 @@ Total.
 | test_panel_categories.lua | 48 |
 | test_save_boxes.lua | 12 |
 | test_flow_report.lua | 2 |
-| test_debug_coverage.lua | 41 |
+| test_debug_coverage.lua | 42 |
 | test_profiles.lua | 20 |
 | test_window_tab.lua | 14 |
 | test_skinsetup.lua | 25 |
@@ -1056,4 +1057,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **830** |
+| **Total** | **831** |

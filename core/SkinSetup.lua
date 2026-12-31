@@ -394,12 +394,17 @@ end
 -- retry that fires stood down does nothing at all. The handle is built on the first ask, when the
 -- library is known to be present; without it the ask answers nil, "unavailable".
 local notice = nil
--- True from the ask that combat held (tracePicker, below) until the notice is recorded or canceled.
-local heldByCombat = false
+-- The sink the hold's line went to (skinSink, below), from an ask that combat held until the notice is
+-- recorded or canceled; nil when nothing is held. The end goes where the hold went, so the log has both.
+local heldSink = nil
+
+--- The login's ask (`fromIdle`) comes while logging is always off, so its lines wait in the console's
+--- at-enable queue; a profile event's is an event, and gated like any other.
+local function skinSink(fromIdle) return fromIdle and NS.DebugLog.DebugAtEnable or NS.Debug end
 
 --- Cancel the pending combat retry, if one is armed. Called by the stand-down.
 function NS.CancelSkinNoticeRetry()
-    heldByCombat = false
+    heldSink = nil
     if notice then notice.Cancel() end
 end
 
@@ -415,8 +420,8 @@ local noticeStore = {
     set = function(v)
         local g = noticeGlobal()
         if g then g.skinNotice = v end
-        if heldByCombat then NS.Debug("Skin", "picker asked for again: combat ended") end
-        heldByCombat = false
+        if heldSink then heldSink("Skin", "picker asked for again: combat ended") end
+        heldSink = nil
     end,
 }
 
@@ -432,10 +437,9 @@ function NS.MaybeShowSkinNotice()
 end
 
 --- What became of the ask, one [Skin] line (debug-logging-§8, held work); nothing when the profile has
---- seen the picker. The login's ask (`fromIdle`) comes while logging is always off, so its line waits
---- in the console's at-enable queue; a profile event's is an event, and gated like any other.
+--- seen the picker.
 local function tracePicker(fromIdle, due, frame, why)
-    local write = fromIdle and NS.DebugLog.DebugAtEnable or NS.Debug
+    local write = skinSink(fromIdle)
     if frame then
         write("Skin", "picker shown (%s)", due and "first run" or "one-time skin notice")
     elseif why == "queued" then
@@ -450,9 +454,9 @@ function NS.MaybeShowSkinPicker(fromIdle)
     local due = pickerDue()
     local frame, why = NS.MaybeShowSkinNotice()
     if not frame and why ~= "queued" then
-        heldByCombat = why == "combat"
+        heldSink = why == "combat" and skinSink(fromIdle) or nil
         frame, why = pickerFirstRun(fromIdle)
-        if heldByCombat then why = "combat" end
+        if heldSink then why = "combat" end
     end
     tracePicker(fromIdle, due, frame, why)
     return frame, why

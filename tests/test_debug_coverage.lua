@@ -749,6 +749,23 @@ test("a picker held by combat says when the wait ended", function()
     t.eq(count(since(D, 0), "[Skin] picker asked for again: combat ended"), 1, joined(since(D, 0)))
 end)
 
+-- red under: the end of a login's hold through NS.Debug, lost with logging off: turning it on later
+-- then shows the hold alone, long after the wait was over.
+test("a login held by combat and over before logging is on shows both lines", function()
+    local inst = ctx.loadAddon()
+    local D = inst.NS.DebugLog
+    inst.addon.db.global.skinNotice = nil
+    inst.env.InCombatLockdown = function() return true end
+    pickerAnswering(inst, { spy = true }, nil, function()
+        inst.NS.MaybeShowSkinPicker(true)
+        inst.env.InCombatLockdown = function() return false end
+        inst.env.__fireTimers()
+    end)
+    D:SetEnabled(true)
+    t.eq(count(since(D, 0), "[Skin] picker held: in combat"), 1, joined(since(D, 0)))
+    t.eq(count(since(D, 0), "[Skin] picker asked for again: combat ended"), 1, joined(since(D, 0)))
+end)
+
 -- red under: the login's ask through the gated NS.Debug, which that moment always finds off.
 test("the picker shown at login is in the log once logging is turned on", function()
     local inst = ctx.loadAddon()

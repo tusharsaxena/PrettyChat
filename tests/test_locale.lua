@@ -350,6 +350,8 @@ local RESIDUE = {
      "the same report line's third form"},
     {"modules/Diagnostics.lua", "not counted",
      "the same report's pending reset, when logging was off as it started"},
+    {"core/SkinSetup.lua", "picker asked for again: combat ended",
+     "the same debug-console line's end of a hold"},
     {"core/SkinSetup.lua", "picker shown (%s)",
      "the same debug-console line's third outcome"},
     {"core/SkinSetup.lua", "first run",
