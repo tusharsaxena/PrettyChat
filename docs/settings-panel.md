@@ -329,13 +329,17 @@ function Schema.NotifyPanelChange(category)
     end
 
     if category == "General" or category == nil then
-        for _, fn in pairs(Schema.refreshers) do pcall(fn) end
+        for name, fn in pairs(Schema.refreshers) do runRefresher(name, fn) end
+        if NS.Config and NS.Config.RefreshCategoriesPage then NS.Config.RefreshCategoriesPage() end
         return
     end
     local fn = Schema.refreshers[category]
-    if fn then pcall(fn) end
+    if fn then runRefresher(category, fn) end
+    if NS.Config and NS.Config.RefreshCategoriesPage then NS.Config.RefreshCategoriesPage() end
 end
 ```
+
+`runRefresher` calls the refresher under `pcall`, so one broken tab cannot stop a write, and while logging is on it traces the error as a `[UI]` line, once per distinct error. `RefreshCategoriesPage` redraws the Categories page only when its gate notice or its grayed tabs no longer match the settings.
 
 A `Schema.Set` from a panel widget or from `/pc set` reaches `Schema.NotifyPanelChange(row.category)`, which re-syncs both. `General` (or `nil`) fans out to every host refresher, because per-string disabled state depends on the master switch.
 

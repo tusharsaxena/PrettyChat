@@ -11,7 +11,7 @@ PrettyChat has two debug surfaces, and both write into the same window:
 
 The console itself is the library's, and its contract lives in LibKa0s's
 [`docs/api/DebugLog/version-28.19.2.7.1-docs.md`](https://github.com/tusharsaxena/LibKa0s/blob/master/docs/api/DebugLog/version-28.19.2.7.1-docs.md)
-(DebugLog 28 with DebugLogDiagnostics 19, DebugLogGates 2, DebugLogWindow 7 and DebugLogTiming 1 is the vendored set, from LibKa0s v1.148.0, whose Tool window scale (LibKa0s#167) sizes the console and its copy window: minor 26 brought the stepped report, `stepReports` and `D:CancelReport`, DebugLogTiming the `D:OpenTimer` behind the Categories page's `[TIMING]` lines, and DebugLogDiagnostics 19 (LibKa0s#154) steps `/pc diagnostics` the same way: PrettyChat's ~60-line report still writes in the verb's frame, but one started while a Test report fills queues behind it, with `Diagnostics: N lines written, M to come` in chat). This page covers
+(DebugLog 28 with DebugLogDiagnostics 19, DebugLogGates 2, DebugLogWindow 7 and DebugLogTiming 1 is the vendored set, from LibKa0s v1.148.0, whose Tool window scale (LibKa0s#167) sizes the console and its copy window: minor 26 brought the stepped report, `stepReports` and `D:CancelReport`, DebugLogTiming the `D:OpenTimer` behind the Categories page's `[TIMING]` lines, and DebugLogDiagnostics 19 (LibKa0s#154) steps `/pc diagnostics` the same way: PrettyChat's ~70-line report still writes in the verb's frame, but one started while a Test report fills queues behind it, with `Diagnostics: N lines written, M to come` in chat). This page covers
 only what PrettyChat adds on top.
 
 ## The console

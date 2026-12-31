@@ -50,7 +50,7 @@ AceGUI widgets, frames and report lines:
 | Categories page | first open; a click on each of the eight category tabs; a string selected in the list (redraws the editor pane alone); a category's Enable toggle (redraws the muted tabs); an in-place format edit |
 | General page | first open (library-drawn from the schema, so it owes no scenario; measured as the page a player meets first) |
 | `/pc list` | the full listing, every row's stored value, to chat (222 lines) |
-| `/pc diagnostics` | the report into an emptied console (59 lines headless) |
+| `/pc diagnostics` | the report into an emptied console (69 lines headless) |
 | `Test messages` report | the lines written in the caller's frame (the header alone), then the fill a frame at a time (8 steps of at most 50 lines) |
 | The skin picker's eye sample | the lines written in the caller's frame (none), then the fill a frame at a time (8 steps) |
 
@@ -87,7 +87,7 @@ Before and after, offline (`tests/perf.lua`, both kit profiles): `reportTest` li
 ### The diagnostics report and the settings pages on LibKa0s v1.138.0 (IR-R-PrettyChat)
 
 - **#154, the diagnostics report.** DebugLogDiagnostics 19 steps `RunDiagnostics` on a `stepReports`
-  console, which this one is. Alone, the ~60-line report is under `REPORT_SYNC_LINES` (100) and still writes
+  console, which this one is. Alone, the ~70-line report is under `REPORT_SYNC_LINES` (100) and still writes
   in the verb's frame, so the `/pc diagnostics` scenario above does not move. Started while the Test report
   fills, it now queues behind the fill instead of flushing the rest of the Test report in the verb's frame,
   and chat reads `Diagnostics: N lines written, M to come` (`tests/test_panel.lua`). This addon never

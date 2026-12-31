@@ -18,7 +18,7 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 37 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines, Tool window scale, the default a composed row's tooltip says, the windows Tool window scale's tooltip names, the New format save box, and its unsaved text through a redraw and a profile switch |
+| PANEL-1 – 40 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines, Tool window scale, the default a composed row's tooltip says, the windows Tool window scale's tooltip names, the New format save box, its unsaved text through a redraw and a profile switch, what Test messages and General visibility say, the category tabs' tooltips with Enable grayed with the addon, and the Misc tab reading Discoveries |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
 | STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
@@ -486,7 +486,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Blizzard's wording. Choose `Default` → formatted again. Choose `Alt` → Blizzard's wording. Tick it on
   `Alt` and choose `Default`. Result: pass (owner-marked 2026-10-10)
 - **PROFILE-4. One debug line per profile act.** `/pc debug on`, open the console. Switch profile on the
-  page → exactly one `[Profile] switched → applied N restored M` line. Create `Scratch`, and on it use
+  page → exactly one `[Profile] switched to '<name>' → applied N restored M` line (DIAG-36 checks the name). Create `Scratch`, and on it use
   Copy From ▸ `Default` → exactly one `[Set] copied profile 'Default' → 'Scratch'` line. Press Reset
   Profile → exactly one `[Set] reset profile 'Scratch' to defaults` line. `/pc resetall` → exactly one
   `[Set] reset profile 'Scratch' to defaults (N rows)` line. Choose `Default`, delete `Scratch`,
