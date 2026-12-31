@@ -254,19 +254,28 @@ end
 -- setup already fills, and the picker builds its window and, for its preview, the debug console, with
 -- no player action asking for either. LibKa0s-Stepper-1.0's idle queue runs the ask IDLE_DELAY (5)
 -- seconds after PLAYER_ENTERING_WORLD, out of combat, once a session. The job re-reads the profile
--- and the latch then, so an addon disabled in between shows nothing. The queue's frame and timer are
+-- and the latch then, so an addon that is off by then shows nothing and writes nothing. The queue's frame and timer are
 -- the library's, shared by every Ka0s addon, so they are not this addon's to stand down. A profile
 -- event and `/pc skin` are the player's own act and show the picker at once. Without the library
 -- the picker is asked for in this frame, as before.
 NS.FIRST_RUN_IDLE_KEY = "PrettyChat.firstRunPicker"
+
+-- The login's ask, on either route. A stood-down addon does not ask at all (slash-commands-§7, PC-120):
+-- the library's stood-down ask records a notice another addon claimed, a SavedVariables write from a
+-- login. Not in NS.MaybeShowSkinNotice, whose other caller is a profile event, the player's own act.
+local function askFirstRunPicker(fromIdle)
+    if PrettyChat.IsStoodDown() then return end
+    NS.MaybeShowSkinPicker(fromIdle)
+end
+
 local function queueFirstRunPicker()
     if not NS.MaybeShowSkinPicker then return end
     local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
     if not (Stepper and type(Stepper.WhenIdle) == "function") then
-        NS.MaybeShowSkinPicker()
+        askFirstRunPicker()
         return
     end
-    Stepper.WhenIdle(NS.FIRST_RUN_IDLE_KEY, function() NS.MaybeShowSkinPicker(true) end)
+    Stepper.WhenIdle(NS.FIRST_RUN_IDLE_KEY, function() askFirstRunPicker(true) end)
 end
 
 function PrettyChat:OnEnable()

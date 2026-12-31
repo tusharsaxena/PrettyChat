@@ -20,7 +20,7 @@ works.
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
 | PANEL-1 – 35, PANEL-38 – 40 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines, Tool window scale, the default a composed row's tooltip says, the windows Tool window scale's tooltip names, what Test messages and General visibility say, the category tabs' tooltips with Enable grayed with the addon, and the Misc tab reading Discoveries |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
-| STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
+| STATE-1 – 9 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, the notice waiting out combat, and a disabled login recording no notice |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 12 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string, the skill-up and progression lines |
 | TEST-1 – 18 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, a name or a sum of money previewed in the format's color, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain, the report and the eye's sample filling a step a frame, a fill stopped by the stand-down, Copy and a report while the sample fills, the General visibility line |
@@ -539,6 +539,13 @@ Find the cause before changing anything; a fix that only makes the check pass is
   `/dump PrettyChatDB.global.skinNotice` prints a number. Close it and wait another ten seconds → it
   does not come back. **Fail:** the picker shows in combat, never shows after combat, or shows twice;
   the library's retry (LibKa0s v1.129.0) is not asking as the hand-rolled one did. Result: owner reported pass (2026-12-25)
+- **STATE-9. A disabled login records no skin notice (PC-120).** With Ka0s Loot History also enabled,
+  out of combat: `/pc disable`, then
+  `/run PrettyChatDB.global.skinNotice = nil; LootHistoryDB.global.skinNotice = nil`, then `/reload` →
+  Loot History shows the skin picker. Wait fifteen seconds → no Pretty Chat picker, no Lua error, and `/dump PrettyChatDB.global.skinNotice`
+  prints `nil`. `/pc enable`. The picker may show once more at a later login; that is expected.
+  **Fail:** the dump prints a number; the job the login queued wrote to the settings of an addon that
+  is switched off. Result:
 
 ## COMBAT
 
@@ -1784,6 +1791,8 @@ Owed from the fixes of the 2026-12-31 audit (`docs/audits/2026-12-31/`, PC-117):
 Owed from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`): PANEL-38, PANEL-39 and PANEL-40, new, on both clients.
 
 Owed from the debug coverage fixes of 2026-12-31 (`docs/debug-coverage/2026-12-30/`): DIAG-35 to DIAG-38, new, on both clients.
+
+Owed from the fixes of the second 2026-12-31 audit (`docs/audits/2026-12-31-2/`, PC-120): STATE-9, new.
 
 ## Release load check
 

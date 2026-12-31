@@ -295,6 +295,36 @@ test("disabled/4c: a Test report and the eye's sample still filling are canceled
     t.eq(i.env.__fireTimers(), 0, "so nothing runs after the stand-down")
 end)
 
+-- The first-run picker's ask that the login queues (PC-120). Another Ka0s addon has claimed the skin
+-- notice, which is when the library's stood-down ask records it in this addon's account settings.
+local function noticeClaimedElsewhere(i)
+    i.addon.db.global.skinNotice = nil
+    i.env.LibStub("LibKa0s-Options-1.0").__noticeClaimed = 1e9
+    i.env.__resetSvWrites()
+end
+
+-- red under: drop the IsStoodDown return from askFirstRunPicker (core/PrettyChat.lua) -- the job then
+-- writes db.global.skinNotice on a disabled addon, a few seconds after login.
+test("disabled/4d: the login's queued picker job writes nothing once the addon is off (PC-120)", function()
+    local i = ctx.loadAddon()
+    disable(i)
+    noticeClaimedElsewhere(i)
+    t.truthy(i.toIdle(), "the idle job ran")
+    t.truthy(i.addon.IsStoodDown(), "on an addon still stood down")
+    t.eq(#i.env.__svWrites(), 0, "zero SavedVariables writes from the queued job")
+    t.nilv(i.addon.db.global.skinNotice, "and the skin notice is not recorded")
+end)
+
+-- red under: the same return dropped, on the route a library without its Stepper takes.
+test("disabled/4e: nor does the ask a login makes at once with no Stepper major (PC-120)", function()
+    local i = ctx.loadAddon({ skip = { "libs/LibKa0s/Stepper.lua", "libs/LibKa0s/StepperIndex.lua" } })
+    disable(i)
+    noticeClaimedElsewhere(i)
+    i.addon:OnEnable()   -- the next login, on a profile stored as off
+    t.truthy(i.addon.IsStoodDown(), "the login found the addon switched off")
+    t.nilv(i.addon.db.global.skinNotice, "and the skin notice is not recorded")
+end)
+
 -- ── 5. nothing is drawn ─────────────────────────────────────────────────────
 
 test("disabled/5: nothing is drawn — and for THIS addon that is the globals", function()
