@@ -18,7 +18,7 @@
 -- With the line removed, `luacheck .` reported SIXTEEN findings, and ELEVEN of them were not
 -- conventions at all — eleven files opened `local addonName, NS = ...` over a folder name they
 -- never read. All eleven are gone from the source as of `M4c-06` rather than re-parked in a
--- narrower suppression, and the five that remain are receivers a calling convention forces,
+-- narrower suppression, and the ones that remain are receivers a calling convention forces,
 -- named file by file. A twelfth thing the blanket hid was that one of its own three entries,
 -- `212/event`, matched nothing in this addon and never had.
 --

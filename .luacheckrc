@@ -43,7 +43,7 @@ exclude_files = {
 -- coverage of an Ace3 convention this addon does not happen to use, which is the same defect
 -- `M4-11` names, one step further along -- it silenced a code that was never reported.
 --
--- The FIVE that remain are the `<code>/<variable>` stanzas at the foot of this file, one per file
+-- The ones that remain are the `<code>/<variable>` stanzas at the foot of this file, one per file
 -- and one variable each.
 
 -- Writable globals the addon owns.
@@ -146,7 +146,7 @@ files["settings/Panel.lua"] = {
 }
 
 -- AceConsole-3.0 invokes the handler registered by `RegisterChatCommand` on the addon object --
--- core/PrettyChat.lua:75 registers it BY NAME, `"OnSlashCommand"`, so the library looks the method
+-- `PrettyChat:OnInitialize` registers it BY NAME, `"OnSlashCommand"`, so the library looks the method
 -- up on the addon and calls it as `self[name](self, input)`. The receiver arrives whether the body
 -- reads it or not; this one hands `input` straight to the LibKa0s-Slash-1.0 instance in this
 -- file's `Sl` upvalue. A dot-defined function would land the addon table in `input`.

@@ -45,8 +45,8 @@ end
 -- the schema build and the panel's string list -- is byte-stable across /reload
 -- (PC-16) and cannot drift from the others: this is the ONE place that order is
 -- decided (PRETTYCHAT-R-09). Memoizing is safe because NS.Defaults is static after
--- load; nothing writes it at runtime. The saving is unmeasured (there is no
--- tests/perf.lua, by exemption) -- the point is one ordering rule, not speed.
+-- load; nothing writes it at runtime. The saving is unmeasured (tests/perf.lua has
+-- no scenario for it) -- the point is one ordering rule, not speed.
 --
 -- The order is the CURATED one (item 020, PRC-L01): each defaults entry's data-only
 -- `order`, ties and unranked entries broken by GLOBALNAME, every unranked entry after

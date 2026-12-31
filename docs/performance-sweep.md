@@ -5,9 +5,11 @@ summarizes and the `performance-§12` row of
 [`## Documented deviations`](./ARCHITECTURE.md#documented-deviations) ratifies: the committed
 whole-repo sweep that proves criterion (a), and the one load-time cost that was measured and removed.
 Moved here from `performance.md` so that page fits one screen (`documentation-§3`); the prose moved
-verbatim. The result block below was last re-taken on 2026-12-30, on the LibKa0s v1.150.0 tree, by running the
-command in the pre-release docs sync: the same forty-seven lines, with only `settings/Panel.lua`'s three
-moved. Before that it was re-taken on 2026-12-20, on the LibKa0s v1.137.0 tree, by running
+verbatim. The result block below was last re-taken on 2026-12-31, on the LibKa0s v1.151.1 tree, by running the
+command after the fixes of that day's audit (PC-104): forty-nine lines, the two new ones in the save box
+tests' helper, `tests/save_box_bench.lua`, the rest unchanged but for moved line numbers. Before that it was
+re-taken on 2026-12-30, on the LibKa0s v1.150.0 tree, in the pre-release docs sync: forty-seven lines, with
+only `settings/Panel.lua`'s three moved. Before that it was re-taken on 2026-12-20, on the LibKa0s v1.137.0 tree, by running
 the command, in PL-R-PrettyChat's docs commit (the perf, loads and windows run): the same forty-seven lines,
 with line numbers moved by that run's edits and nothing added, because the stepped console fill's timer is
 the library's (below). Before that it was re-taken on 2026-12-08, on the LibKa0s v1.129.0 tree, in the commit that moved the skin notice's combat retry into the library's
@@ -37,7 +39,7 @@ under `docs/` and are covered by it. The rest are the vendored payloads (`libs/`
 the generated data (`GlobalStrings/`). **Nothing that ships is excluded**, and `tests/` is deliberately
 still in scope.
 
-Result, verbatim, as re-taken on 2026-12-30 — **forty-seven lines across thirteen files**, sorted
+Result, verbatim, as re-taken on 2026-12-31 — **forty-nine lines across fourteen files**, sorted
 by file and line:
 
 ```
@@ -55,20 +57,22 @@ core/CoreSetup.lua:141:Util.SafeRegisterUnitEvent = lib.SafeRegisterUnitEvent
 core/CoreSetup.lua:142:Util.SafeRegisterEvents    = lib.SafeRegisterEvents
 core/LifecycleSetup.lua:41:-- notice's combat retry (the C_Timer.NewTimer O.SkinNoticeArm arms), canceled (NS.CancelSkinNoticeRetry). There is
 core/LifecycleSetup.lua:42:-- nothing else — this addon arms no AceTimer, no C_Timer ticker and no OnUpdate, it registers no message and no
-core/SkinSetup.lua:389:-- hand-roll (PCS-1's C_Timer.NewTimer). A stand-down must leave nothing armed (slash-commands-§7):
+core/SkinSetup.lua:392:-- hand-roll (PCS-1's C_Timer.NewTimer). A stand-down must leave nothing armed (slash-commands-§7):
 modules/Override.lua:166:-- Registration goes through LibKa0s-Core's SafeRegisterEvents (bound as
 modules/Override.lua:167:-- NS.Util.SafeRegisterEvents by core/CoreSetup.lua): the C_EventUtils.IsEventValid
 modules/Override.lua:240:        combatWatcher:SetScript("OnEvent", onCombatEdge)
 modules/Override.lua:252:    traceWatch(true, NS.Util.SafeRegisterEvents(combatWatcher, WATCH_EVENTS, nil, NS.RejectedEvents))
-settings/Panel.lua:809:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
-settings/Panel.lua:812:    if C_Timer and C_Timer.After then
-settings/Panel.lua:813:        C_Timer.After(0, function() fitTree(ctx) end)
+settings/Panel.lua:825:    -- A frame later, both are true. C_Timer.After(0, ...) is the client's own way
+settings/Panel.lua:828:    if C_Timer and C_Timer.After then
+settings/Panel.lua:829:        C_Timer.After(0, function() fitTree(ctx) end)
 settings/Profiles.lua:148:--- redrawn a frame later (the header above says why). Without C_Timer, which a live client
 settings/Profiles.lua:155:    if not (shown and C_Timer and C_Timer.After) then
 settings/Profiles.lua:161:    C_Timer.After(0, redrawNextFrame)
+tests/save_box_bench.lua:79:    local create, hook, after = gui.Create, env.hooksecurefunc, env.C_Timer.After
+tests/save_box_bench.lua:101:    env.C_Timer.After = function(delay, fn)
 tests/test_disabled.lua:28:-- arms no AceTimer, no C_Timer ticker and no OnUpdate, registers no message and no
-tests/test_disabled.lua:249:-- red under: C_Timer.After retry (the one-time skin notice's combat retry was an
-tests/test_disabled.lua:250:-- uncancelable C_Timer.After: it survived the stand-down, and when it fired its
+tests/test_disabled.lua:253:-- red under: C_Timer.After retry (the one-time skin notice's combat retry was an
+tests/test_disabled.lua:254:-- uncancelable C_Timer.After: it survived the stand-down, and when it fired its
 tests/test_libka0s.lua:850:test("degraded SafeRegisterEvents records a rejected name and registers the rest", function()
 tests/test_libka0s.lua:852:    -- (the call raises on nil), call target:RegisterEvent without the pcall (the bad
 tests/test_libka0s.lua:863:    local ok, n = pcall(Util.SafeRegisterEvents, frame, events, nil, rejected)
@@ -109,7 +113,9 @@ and the three binds to `LibKa0s-Core`'s own): wrappers that subscribe nothing un
 them a frame, and the only caller is the combat watcher. Twelve are suite code that drives those
 wrappers or pins the watcher (`tests/test_libka0s.lua`, `tests/test_override.lua`,
 `tests/test_surface_parity.lua`); the `tests/test_libka0s.lua` lines are all the one test *degraded
-SafeRegisterEvents records a rejected name and registers the rest*, so find it by that name. The
+SafeRegisterEvents records a rejected name and registers the rest*, so find it by that name. Two are
+`tests/save_box_bench.lua`, a test helper that swaps the mock's `C_Timer.After` for a recorder; it is never
+shipped. The
 remaining **six are call sites in shipped code**, and they are the first three of the four sections
 below: the combat watcher, one next-frame layout fit in the settings panel and the Profiles page's
 next-frame redraw. The fourth, the skin notice's combat retry, is armed by the library on this addon's
