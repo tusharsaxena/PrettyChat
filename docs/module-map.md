@@ -107,7 +107,7 @@ The object is registered in `core/PrettyChat.lua`; its methods hang off that sha
 ```lua
 -- Lifecycle (core/PrettyChat.lua)
 PrettyChat:OnInitialize()              -- AceDB, migrations, the three AceDB profile callbacks, slash registration ("/pc" + "/prettychat")
-PrettyChat:OnEnable()                  -- snapshot Blizzard originals → SyncCombatWatch → ApplyStrings → RegisterPanels
+PrettyChat:OnEnable()                  -- snapshot Blizzard originals → SyncCombatWatch → ApplyStrings → RegisterPanels → the first-run skin picker queued for idle
 PrettyChat:OpenConfig()                -- a one-line delegate to NS.Helpers.OpenOptionsPanel(); the library owns the combat gate, the OpenToCategory call and the pcall'd left-tree expansion
 
 -- Override pipeline (modules/Override.lua — also see data-flow.md)

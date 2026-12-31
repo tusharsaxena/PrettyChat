@@ -11,6 +11,7 @@ filter, hooks no chat frame, and has no `OnUpdate` handler and no ticker. Its wh
 | When | What runs |
 |---|---|
 | Login (`OnInitialize`, `OnEnable`) | AceDB, migrations, one snapshot of Blizzard's originals, one `ApplyStrings` pass |
+| About 5 s after the world loads, out of combat, on a profile that has not closed the skin picker | the first-run skin picker and the debug console its eye opens, built once by `LibKa0s-Stepper-1.0`'s idle queue and not in the login frame (PC-117) |
 | A settings change, or a combat boundary while `General.visibility` is `inCombat` / `outOfCombat` | one `ApplyStrings` pass (a boundary: at most twice per fight) |
 | A settings-panel category render, panel open | one AceGUI tree build and **one** `C_Timer.After(0, …)` layout fit |
 | A Test report longer than 100 lines, or the skin picker's eye sample | a one-run `LibKa0s-Stepper-1.0` fill, 50 console lines a frame (eight frames for the full 394-line report), canceled at stand-down and by the console's Clear; it steps in combat too (`combat = "run"`), because the player asked for the report, and it is never armed by a combat event |
@@ -65,8 +66,9 @@ frame budget. Collecting the lines is cheap; the console's per-line append is th
   K still to write.`), and the rest 50 lines a frame through `LibKa0s-Stepper-1.0`.
 - **The eye's quiet sample** has no header for the library to write, so `settings/Panel.lua` steps it on its
   own stepper: the lines are collected in the caller's frame and written from the next frame on, 50 a step.
-  This matters most at a first login: the first-run picker shows in `OnEnable`, and its eye's enter used to
-  put all 394 lines in the login frame (performance-§13, S-2 of the audit). With logging on, the fill ends on
+  This mattered most at a first login: the first-run picker showed in `OnEnable`, and its eye's enter used to
+  put all 394 lines in the login frame (performance-§13, S-2 of the audit). Since PC-117 the picker itself
+  waits for the idle moment, so the login frame builds neither window. With logging on, the fill ends on
   one `[TIMING] PrettyChat sample: <n> steps, ...` line.
 - **Stand-down and Clear.** `PrettyChat.StandDown` calls `D:CancelReport()` (one `<n> report line(s) not
   written: stopped` line) and `NS.CancelSample()`; the console's Clear drops both (its `onClear`).

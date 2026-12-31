@@ -45,7 +45,8 @@ local addonName, NS = ...
 --   NS.MaybeShowSkinPicker() the first-run skin picker (LibKa0s OptionsSkinPicker, owner ruling
 --                           O3): `O.SkinPicker` while the profile's `skin.pickerSeen` is false, the
 --                           addon stands up and the player is out of combat. Answers the frame, or
---                           nil, "queued" behind another Ka0s addon's picker, or nil.
+--                           nil, "queued" behind another Ka0s addon's picker, or nil. `true` is the
+--                           login's idle job: it only ever shows, never takes a picker down.
 --   NS.HideSkinPicker()     takes a shown picker down (its pending preview put back) or out of the
 --                           queue WITHOUT marking it seen: the stand-down, a profile that has seen
 --                           it, and first on every profile event.
@@ -253,18 +254,18 @@ end
 
 -- ── the first-run skin picker (LibKa0s OptionsSkinPicker, owner ruling O3, the console eye) ───
 --
--- WHEN. Once at login, from PrettyChat:OnEnable after the latch has its answer (OnInitialize
--- applied the stored skin), and again after every profile event (core/PrettyChat.lua's shared
--- adopt path), because a new, copied or reset profile carries its own `pickerSeen`. Never while
--- the addon stands down, and never in combat.
+-- WHEN. Once after login, a few seconds after the world has loaded and out of combat, and again
+-- after every profile event (core/PrettyChat.lua's shared adopt path), because a new, copied or
+-- reset profile carries its own `pickerSeen`. Never while the addon stands down, and never in combat.
 --
--- WHY NOT DEFERRED. LootHistory lights a two-second fuse at login and holds a start in combat for
--- PLAYER_REGEN_ENABLED on an AceEvent target. PrettyChat registers no event of its own while
--- running and arms one timer only, the one-time skin notice's combat retry below, which the
--- stand-down cancels (core/LifecycleSetup.lua; tests/test_disabled.lua pins both), and it has
--- no AceEvent to embed. So it shows at OnEnable, the way the frameless LibKa0sSkinTester does, and
--- a login in combat (a /reload mid-fight) simply skips: `pickerSeen` is still false, so the next
--- login or profile event out of combat shows it.
+-- WHY THE LOGIN ONE WAITS (performance-§13, PC-117). PrettyChat:OnEnable queues it on
+-- LibKa0s-Stepper-1.0's idle queue, because the picker and the console its eye opens are two windows
+-- built with no player action, and the login frame is every addon's. The queue waits out combat, so
+-- a /reload mid-fight shows the picker after the fight. The event frame and the timer are the
+-- library's, shared by every Ka0s addon: this addon still registers no event for the picker, and the
+-- one timer it arms itself is the one-time skin notice's combat retry below, which the stand-down
+-- cancels (core/LifecycleSetup.lua; tests/test_disabled.lua pins both). A profile event asks at once,
+-- and one in combat shows nothing: `pickerSeen` is still false, so the next login shows it.
 --
 -- SEEN. The library calls `onClose` once per showing, by any route the player takes (Apply, its
 -- close control, the gear, Escape), and once for a picker still queued behind another Ka0s addon's
@@ -367,11 +368,13 @@ end
 
 --- Show the picker when this profile has not seen it: answers O.SkinPicker's frame, or nil, "queued"
 --- while another Ka0s addon's picker is up (it shows when that one closes), or nil.
-function NS.MaybeShowSkinPicker()
+--- `fromIdle` (OnEnable's idle job, core/PrettyChat.lua) only ever shows: on a profile that has seen
+--- the picker it leaves alone one the player opened with `/pc skin` since the loading screen.
+function NS.MaybeShowSkinPicker(fromIdle)
     local O = NS.Helpers
     if not (O and type(O.SkinPicker) == "function") then return nil end
     if not pickerDue() then
-        NS.HideSkinPicker()
+        if not fromIdle then NS.HideSkinPicker() end
         return nil
     end
     local inCombat = _G.InCombatLockdown
@@ -419,10 +422,10 @@ function NS.MaybeShowSkinNotice()
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker
-function NS.MaybeShowSkinPicker()
+function NS.MaybeShowSkinPicker(fromIdle)
     local frame, why = NS.MaybeShowSkinNotice()
     if frame or why == "queued" then return frame, why end
-    return pickerFirstRun()
+    return pickerFirstRun(fromIdle)
 end
 
 --- The reserved `/pc skin` verb's act (LibKa0s v1.82.0, OptionsSkinPicker minor 3, ruling D-16):

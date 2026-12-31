@@ -230,6 +230,26 @@ function PrettyChat:SnapshotOriginals()
     end
 end
 
+-- THE FIRST-RUN SKIN PICKER WAITS FOR IDLE (performance-§13, *Never stacked on the login,
+-- world-entry or regen frame*; PC-117). OnEnable runs in PLAYER_LOGIN's frame, which every addon's
+-- setup already fills, and the picker builds its window and, for its preview, the debug console, with
+-- no player action asking for either. LibKa0s-Stepper-1.0's idle queue runs the ask IDLE_DELAY (5)
+-- seconds after PLAYER_ENTERING_WORLD, out of combat, once a session. The job re-reads the profile
+-- and the latch then, so an addon disabled in between shows nothing. The queue's frame and timer are
+-- the library's, shared by every Ka0s addon, so they are not this addon's to stand down. A profile
+-- event and `/pc skin` are the player's own act and show the picker at once. Without the library
+-- the picker is asked for in this frame, as before.
+NS.FIRST_RUN_IDLE_KEY = "PrettyChat.firstRunPicker"
+local function queueFirstRunPicker()
+    if not NS.MaybeShowSkinPicker then return end
+    local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    if not (Stepper and type(Stepper.WhenIdle) == "function") then
+        NS.MaybeShowSkinPicker()
+        return
+    end
+    Stepper.WhenIdle(NS.FIRST_RUN_IDLE_KEY, function() NS.MaybeShowSkinPicker(true) end)
+end
+
 function PrettyChat:OnEnable()
     -- LibSharedMedia is not vendored here, so an addon that embeds it may have loaded after
     -- core/MediaSetup.lua's file-load call. First, so the first-run picker below sees the faces.
@@ -282,12 +302,9 @@ function PrettyChat:OnEnable()
     if NS.Launcher then NS.Launcher:Register() end
 
     -- The first-run skin picker (owner ruling O3, core/SkinSetup.lua), on a profile that has not
-    -- closed it: after the latch has its answer, so a stood-down addon shows nothing, and after
-    -- the panels are registered, so its gear can open the Skin tab. The first-run picker is not
-    -- deferred and not held through combat: a login in combat skips it and the next one shows it.
-    -- The one-time skin notice alone retries through combat, on the one timer this addon arms,
-    -- which the stand-down cancels (core/SkinSetup.lua, PCS-1).
-    if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
+    -- closed it: queued for the idle moment above, never built in this frame. A login in combat
+    -- shows it once the fight is over.
+    queueFirstRunPicker()
     -- No boot-summary debug line here: the session-only debug flag is off at load, so it
     -- would never render. The self-identifying [Init] summary rides the DebugLog:SetEnabled
     -- seam instead (debug-logging-§5/§8).

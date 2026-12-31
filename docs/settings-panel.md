@@ -241,9 +241,9 @@ no-op for an owner that ignores its panel.
 **The first-run skin picker** (owner ruling O3; LibKa0s `OptionsSkinPicker`). The library titles it
 *Choose a skin* and puts this addon's label, *Ka0s Pretty Chat* (`Skin:OwnerLabel`), on its own line
 above the dropdown (`frame.ownerLabel`, LibKa0s v1.81.0). While the active
-profile's `skin.pickerSeen` is false, `NS.MaybeShowSkinPicker` shows the library's picker at the end
-of `OnEnable` and after every profile event, unless the addon stands down or the player is in
-combat (a login in combat skips it, and the next login out of combat shows it). PrettyChat has no
+profile's `skin.pickerSeen` is false, `NS.MaybeShowSkinPicker` shows the library's picker a few
+seconds after login and at once after every profile event, unless the addon stands down or the player
+is in combat (after a login in combat it waits for the end of the fight). PrettyChat has no
 window or test mode, so the picker's **eye** previews on the debug console (`spec.preview`, mode
 `"console"`, LibKa0s OptionsSkinPicker minor 11): opened with the console hidden, the picker opens it
 filled with `/pc test`'s sample lines, the Test messages button's act; the eye hides and shows it again, lit

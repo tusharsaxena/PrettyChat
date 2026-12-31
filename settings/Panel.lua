@@ -194,8 +194,8 @@ end
 -- `stepReports` (core/DebugLogSetup.lua), so the header lands in the click's frame and the rest a
 -- step a frame. The quiet half has no header for the library to write, so it steps here, through
 -- LibKa0s-Stepper-1.0: the lines are collected in the caller's frame (cheap) and written from the
--- next frame on, SAMPLE_STEP_LINES a step. That matters most at login, where the first-run picker's
--- eye calls this inside OnEnable (performance-§13: nothing in the login frame). A new sample drops
+-- next frame on, SAMPLE_STEP_LINES a step. That matters most just after login, where the first-run
+-- picker's eye calls this in the frame that builds the picker (performance-§13). A new sample drops
 -- the rest of the old one; the console's Clear (its onClear) and the stand-down drop it too.
 local StepperLib = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
 local SAMPLE_STEP_LINES = 50

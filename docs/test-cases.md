@@ -820,12 +820,16 @@ Total.
 - Skin surfaces: a note token that does not resolve still builds every page, in today's gray
 - Skin surfaces: settings/ writes no typed gray and no typed tooltip color
 
-### test_skin_picker.lua (17)
+### test_skin_picker.lua (21)
 
 - Skin picker: the spec names this owner, its seams and the Skin tab, with no one-shot eye
-- Skin picker: a fresh profile shows it at OnEnable, with no timer and no event armed
+- Skin picker: the login frame builds no picker, no console and no sample (PC-117)
+- Skin picker: a fresh profile shows it at the idle moment after login, once
+- Skin picker: disabled before the idle moment, the queued ask shows nothing
+- Skin picker: the idle job never takes down a picker the player opened on a seen profile
+- Skin picker: with no Stepper major it is asked for in OnEnable, as before
 - Skin picker: an unseen profile shows it; a seen one does not, and takes it down
-- Skin picker: never in combat; the next start out of combat shows it
+- Skin picker: never in combat; a login in combat shows it after the fight
 - Skin picker: never while the addon is switched off; the stand-down takes it down unmarked
 - Skin picker: a new profile and a reset profile show it again; a seen one stays down
 - Skin picker: a profile event takes a shown picker down before the new skin is applied
@@ -1011,7 +1015,7 @@ Total.
 | test_skinsetup.lua | 25 |
 | test_skin_outline.lua | 11 |
 | test_skin_surfaces.lua | 11 |
-| test_skin_picker.lua | 17 |
+| test_skin_picker.lua | 21 |
 | test_skin_verb.lua | 6 |
 | test_skin_preview.lua | 18 |
 | test_glyphs.lua | 1 |
@@ -1027,4 +1031,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **801** |
+| **Total** | **805** |

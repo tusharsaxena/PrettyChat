@@ -29,7 +29,7 @@ works.
 | DIAG-1 – 34 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade, the diagnostics report queued behind a filling Test report |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
 | RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135, RV-137, RV-138 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged; v1.137.0: a clean load, the settings pages and the console's reports unchanged; v1.138.0: a clean load, window titles unclipped, settings pages' first visits and the library's 0.08 icon crop |
-| SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
+| SKIN-1 – 36 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels, the first-run picker's wait after login |
 | FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade; TEST-11, TEST-12 and TEST-17 are written for both clients and run here as well |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
 | REL-LOAD-1 | Release load check | The release build loads clean on Retail and WoW Forever (releasing-§2.B7) |
@@ -1293,7 +1293,7 @@ never asked for it, so a player who wants the client's look picks **WoW Default*
   `Skins` → Ka0s Default and the picker again. Delete `Skins` afterwards. **Fail:** a skin that stays
   behind after a switch, or a picker on a profile that has closed it. Result: pass (owner-marked 2026-10-30)
 - **SKIN-10. The first-run picker on a fresh profile (PC-04, owner ruling O3; follow-ups PC-02, ruling
-  R-11).** Make a new profile and `/reload` while standing out of combat → the picker shows at login,
+  R-11).** Make a new profile and `/reload` while standing out of combat → the picker shows a few seconds after login (SKIN-36),
   high on the screen, titled *Choose a skin*, with **Ka0s Pretty Chat** whole on its own line above
   the dropdown (the window is wide enough for it; nothing cut off), a dropdown of the skin worn now and
   a **gear** and a lit **eye** beside it,
@@ -1488,6 +1488,15 @@ skin, unless a check says otherwise.
   as they were: the cyan `[PC]` pointer, slash output and `/pc list` keep their chat colors under every
   skin. **Fail:** a report whose labels or header stay green and gold under Obsidian, an unreadable label
   on any skin's console, a changed chat color, or a Lua error. Result: passed (owner, 2026-11-24)
+- **SKIN-36. The first-run picker waits a few seconds after login (PC-117).** Both clients. (a) Make a new
+  profile, leave its picker open, and `/reload` out of combat →
+  the world appears with no picker and no debug console; about five seconds later both open, and the
+  console fills with the sample. (b) `/reload` again and type `/pc disable` within those five seconds → neither
+  ever opens. `/pc enable`. (c) `/reload` while fighting a training dummy → nothing opens during the fight; both open
+  shortly after it ends. (d) Close the picker, `/reload` and type `/pc skin` at once → the picker opens
+  at once and is still up ten seconds later. (e) Make another new profile on the Profiles page → its
+  picker shows at once. **Fail:** a picker or console on screen as the world appears, one that opens in combat
+  or on a disabled addon, one that never opens, one closed on its own in (d), or a Lua error. Result:
 
 ## WoW Forever
 
@@ -1732,6 +1741,8 @@ Owed from the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-
 Owed from the test and sim data re-look of 2026-12-30 (`docs/test-sim/2026-12-30/`): TEST-17, new.
 
 Owed from the save box run (SB-PC-01 and SB-PC-02, Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`, `docs/revendor/2026-12-31-v1.151.0/`): PANEL-36 and PANEL-37, new; SLASH-9 and SLASH-11, whose refused text now stays in the New box, so their pass marks came off; SLASH-12 says the same.
+
+Owed from the fixes of the 2026-12-31 audit (`docs/audits/2026-12-31/`, PC-117): SKIN-36, new, on both clients.
 
 ## Release load check
 

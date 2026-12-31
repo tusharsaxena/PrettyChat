@@ -217,6 +217,8 @@ library, which owns the same retry for every addon that copied it. What the code
 
 - **Where it is reached from.** `NS.MaybeShowSkinNotice` only, which the first-run skin picker path
   (`NS.MaybeShowSkinPicker`) calls; it builds the handle on its first ask and answers `notice.Ask()`.
+  The login's ask runs from the library's idle queue, which waits out combat itself (PC-117), so in
+  practice a retry is armed only by a profile event in combat.
   A stood-down addon arms nothing (the handle's `isStoodDown` reads `NS.IsStoodDown`), and
   `PrettyChat.StandDown` (`modules/Override.lua`) calls `NS.CancelSkinNoticeRetry` first, the handle's
   `Cancel`, so a retry armed before the stand-down never fires after it; one that fires stood down does

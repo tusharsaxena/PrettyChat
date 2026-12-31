@@ -72,7 +72,8 @@ end
 -- each excluded by the identity its library publishes: LibKa0s-ForeverDB-1.0's load scheduler frame
 -- (`__loadFrame`, made at file load, PLAYER_ENTERING_WORLD), and LibKa0s-Stepper-1.0's idle queue
 -- and combat frames (`__idleFrame`, `__combatFrame`, made on a first job). PrettyChat reads no
--- ForeverDB and queues no job; neither is its feature, and its stand-down may not take them down.
+-- ForeverDB, and the one job it queues is the first-run skin picker's ask (PC-117); the frames stay
+-- the library's, for every host, and one addon's stand-down may not take them down.
 local LIBRARY_FRAMES = {
     { "LibKa0s-Skin-1.0",      "__euiEventFrame" },
     { "LibKa0s-ForeverDB-1.0", "__loadFrame" },
@@ -166,6 +167,9 @@ end
 
 local function armed(opts)
     local i = ctx.loadAddon(opts)
+    -- Past the idle moment, where the first-run picker opens the two windows this addon shows on
+    -- its own (PC-117): the running addon a stand-down is measured against has them up.
+    i.toIdle()
     -- Never the panel-open itself: OpenOptionsPanel reaches the client's Settings
     -- API, and the cases below want to know THAT it was asked, not to drive it.
     i.opened = 0
@@ -181,7 +185,7 @@ local function armed(opts)
     -- which is the only baseline a stand-down is worth measuring against.
     i.NS.Schema.Set(VISIBILITY_PATH, "outOfCombat")
     -- The first-run picker's eye fills the console with the sample a step a frame from the frame
-    -- after OnEnable (PL-R-PrettyChat STEP): a one-run fill that ends on its own. The baseline is
+    -- after the picker's (PL-R-PrettyChat STEP): a one-run fill that ends on its own. The baseline is
     -- the running addon once it has, so the frames are run out here.
     for _ = 1, 50 do
         if not i.NS.SamplePending() then break end
@@ -254,7 +258,7 @@ test("disabled/4b: the skin notice's combat retry is canceled at stand-down (PCS
     local i = armed({ mock = function(m) m.InCombatLockdown = function() return inCombat end end })
     local g = i.addon.db.global
     g.skinNotice = nil
-    -- OnEnable asked in combat; ask again so the case does not rest on boot order.
+    -- The login's own ask waits out combat in the idle queue; a profile event asks at once, as here.
     i.NS.MaybeShowSkinNotice()
     t.eq(#i.env.__timers(), 1, "in combat the notice arms exactly one retry")
 

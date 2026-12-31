@@ -43,6 +43,7 @@ end
 --- Logged in, the first-run picker closed by the player, so only the verb can bring it back.
 local function seenProfile(opts)
     local inst = ctx.loadAddon(opts)
+    inst.toIdle()
     inst.NS.Schema.Set("skin.pickerSeen", true)
     inst.NS.MaybeShowSkinPicker()
     t.nilv(shownOwner(inst), "the first-run picker is down")

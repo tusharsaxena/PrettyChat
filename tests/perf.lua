@@ -34,6 +34,10 @@ local PB         = dofile("tests/_kit/perf_budget.lua")
 local loadAddon  = dofile("tests/loader.lua")(".", dofile("tests/wow_mock.lua"))
 
 local inst = loadAddon()
+-- Past the idle moment, where the first-run picker builds itself and the debug console (PC-117), so
+-- the scenarios below measure a client those windows already exist in, as they did when it showed at
+-- login and the ceilings were taken.
+inst.toIdle()
 local env, NS = inst.env, inst.NS
 
 -- THE CEILINGS, one row per check: the figures measured when the scenario was added (2026-12-20,

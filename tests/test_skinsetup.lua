@@ -304,8 +304,8 @@ local function noticeInstance(state)
     local inst = ctx.loadAddon({ mock = function(m) m.InCombatLockdown = function() return state.combat end end })
     inst.addon.db.global.skinNotice = nil
     inst.env.LibStub("LibKa0s-Options-1.0").__noticeClaimed = nil
-    -- OnEnable may have asked in combat and armed a retry: cancel it through the host seam the
-    -- stand-down uses, so each case counts only what it arms itself.
+    -- Cancel any retry already armed, through the host seam the stand-down uses, so each case
+    -- counts only what it arms itself.
     inst.NS.CancelSkinNoticeRetry()
     return inst
 end
