@@ -352,6 +352,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "PC-120",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Stop PrettyChat writing to its saved settings a few seconds after login while it is switched off (05_EXECUTION_PLAN row S1-4; slash-commands-§7 MUST; Medium)?",
+      "evidence": "core/PrettyChat.lua:269",
+      "before": "The first-run skin picker's delayed job also runs on a disabled addon. If another Ka0s addon already showed the one-time skin notice, the job saves that in PrettyChat's account settings. Nothing shows on screen.",
+      "after": "The delayed job does nothing while the addon is off, and a test pins it.",
+      "recommendation": "Yes: a small change, and Ka0s Range Master already made the same one. The one-time notice may show once more in a later session.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
