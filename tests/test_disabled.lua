@@ -298,7 +298,18 @@ end)
 -- ── 5. nothing is drawn ─────────────────────────────────────────────────────
 
 test("disabled/5: nothing is drawn — and for THIS addon that is the globals", function()
+    -- red under: drop NS.HideSkinPicker() from PrettyChat.StandDown (modules/Override.lua) — the
+    -- picker, and the console its eye opened, stay on screen over a disabled addon.
+    -- red under: drop NS.DebugLog:Hide() from NS.SkinPreview's exit (core/SkinSetup.lua) — the
+    -- picker goes and leaves the console it opened behind.
     local i = armed()
+    -- The two windows this addon has opened by itself, by name: a count alone passes while one of
+    -- them stays up beside the other's hide.
+    local current = (i.env.LibStub("LibKa0s-Options-1.0").__pickerQueue or {}).current
+    local picker  = current and current.frame
+    local console = i.env._frames.byName["PrettyChatDebugWindow"]
+    t.truthy(picker and picker:IsShown(), "the first-run skin picker is up while running")
+    t.truthy(console and console:IsShown(), "and so is the debug console its eye opened")
     local F_on = i.env.__shownFrames()
     t.truthy(overridesLive(i) > 0, "the running addon has its text in the client's globals")
 
@@ -306,17 +317,19 @@ test("disabled/5: nothing is drawn — and for THIS addon that is the globals", 
 
     -- The frame half. PrettyChat is frameless — it draws no display of its own —
     -- and the assertion is written anyway, against the
-    -- kit's survey, so an addon that grows a display frame later reddens here. The one
-    -- window it does show while running is the library's first-run skin picker (a fresh
-    -- profile has not seen it, core/SkinSetup.lua), and the stand-down takes that DOWN,
-    -- so the survey after is a subset of the one before, never a frame more.
+    -- kit's survey, so an addon that grows a display frame later reddens here. The
+    -- windows it does show while running are the library's: the first-run skin picker (a
+    -- fresh profile has not seen it, core/SkinSetup.lua) and the debug console its eye
+    -- opens. The stand-down takes both DOWN, and shows nothing in their place.
+    t.falsy(picker:IsShown(), "the stand-down hid the skin picker")
+    t.falsy(console:IsShown(), "and the debug console the picker opened")
     local wasShown = {}
     for _, f in ipairs(F_on) do wasShown[f] = true end
     local F_off = i.env.__shownFrames()
     for _, f in ipairs(F_off) do
         t.truthy(wasShown[f], "no frame this addon owns is newly shown by the stand-down")
     end
-    t.truthy(#F_off < #F_on, "the first-run skin picker went down with the addon")
+    t.truthy(#F_off < #F_on, "and the survey is smaller by them")
     -- The half that is actually this addon's screen.
     t.eq(overridesLive(i), 0, "every Blizzard original is back — the display is blank")
 end)
@@ -559,7 +572,11 @@ function()
     -- slash-commands-§7 lists the launcher among the SETUP surfaces that survive
     -- the disabled state, and launcher-§2 (v2.67.0) gives both buttons one meaning
     -- in either state: LEFT opens the settings panel, RIGHT the options menu, whose
-    -- Enabled entry stays live. Opening either writes nothing and refuses nothing.
+    -- Enabled entry stays live while every other entry that acts on the addon is
+    -- grayed. Opening either writes nothing, shows no frame of this addon's and
+    -- refuses nothing.
+    -- red under: core/LauncherSetup.lua's isEnabled answering true on a disabled addon (no
+    -- entry grays), or its openSettings also showing a window of this addon's.
     local menu
     local i = armed({ mock = function(mocks)
         withBroker(mocks)
@@ -573,11 +590,28 @@ function()
     i.env.__resetSvWrites()
     i.env.__resetPrinted()
 
+    -- The shown set around each click, frame by frame. The panel itself is the client's
+    -- Settings window and the menu the client's own, so neither click shows a frame here.
+    local shownBefore = i.env.__shownFrames()
+    local function shownUnchanged(click)
+        t.truthy(sameSet(i.env.__shownFrames(), shownBefore), click .. " shows and hides no frame")
+    end
+
     object.OnClick({}, "LeftButton")
     t.eq(i.opened, 1, "LeftButton opened the settings panel")
+    shownUnchanged("LeftButton")
     object.OnClick({}, "RightButton")
     t.eq(menu.opens, 1, "RightButton opened the options menu")
+    shownUnchanged("RightButton")
     t.eq(menu.last:Find("Enabled").enabled, true, "whose Enabled entry is live")
+    -- Every other entry is grayed but the way into the settings, a live surface like `/pc config`.
+    t.truthy(menu.last:FindButton("Open skin selector"), "the menu carries the skin entry while disabled")
+    for _, list in ipairs({ menu.last.entries, menu.last.buttons }) do
+        for _, entry in ipairs(list) do
+            local live = entry.text == "Enabled" or entry.text == "Open settings"
+            t.eq(entry.enabled, live, entry.text .. (live and " is live" or " is grayed"))
+        end
+    end
     t.eq(i.opened, 1, "and did not open the panel as well")
 
     t.eq(#i.env.__svWrites(), 0, "opening either on a disabled addon writes NO SavedVariables")
