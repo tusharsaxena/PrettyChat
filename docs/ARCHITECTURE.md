@@ -407,7 +407,7 @@ deleted. The figure in that column is a measurement, not a claim about today.
 
 **The 1000-1500 band is on notice, not in breach.** Measured 2026-12-16 and re-measured 2026-12-31, two files are in it, both
 grown there by the Categories page work since 2.0.0 (PC-20 to PC-22, TS-1): `tests/test_panel_categories.lua`
-(1199) and `settings/Panel.lua` (1182). Every earlier
+(1208) and `settings/Panel.lua` (1171). Every earlier
 occupant left by a pure-move peel: `settings/Schema.lua` (`FX-PC-SIZE`, into
 `settings/SchemaStub.lua` and `settings/SchemaSkin.lua`), `tests/test_panel.lua` (into
 `tests/test_panel_categories.lua` and `tests/panel_fixture.lua`) and `tests/test_override.lua` (1003,
