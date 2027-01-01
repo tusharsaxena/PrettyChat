@@ -19,7 +19,7 @@ The single source of truth is `defaults/Defaults.lua` — the schema, the settin
    - `default` is the PrettyChat format. Match Blizzard's `%`-conversion signature exactly — see [Fix a broken format string](#fix-a-broken-format-string) below for what happens if you don't.
 2. `/reload` in-game. The schema rebuilds at file-load, so the new row appears in `/pc list <Category>`, on the category's tab of the Categories page, and the override pipeline starts targeting `_G[YOUR_GLOBAL_NAME]`.
 
-No code changes needed. The Schema row, panel widgets, slash-set parsing, Test preview, and the Categories page's **Defaults** button all pick the new entry up automatically.
+One thing may need code: a `%s` that is not a link in chat (a name, a sum of money) goes in `PLAIN_SLOTS` (`modules/Override.lua`), so the Preview shows it in the format's color. `tests/test_defaults.lua` fails for a new Money, Reputation, Experience or Honor string without it. The Schema row, panel widgets, slash-set parsing, Test preview, and the Categories page's **Defaults** button all pick the new entry up automatically.
 
 ## Add a new category
 
@@ -42,7 +42,7 @@ Categories are top-level keys in `NS.Defaults`. Adding one requires:
    }
    ```
 3. (Optional) Add a category-color line to the [color palette](./settings-panel.md#color-palette) section of `docs/settings-panel.md` if you're introducing a new label color.
-4. `/reload`. The category appears as a new **tab** on the Categories page — `settings/Panel.lua` derives its `TAB_ORDER` from `CATEGORY_ORDER`, so there is no second list to add it to — the schema picks up its rows, and `/pc list YourCategory` works. Update the page/tab partition case in `tests/test_schema.lua` with the new tab and its row count, and the page table in `docs/settings-panel.md`.
+4. `/reload`. The category appears as a new **tab** on the Categories page, labeled with its key unless `settings/Schema.lua`'s `CATEGORY_LABELS` gives it another name (Misc reads *Discoveries*) — `settings/Panel.lua` derives its `TAB_ORDER` from `CATEGORY_ORDER`, so there is no second list to add it to — the schema picks up its rows, and `/pc list YourCategory` works. Update the page/tab partition case in `tests/test_schema.lua` with the new tab and its row count, and the page table in `docs/settings-panel.md`.
 
 No `settings/Panel.lua` edits — `buildCategoryBody` is generic and iterates whatever's in `NS.Defaults[category].strings`.
 
@@ -52,8 +52,8 @@ A format string "breaks" when the panel-edited (or `/pc set`-edited) value's `%`
 
 1. Open the category's tab on the Categories page, pick the string from the list below the category's Enable row, and read the **Original** disabled input in the pane beside it. That's Blizzard's exact signature as **this** client loaded it — the `OnEnable` snapshot, through `NS.OriginalFormat`, the same source `/pc test` prints (PC-R-04). If this client does not define the global, the box and `/pc test` both read **(original not available)**: a snapshotted nil is an answer, and PrettyChat's override that now sits in the live global is never shown in its place (PRETTYCHAT-R-05). Out of game, `GlobalStrings/` carries the same data for the patch it was cut from, and `tests/test_defaults.lua` checks every default against it.
 2. Edit the **New** input: keep every `%`-conversion (`%s`, `%d`, `%.1f`, `%2$s`, …) in the same order, but freely change surrounding text and `|cAARRGGBB...|r` color escapes.
-3. The Preview disabled `EditBox` (under the New box) renders the format with sample arguments substituted in via `NS.RenderSample` (which wraps `buildSampleArgs` from `modules/Override.lua`). It always reflects the saved value and updates after every commit (Enter). On `string.format` failure, the preview shows the error message instead.
-4. To revert: (a) click the per-string **Reset message** button (at the foot of the block — always visible, no-op when the value already equals the default — the simplest path); (b) set the format back to the PrettyChat default exactly — the auto-clear kicks in and removes the override (see [schema.md](./schema.md#auto-clear-on-default)); (c) untick the per-string *Rewrite this message* checkbox, which restores Blizzard's original via the snapshot path; or (d) the category page's header **Defaults** button — which is now the only category-scoped reset, since `/pc reset` takes a setting path (`LIBKA0S-10`).
+3. The Preview disabled `EditBox` (under the New box) renders the format with sample arguments substituted in via `NS.RenderSample` (which wraps `buildSampleArgs` from `modules/Override.lua`). It always reflects the saved value and updates after every commit (Enter, or the **Okay** button AceGUI shows in the New box), never while you type. On `string.format` failure, the preview shows the error message instead.
+4. To revert: (a) click the per-string **Reset message** button (at the foot of the block — always visible, no-op when the value already equals the default — the simplest path); (b) set the format back to the PrettyChat default exactly — the auto-clear kicks in and removes the override (see [schema.md](./schema.md#auto-clear-on-default)); (c) untick the per-string *Rewrite this message* checkbox, which restores Blizzard's original via the snapshot path; or (d) the Categories page's header **Defaults** button, which resets every category at once. Nothing resets a single category, since `/pc reset` takes a setting path (`LIBKA0S-10`).
 
 ## Edit the PrettyChat default for a string
 

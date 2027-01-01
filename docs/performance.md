@@ -11,6 +11,7 @@ filter, hooks no chat frame, and has no `OnUpdate` handler and no ticker. Its wh
 | When | What runs |
 |---|---|
 | Login (`OnInitialize`, `OnEnable`) | AceDB, migrations, one snapshot of Blizzard's originals, one `ApplyStrings` pass |
+| About 5 s after the world loads, out of combat, on a profile that has not closed the skin picker | the first-run skin picker and the debug console its eye opens, built once by `LibKa0s-Stepper-1.0`'s idle queue and not in the login frame (PC-117) |
 | A settings change, or a combat boundary while `General.visibility` is `inCombat` / `outOfCombat` | one `ApplyStrings` pass (a boundary: at most twice per fight) |
 | A settings-panel category render, panel open | one AceGUI tree build and **one** `C_Timer.After(0, …)` layout fit |
 | A Test report longer than 100 lines, or the skin picker's eye sample | a one-run `LibKa0s-Stepper-1.0` fill, 50 console lines a frame (eight frames for the full 394-line report), canceled at stand-down and by the console's Clear; it steps in combat too (`combat = "run"`), because the player asked for the report, and it is never armed by a combat event |
@@ -49,7 +50,7 @@ AceGUI widgets, frames and report lines:
 | Categories page | first open; a click on each of the eight category tabs; a string selected in the list (redraws the editor pane alone); a category's Enable toggle (redraws the muted tabs); an in-place format edit |
 | General page | first open (library-drawn from the schema, so it owes no scenario; measured as the page a player meets first) |
 | `/pc list` | the full listing, every row's stored value, to chat (222 lines) |
-| `/pc diagnostics` | the report into an emptied console (60 lines) |
+| `/pc diagnostics` | the report into an emptied console (69 lines headless) |
 | `Test messages` report | the lines written in the caller's frame (the header alone), then the fill a frame at a time (8 steps of at most 50 lines) |
 | The skin picker's eye sample | the lines written in the caller's frame (none), then the fill a frame at a time (8 steps) |
 
@@ -65,8 +66,9 @@ frame budget. Collecting the lines is cheap; the console's per-line append is th
   K still to write.`), and the rest 50 lines a frame through `LibKa0s-Stepper-1.0`.
 - **The eye's quiet sample** has no header for the library to write, so `settings/Panel.lua` steps it on its
   own stepper: the lines are collected in the caller's frame and written from the next frame on, 50 a step.
-  This matters most at a first login: the first-run picker shows in `OnEnable`, and its eye's enter used to
-  put all 394 lines in the login frame (performance-§13, S-2 of the audit). With logging on, the fill ends on
+  This mattered most at a first login: the first-run picker showed in `OnEnable`, and its eye's enter used to
+  put all 394 lines in the login frame (performance-§13, S-2 of the audit). Since PC-117 the picker itself
+  waits for the idle moment, so the login frame builds neither window. With logging on, the fill ends on
   one `[TIMING] PrettyChat sample: <n> steps, ...` line.
 - **Stand-down and Clear.** `PrettyChat.StandDown` calls `D:CancelReport()` (one `<n> report line(s) not
   written: stopped` line) and `NS.CancelSample()`; the console's Clear drops both (its `onClear`).
@@ -85,7 +87,7 @@ Before and after, offline (`tests/perf.lua`, both kit profiles): `reportTest` li
 ### The diagnostics report and the settings pages on LibKa0s v1.138.0 (IR-R-PrettyChat)
 
 - **#154, the diagnostics report.** DebugLogDiagnostics 19 steps `RunDiagnostics` on a `stepReports`
-  console, which this one is. Alone, the ~60-line report is under `REPORT_SYNC_LINES` (100) and still writes
+  console, which this one is. Alone, the ~70-line report is under `REPORT_SYNC_LINES` (100) and still writes
   in the verb's frame, so the `/pc diagnostics` scenario above does not move. Started while the Test report
   fills, it now queues behind the fill instead of flushing the rest of the Test report in the verb's frame,
   and chat reads `Diagnostics: N lines written, M to come` (`tests/test_panel.lua`). This addon never

@@ -45,8 +45,8 @@ end
 -- the schema build and the panel's string list -- is byte-stable across /reload
 -- (PC-16) and cannot drift from the others: this is the ONE place that order is
 -- decided (PRETTYCHAT-R-09). Memoizing is safe because NS.Defaults is static after
--- load; nothing writes it at runtime. The saving is unmeasured (there is no
--- tests/perf.lua, by exemption) -- the point is one ordering rule, not speed.
+-- load; nothing writes it at runtime. The saving is unmeasured (tests/perf.lua has
+-- no scenario for it) -- the point is one ordering rule, not speed.
 --
 -- The order is the CURATED one (item 020, PRC-L01): each defaults entry's data-only
 -- `order`, ties and unranked entries broken by GLOBALNAME, every unranked entry after
@@ -182,6 +182,7 @@ local function onCombatEdge(_, event)
     NS.Debug("Visibility", "combat %s (%s) \226\134\146 applied %d restored %d",
         event == "PLAYER_REGEN_DISABLED" and "entered" or "left",
         PrettyChat:GetVisibility(), applied, restored)
+    PrettyChat.ForgetApply()
 end
 
 -- The registration state, CHANGE-GATED (debug-logging-§9, quiet steady state):
@@ -327,8 +328,8 @@ end
 -- core/LifecycleSetup.lua hands the latch the gated sink, and it writes one line per
 -- edge naming the hold and the resulting set before either arm runs. A line here too
 -- would be the same edge twice in the console. The counts of strings stay out of it
--- on purpose: inside a settings write they belong to that write's own [Set] line
--- (Batch above).
+-- on purpose: they are the settings write's own [Apply] line, or the profile
+-- switch's [Profile] one, written once that act is over (TraceApply below).
 function PrettyChat.StandDown()
     -- The one timer this addon arms, the skin notice's combat retry, goes first: a retry that
     -- fired on a disabled addon would record the notice in db.global.skinNotice (PCS-1).
@@ -418,6 +419,44 @@ function PrettyChat:ApplyStrings()
     return applied, restored
 end
 
+-- WHAT THE LAST PASS DID, AND WHY SOME MESSAGES ARE NOT REWRITTEN (debug-logging-§8, DC-3 of
+-- docs/debug-coverage/2026-12-30/): `[Apply] applied 86 restored 8 (off: Money)`. Written by the acts
+-- whose own line carries no counts (a setting, a reset, a profile copy), after that line; a combat
+-- edge and a profile switch carry theirs. Through the console's change gate, so an act that leaves
+-- the outcome as it was adds nothing (§9). The reason is worked out only while logging is on (§4).
+local APPLY_GATE = "apply"
+
+local function applyReason(addon)
+    if addon.IsStoodDown() then return "stood down" end
+    if not addon:IsVisible() then return "visibility '" .. tostring(addon:GetVisibility()) .. "'" end
+    local off, messages = {}, 0
+    for _, category in ipairs(NS.Schema.CATEGORY_ORDER) do
+        if NS.Defaults[category] and not addon:IsCategoryEnabled(category) then
+            off[#off + 1] = category
+        elseif NS.Defaults[category] then
+            for _, globalName in ipairs(NS.SortedStringNames(category)) do
+                if not addon:IsStringEnabled(category, globalName) then messages = messages + 1 end
+            end
+        end
+    end
+    local why = {}
+    if #off > 0 then why[1] = "off: " .. table.concat(off, ", ") end
+    if messages > 0 then why[#why + 1] = messages .. (messages == 1 and " message off" or " messages off") end
+    return table.concat(why, "; ")
+end
+
+--- A line of its own has just stated an outcome (a combat edge, a profile switch), so the next act
+--- states what it did even when that matches the last [Apply] line. Nothing while logging is off.
+function PrettyChat.ForgetApply() NS.DebugLog.DebugForget(APPLY_GATE) end
+
+--- `applied` and `restored` are ApplyStrings' counts.
+function PrettyChat.TraceApply(applied, restored)
+    if not NS.Util.DebugOn() then return end
+    local why = applyReason(PrettyChat)
+    if why ~= "" then why = " (" .. why .. ")" end
+    NS.DebugLog.DebugChanged(APPLY_GATE, "Apply", "applied %d restored %d%s", applied, restored, why)
+end
+
 -- The Categories page's Defaults button, and the Settings window's footer control
 -- that forwards to it. options-ui-§13: a page's Defaults stays PAGE-WIDE, and its
 -- blast radius MUST NOT narrow to the visible tab, so this is every message
@@ -470,7 +509,8 @@ end
 --- rows a profile reset cannot reach, the minimap row among them, then cancel out
 --- instead of being claimed. The parking is cleared even if the reset raises, so
 --- it can never label a later reset AceDB starts on its own (that one logs
---- without a count).
+--- without a count). The count walks every setting for the line alone, so it is
+--- taken only while logging is on (debug-logging-§4); `rows` is nil otherwise.
 ---
 --- A RAISE STILL WRITES THE ONE LINE. The handler writes it, marked, when its
 --- reload raises. When the raise comes first (inside AceDB, before the callback
@@ -481,15 +521,15 @@ function PrettyChat:ResetAll()
     local db = self.db
     if not (db and db.ResetProfile) then return false end
     local Schema = NS.Schema
-    local pending = { rows = Schema.CountChangedRows(), logged = false }
+    local pending = { rows = NS.Util.DebugOn() and Schema.CountChangedRows() or nil, logged = false }
     self.pendingReset = pending
     NS.Util.RunAct(function() db:ResetProfile() end, function()
         self.pendingReset = nil
-        if pending.logged then return end
+        if pending.logged or not pending.rows then return end
         local ok, left = pcall(Schema.CountChangedRows)
         local n = ok and math.max(0, pending.rows - left) or 0
         NS.Debug("Set", "reset profile '%s' to defaults (%d rows)%s",
-                 tostring(db.GetCurrentProfile and db:GetCurrentProfile() or "?"), n, NS.Util.STOPPED)
+                 db.GetCurrentProfile and db:GetCurrentProfile() or "?", n, NS.Util.STOPPED)
     end)
     self.pendingReset = nil
     return true
@@ -546,18 +586,81 @@ local CLASS_SAMPLE = {
     float  = 1.5,
 }
 
--- THE SLOTS THAT ARRIVE AS PLAIN TEXT, per string (TS-1 of 2026-12-14). A skill or
--- zone name is not a link: live, it draws in whatever color the format sets before
--- its slot, so the link-green placeholder above previews it wrong. Keyed by global
--- name, each listing the conversion indexes that take the bare word `Sample`
--- instead. Only the keys where the plain argument is certain; a slot that may carry
--- a spell, recipe or collectible link keeps the link placeholder until an in-game
--- check (smoke TEST-9) shows otherwise.
+-- THE SLOTS THAT ARRIVE AS PLAIN TEXT, per string (TS-1 of 2026-12-14, widened by TS-1 of
+-- 2026-12-30). A skill, zone, faction, creature or player name, a standing, a rank, a rested note
+-- and a sum of money are not links: live, each draws in whatever color the format sets before its
+-- slot, so the link-green placeholder above previews it wrong. Keyed by global name, each listing
+-- the conversion indexes, in Blizzard's own argument order, that take the bare word `Sample`
+-- instead. Only the slots where the plain argument is certain; a slot that may carry an item,
+-- spell, recipe or collectible link keeps the link placeholder.
 local PLAIN_SLOTS = {
-    SKILL_RANK_UP      = { 1 },
-    ERR_SKILL_UP_SI    = { 1 },
-    ERR_SKILL_GAINED_S = { 1 },
-    ERR_ZONE_EXPLORED  = { 1 },
+    -- Skills and zones
+    SKILL_RANK_UP        = { 1 },
+    ERR_SKILL_UP_SI      = { 1 },
+    ERR_SKILL_GAINED_S   = { 1 },
+    ERR_ZONE_EXPLORED    = { 1 },
+    ERR_ZONE_EXPLORED_XP = { 1 },
+
+    -- Another player's name, beside an item that stays a link
+    LOOT_ITEM                     = { 1 },
+    LOOT_ITEM_MULTIPLE            = { 1 },
+    LOOT_ITEM_PUSHED              = { 1 },
+    LOOT_ITEM_PUSHED_MULTIPLE     = { 1 },
+    LOOT_ITEM_BONUS_ROLL          = { 1 },
+    LOOT_ITEM_BONUS_ROLL_MULTIPLE = { 1 },
+    LOOT_DISENCHANT_CREDIT        = { 2 },
+    CREATED_ITEM                  = { 1 },
+    CREATED_ITEM_MULTIPLE         = { 1 },
+    TRADESKILL_LOG_THIRDPERSON    = { 1 },
+    OPEN_LOCK_OTHER               = { 1 },
+
+    -- Money: the looter's name and every sum
+    LOOT_MONEY                   = { 1, 2 },
+    LOOT_MONEY_REFUND            = { 1 },
+    LOOT_MONEY_SPLIT             = { 1 },
+    YOU_LOOT_MONEY               = { 1 },
+    YOU_LOOT_MONEY_GUILD         = { 1, 2 },
+    YOU_LOOT_MONEY_MOD           = { 1, 2 },
+    GENERIC_MONEY_GAINED_RECEIPT = { 1 },
+    ERR_QUEST_REWARD_MONEY_S     = { 1 },
+
+    -- Reputation: factions, guilds and standings
+    FACTION_STANDING_CHANGED                = { 1, 2 },
+    FACTION_STANDING_CHANGED_GUILD          = { 1 },
+    FACTION_STANDING_CHANGED_GUILDNAME      = { 1, 2 },
+    FACTION_STANDING_DECREASED              = { 1 },
+    FACTION_STANDING_DECREASED_GENERIC      = { 1 },
+    FACTION_STANDING_INCREASED              = { 1 },
+    FACTION_STANDING_INCREASED_ACH_BONUS    = { 1 },
+    FACTION_STANDING_INCREASED_BONUS        = { 1 },
+    FACTION_STANDING_INCREASED_DOUBLE_BONUS = { 1 },
+    FACTION_STANDING_INCREASED_GENERIC      = { 1 },
+    FACTION_STANDING_INCREASED_GUARDIAN     = { 1 },
+
+    -- Experience: the creature, then the rested amount and its name
+    COMBATLOG_XPGAIN_EXHAUSTION1       = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION1_GROUP = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION1_RAID  = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION2       = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION2_GROUP = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION2_RAID  = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION4       = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION4_GROUP = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION4_RAID  = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION5       = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION5_GROUP = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_EXHAUSTION5_RAID  = { 1, 3, 4 },
+    COMBATLOG_XPGAIN_FIRSTPERSON       = { 1 },
+    COMBATLOG_XPGAIN_FIRSTPERSON_GROUP = { 1 },
+    COMBATLOG_XPGAIN_FIRSTPERSON_RAID  = { 1 },
+    COMBATLOG_XPGAIN_QUEST             = { 2, 3 },
+
+    -- Honor: the player killed, their rank, then the rested amount and its name
+    COMBATLOG_DISHONORGAIN                  = { 1 },
+    COMBATLOG_HONORGAIN                     = { 1, 2 },
+    COMBATLOG_HONORGAIN_EXHAUSTION1         = { 1, 2, 4, 5 },
+    COMBATLOG_HONORGAIN_NO_RANK             = { 1 },
+    COMBATLOG_HONORGAIN_NO_RANK_EXHAUSTION1 = { 1, 3, 4 },
 }
 NS.PLAIN_SLOTS = PLAIN_SLOTS
 local PLAIN_SAMPLE = "Sample"
@@ -753,11 +856,13 @@ end
 -- A category whose own Enable is off says so under its header (PC-22): the preview
 -- still renders every string, because it ignores the toggles, but the player who
 -- pressed a category's "Test this category" with that category off is told its
--- strings are inactive in live chat, as the button's tooltip promises.
+-- strings are inactive in live chat, as the button's tooltip promises. The header is the word
+-- `/pc test category` takes; the note names the switch as the page does (Schema.CategoryLabel).
 local function printCategoryBlock(emit, pal, addon, category, names)
     emit(paint(pal.head, L["Category: "] .. category))
     if not addon:IsCategoryEnabled(category) then
-        emit(paint(pal.note, L["(Enable %s is off — these formats aren't being applied to live chat)"]:format(category)))
+        emit(paint(pal.note, L["(Enable %s is off — these formats aren't being applied to live chat)"]
+            :format(NS.Schema.CategoryLabel(category))))
     end
     emit("")
 
@@ -781,6 +886,26 @@ local function printFooter(emit, pal, printed, errored)
         footer = footer .. L[", %d errored"]:format(errored)
     end
     emit(paint(pal.note, footer .. ")"))
+end
+
+-- What General visibility does to live chat, keyed by its stored value, for the modes that hold
+-- messages back; `always`, and a value this table does not know, has no line, as
+-- PrettyChat:IsVisible reads them. ONE HOME, TWO SURFACES: the Categories page's gate notice
+-- (settings/Panel.lua's GATE_NOTES) and the Test report below say the same sentence. The two combat
+-- modes say when rewriting IS active rather than claiming it is off.
+NS.VISIBILITY_NOTES = {
+    never       = L["Messages are not rewritten while General visibility is Never (General > Master controls)."],
+    inCombat    = L["Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls)."],
+    outOfCombat = L["Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls)."],
+}
+
+-- The report's note on what keeps the whole addon out of live chat, or nil. Stood down wins:
+-- nothing is rewritten then, whatever visibility says.
+local function reportGateNote(addon)
+    if addon:IsStoodDown() then
+        return L["(addon is currently disabled — these formats aren't being applied to live chat)"]
+    end
+    return NS.VISIBILITY_NOTES[addon:GetVisibility()]
 end
 
 -- Print every format string in a per-category block. For each string
@@ -812,9 +937,8 @@ function PrettyChat:Test(filter, sink)
     local emit = sink or NS.Print
     local pal = reportPalette(sink ~= nil)
     emit(paint(pal.note, L["sample of every format string (preview ignores enable toggles):"]))
-    if self:IsStoodDown() then
-        emit(paint(pal.note, L["(addon is currently disabled — these formats aren't being applied to live chat)"]))
-    end
+    local gateNote = reportGateNote(self)
+    if gateNote then emit(paint(pal.note, gateNote)) end
 
     local printed, errored = 0, 0
     local emittedAny = false

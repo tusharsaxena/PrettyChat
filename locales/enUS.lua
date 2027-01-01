@@ -39,7 +39,9 @@ local enUS = {
     -- "Test messages", never a bare "Test" (options-ui-§21, Test and Preview): it is a
     -- one-shot report, not a mode (settings rework 2026-12-09, P1).
     "Test messages",
-    "Write a sample of every active format string to the debug console, so you can see what real loot/currency/XP messages will look like. `/pc test` writes the same report there.",
+    "Write a sample of every message this addon covers to the debug console, switched on or not, so you can see what real loot, currency and XP lines look like. `/pc test` writes the same report there.",
+    -- The host note the library adds to General visibility's tooltip.
+    "This addon has no display: here it sets when messages are rewritten.",
     "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected.",
     -- The General sub-page's title and sidebar name (its page KEY stays the literal). Its
     -- header Defaults tooltip is the library's (O.ResetAllTooltip), the words `Reset all
@@ -50,6 +52,7 @@ local enUS = {
     -- below it is fully translatable.
     "Categories",
     -- The gate notice, drawn only while a master gate is closed (PC-20): one line per closed gate.
+    -- The Test report prints the three visibility lines too (NS.VISIBILITY_NOTES).
     "Messages are not rewritten while Enable PrettyChat is off (General > Master controls).",
     "Messages are not rewritten while General visibility is Never (General > Master controls).",
     "Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls).",
@@ -59,14 +62,14 @@ local enUS = {
     "Currency gained and lost. Currency refunds are under Loot.",
     "Gold looted, split, refunded or rewarded.",
     "Faction standing going up and down.",
-    "XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Misc.",
+    "XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Discoveries.",
     "Honor you earn.",
     "Professions: crafting (yours and others'), opening locks, skill-ups, and recipes learned or discovered.",
-    "Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites).",
+    "Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites). In commands this category is called Misc.",
     -- The page's Defaults tooltip. The button resets every tab (options-ui-§13), and the
     -- tooltip lists what that is: the switches and ticks as well as the formats (settings
     -- rework 2026-12-09, P3).
-    "Restore every category tab to its defaults: each category's Enable switch, and every message's Rewrite this message tick and format.",
+    "Restore every Categories setting on this profile to its default: each category's Enable switch, and every message's Rewrite this message tick and format.",
     -- The confirmation that page's header Defaults raises (PC-R-03).
     "Restore every category tab to its defaults? Each category's Enable switch, and every message's Rewrite this message tick and format, go back to how they shipped. Your edits in every category are discarded.",
     -- Profiles sub-page (settings/Profiles.lua): its sidebar entry and header title.
@@ -83,21 +86,23 @@ local enUS = {
     -- three again since the settings rework of 2026-12-09 (P4): the per-string tick's
     -- tooltip names the category switch it needs, `Needs Enable %s.`
     "Enable %s",
+    -- The Misc category's name on the page; the commands and the saved settings keep Misc.
+    "Discoveries",
     -- Each dependent row's tooltip ends on the row it needs, with a location when that
     -- row is on another page (options-ui-§21, Dependent rows; settings rework 2026-12-09, P4).
-    "Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say. Needs Enable PrettyChat (General > Master controls).",
+    "Rewrite %s messages. While it is off, every %s message uses Blizzard's original wording, whatever the switches below say. Default: on. Needs Enable PrettyChat (General > Master controls).",
     -- "Test this category", beside each category's Enable (PC-22): the act `/pc test category`
     -- runs, for the tab on screen. Three placeholders, all the category.
     "Test this category",
-    "Write a sample of every %s format string to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its strings as inactive.",
+    "Write a sample of every %s message to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its messages as inactive.",
     -- Per-string row. Each tooltip title is its control's label, so a label is one key.
     "Rewrite this message",
-    "Rewrite this message. When off, Blizzard's original wording is used. Needs Enable %s.",
+    "Show this message in the format below. While it is off, Blizzard's original wording is used. Default: on. Needs Enable %s.",
     "Original",
     "Blizzard's original format. Read-only.",
     "(original not available)",
     "New",
-    "Your rewritten format. Type `||` for a literal `|` (color codes use this). Needs Rewrite this message.",
+    "Your format for this message. Press Enter or click Okay to store it. Type `||` for a literal `|` (color codes use this). Default: PrettyChat's own format. Needs Rewrite this message.",
     -- The write gate's refusal (PC-R-01), shown wherever the write came from:
     -- the panel's New box, `/pc set`, or a preset load. The four placeholders are
     -- the schema path, the signature asked for, the Blizzard global and the
@@ -110,7 +115,7 @@ local enUS = {
     -- conversion, which string.format raises on. The placeholder is the schema path.
     "Not saved — %s: a lone %% is not a conversion; write %%%% for a literal percent sign.",
     "Reset message",
-    "Restore this string to its default.",
+    "Put this message back to PrettyChat's own format, and tick Rewrite this message again.",
     "Preview",
     "Your rewritten format, rendered with sample values. Hover the entry in the list to see Blizzard's original rendered the same way.",
     -- Parent page

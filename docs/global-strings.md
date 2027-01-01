@@ -1,6 +1,6 @@
 # GlobalStrings sub-tree
 
-`GlobalStrings/` holds a copy of Blizzard's `GlobalStrings.lua` (24,732 entries, Retail 12.1.5.70783, regenerated 2026-11-15), split into 27 chunk files, each a contiguous alphabetical range of keys. Each chunk assigns into an addon-private `NS.GlobalStrings` table (`local _, NS = ...; NS.GlobalStrings = NS.GlobalStrings or {}` — no `_G` global is created; PC-14).
+`GlobalStrings/` holds a copy of Blizzard's `GlobalStrings.lua` (25,357 entries, Retail 12.1.7.71586, regenerated 2026-12-30), split into 28 chunk files, each a contiguous alphabetical range of keys. Each chunk assigns into an addon-private `NS.GlobalStrings` table (`local _, NS = ...; NS.GlobalStrings = NS.GlobalStrings or {}` — no `_G` global is created; PC-14).
 
 ## Nothing loads these chunks at runtime (PC-R-05)
 
@@ -21,7 +21,7 @@ Historically there was a third path: `GlobalStrings/GlobalStrings.toc`, a `LoadO
 | Path | Purpose |
 |------|---------|
 | `GlobalStrings/GlobalStrings.lua` | Full Blizzard reference (~1.7 MB, source file). Written only by `tools/seeds/globalstrings.py apply`, from the client's `GlobalStrings` DB2. Input to `tools/split_globalstrings.py`. |
-| `GlobalStrings/GlobalStrings_001.lua` … `_027.lua` | Chunk files, each a contiguous alphabetical range of keys. Each emits `NS.GlobalStrings["KEY"] = "value"` assignments. **Not in the TOC, not in the shipped zip** — read only by `tests/test_defaults.lua`. |
+| `GlobalStrings/GlobalStrings_001.lua` … `_028.lua` | Chunk files, each a contiguous alphabetical range of keys. Each emits `NS.GlobalStrings["KEY"] = "value"` assignments. **Not in the TOC, not in the shipped zip** — read only by `tests/test_defaults.lua`. |
 | `tools/seeds/globalstrings.py` | The seed validator and the dump's writer ([validate-seeds.md](./validate-seeds.md)). It checks the keys `defaults/Defaults.lua` depends on against each client's build, and regenerates the dump per Retail build. |
 | `tools/split_globalstrings.py` | Splitter script — re-run after a WoW patch. It lives under `tools/` (`layout-§1`, "Where an authored generator lives") and reads and writes `GlobalStrings/` by repo-root path. |
 | `GlobalStrings/README.md` | Splitter usage instructions. |
@@ -52,7 +52,7 @@ The `€` in `BLIZZARD_STORE_CURRENCY_FORMAT_EURO` is a character some shipped s
 
 ## The cap exemption
 
-`GlobalStrings/GlobalStrings.lua` (24,736 lines) is the one tracked `.lua` file over `layout-§1`'s 1500-line cap. The census in [ARCHITECTURE.md](./ARCHITECTURE.md#files-over-the-1500-line-cap) records it as `exempt` under the generated-data carve-out; this section is the reasoning behind that row.
+`GlobalStrings/GlobalStrings.lua` (25,361 lines) is the one tracked `.lua` file over `layout-§1`'s 1500-line cap. The census in [ARCHITECTURE.md](./ARCHITECTURE.md#files-over-the-1500-line-cap) records it as `exempt` under the generated-data carve-out; this section is the reasoning behind that row.
 
 **The exemption is earned condition by condition, and each condition is one line somebody could
 delete for an unrelated reason.** `layout-§1` grants it only when **all three** hold:

@@ -5,9 +5,9 @@
 -- What this addon owes the picker, and nothing the library pins itself: the spec it hands
 -- O.SkinPicker (its owner, its two seams, the Skin tab's page and key, the close; its eye is
 -- tests/test_skin_preview.lua's); WHEN it
--- shows (a profile whose `skin.pickerSeen` is false, at OnEnable and after every profile event,
--- never while the addon stands down and never in combat, with no timer and no event armed for
--- it); and that only the player's close marks it seen.
+-- shows (a profile whose `skin.pickerSeen` is false, at the idle moment after login and at once
+-- after every profile event, never in the login frame, never while the addon stands down and never
+-- in combat); and that only the player's close marks it seen.
 --
 -- Then the widgets settings/Panel.lua and settings/Profiles.lua acquire from AceGUI themselves,
 -- past the Options instance's owner proxy: the Categories TreeGroup and its editor painted for
@@ -86,24 +86,67 @@ end)
 
 -- ── when it shows ────────────────────────────────────────────────────────────────────────────
 
-test("Skin picker: a fresh profile shows it at OnEnable, with no timer and no event armed", function()
-    -- red under: dropping the call from PrettyChat:OnEnable, or deferring it on a timer or an
-    -- event this addon would then hold while running (tests/test_disabled.lua's baseline).
+test("Skin picker: the login frame builds no picker, no console and no sample (PC-117)", function()
+    -- red under: OnEnable calling NS.MaybeShowSkinPicker itself (performance-§13: nothing the player
+    -- did not ask for is stacked on the login frame).
     local inst = ctx.loadAddon()
+    t.nilv(shownOwner(inst), "no picker at the end of OnEnable")
+    t.falsy(inst.NS.DebugLog:IsShown(), "no debug console")
+    t.falsy(inst.NS.SamplePending(), "no sample collected")
+    t.eq(#inst.env.__timers(), 0, "and this addon armed no timer to wait on")
+end)
+
+test("Skin picker: a fresh profile shows it at the idle moment after login, once", function()
+    -- red under: dropping queueFirstRunPicker from PrettyChat:OnEnable, or a queued job that
+    -- does not ask for the picker.
+    local inst = ctx.loadAddon()
+    inst.env.__fire("PLAYER_ENTERING_WORLD")
+    t.nilv(shownOwner(inst), "nor in the world-entry frame")
+    t.truthy(inst.toIdle(), "the idle job ran")
     t.eq(shownOwner(inst), OWNER, "the library's picker is up for this addon")
+    t.truthy(inst.NS.DebugLog:IsShown(), "with the console its eye opens")
     t.eq(inst.NS.Schema.Get(PATH), false, "showing is not seen")
-    -- PL-R-PrettyChat STEP: the one timer is the eye's sample fill (the picker's enter), which
-    -- writes no line in the login frame and ends on its own; nothing is held after it.
+    -- PL-R-PrettyChat STEP: the eye's sample fill (the picker's enter) writes no line in the
+    -- picker's own frame and ends on its own; nothing is held after it.
     t.truthy(inst.NS.SamplePending(), "the eye's sample waits for the next frame")
-    t.eq(#inst.env.__timers(), 1, "its fill is the one timer armed")
     for _ = 1, 50 do if inst.env.__fireTimers() == 0 then break end end
     t.falsy(inst.NS.SamplePending(), "the fill finished")
     t.eq(#inst.env.__timers(), 0, "and nothing is left armed")
 end)
 
+test("Skin picker: disabled before the idle moment, the queued ask shows nothing", function()
+    -- red under: a queued job that shows the picker without reading the latch again.
+    local inst = ctx.loadAddon()
+    quietly(inst, function() inst.NS.Schema.Set("General.enabled", false) end)
+    t.truthy(inst.toIdle(), "the idle job ran")
+    t.nilv(shownOwner(inst), "no picker, the one-time notice's included")
+    t.falsy(inst.NS.DebugLog:IsShown(), "and no console")
+    t.eq(inst.NS.Schema.Get(PATH), false, "still not seen")
+end)
+
+test("Skin picker: the idle job never takes down a picker the player opened on a seen profile", function()
+    -- red under: the job calling NS.MaybeShowSkinPicker with no `fromIdle`, whose hide arm closes
+    -- a `/pc skin` typed in the seconds after the loading screen.
+    local inst = ctx.loadAddon()
+    local NS = inst.NS
+    NS.Schema.Set(PATH, true)
+    inst.addon.db.global.skinNotice = 1e9
+    quietly(inst, function() NS.RunSkinVerb() end)
+    t.eq(shownOwner(inst), OWNER, "/pc skin opened it")
+    t.truthy(inst.toIdle(), "the idle job ran")
+    t.eq(shownOwner(inst), OWNER, "and left it up")
+end)
+
+test("Skin picker: with no Stepper major it is asked for in OnEnable, as before", function()
+    -- red under: an OnEnable that queues or nothing, so a partial library never shows the picker.
+    local inst = ctx.loadAddon({ skip = { "libs/LibKa0s/Stepper.lua", "libs/LibKa0s/StepperIndex.lua" } })
+    t.eq(shownOwner(inst), OWNER)
+end)
+
 test("Skin picker: an unseen profile shows it; a seen one does not, and takes it down", function()
     local inst = ctx.loadAddon()
     local NS = inst.NS
+    inst.toIdle()
     spying(inst, function(calls)
         NS.MaybeShowSkinPicker()
         t.eq(#calls, 1, "pickerSeen false: the picker shows")
@@ -116,21 +159,29 @@ test("Skin picker: an unseen profile shows it; a seen one does not, and takes it
     t.eq(NS.Schema.Get(PATH), true)
 end)
 
-test("Skin picker: never in combat; the next start out of combat shows it", function()
-    -- red under: a start that ignores InCombatLockdown (the picker would pop up mid-fight).
+test("Skin picker: never in combat; a login in combat shows it after the fight", function()
+    -- red under: a start that ignores InCombatLockdown (the picker would pop up mid-fight), or one
+    -- that drops the ask because the idle moment fell in a fight.
     local inst = ctx.loadAddon({ mock = function(m) m.InCombatLockdown = function() return true end end })
+    t.falsy(inst.toIdle(), "the idle job waits out the fight")
     t.nilv(shownOwner(inst), "a login in combat shows nothing")
     t.eq(inst.NS.Schema.Get(PATH), false, "and the profile still has not seen it")
-    t.eq(#inst.env.__timers, 1, "only the skin notice's retry is held for the combat's end")
-    inst.env.InCombatLockdown = function() return false end
+    t.eq(#inst.env.__timers(), 0, "no timer runs through the fight")
     inst.NS.MaybeShowSkinPicker()
-    t.eq(shownOwner(inst), OWNER, "out of combat it shows")
+    t.nilv(shownOwner(inst), "nor does a profile event's ask show it mid-fight")
+    inst.NS.CancelSkinNoticeRetry()
+    inst.env.InCombatLockdown = function() return false end
+    inst.env.__fire("PLAYER_REGEN_ENABLED")
+    t.nilv(shownOwner(inst), "not in the frame the fight ends in")
+    inst.env.__fireTimers()
+    t.eq(shownOwner(inst), OWNER, "a frame later it shows")
 end)
 
 test("Skin picker: never while the addon is switched off; the stand-down takes it down unmarked", function()
     -- red under: no HideSkinPicker in PrettyChat.StandDown, or a pickerDue that ignores the latch.
     local inst = ctx.loadAddon()
     local NS = inst.NS
+    inst.toIdle()
     t.eq(shownOwner(inst), OWNER)
     quietly(inst, function() NS.Schema.Set("General.enabled", false) end)
     t.truthy(NS.Lifecycle:IsDown(), "the switch stood the addon down")

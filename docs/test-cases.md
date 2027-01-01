@@ -189,7 +189,7 @@ Total.
 - every printed literal in the report and slash files is an L key, syntax or residue
 - the brand name is one literal in shipped source, and no addonName is hand-typed
 
-### test_defaults.lua (19)
+### test_defaults.lua (22)
 
 - the defaults table is non-empty and carries real entries
 - every defaults category appears in CATEGORY_ORDER
@@ -210,6 +210,9 @@ Total.
 - each format row's schema default is the defaults-table default
 - defaults are declared only in defaults/Profile.lua
 - PC-23: the skill-up line is rewritten under both of its keys, with one default
+- no money, reputation, experience or honor line previews in link green (TS-1 of 2026-12-30)
+- another player's name previews plain and the item beside it as a link (TS-1 of 2026-12-30)
+- every plain-slot hint names a %s that Blizzard passes
 
 ### test_schema.lua (49)
 
@@ -330,7 +333,7 @@ Total.
 - a reset counts a row by read-back: General.enabled stored false counts 1
 - a visibility equal to the default stores nothing at all
 
-### test_override_report.lua (24)
+### test_override_report.lua (26)
 
 - Test prints a header, a per-category block, and a counted footer
 - Test writes every line to the sink it is given, and nothing to chat
@@ -340,6 +343,8 @@ Total.
 - a formatstring filter narrows the report to one string
 - a filter that matches nothing says so instead of printing an empty report
 - Test warns when the addon is disabled but still previews
+- Test says when General visibility holds messages back, in the Categories page's words
+- Test says nothing about General visibility on Always, or while the addon is off
 - Test notes a category whose Enable is off, under its header, and still previews
 - the category-off note follows a formatstring filter into its one block
 - stood down with a category off, both notes print, the addon's first
@@ -415,7 +420,7 @@ Total.
 - bare /pc debug toggles the window without changing the flag
 - header toggle click flips state through the same seam
 - NS.Debug is a no-op when off and appends one line when on
-- Schema.Set emits one [Set] line with no separate [Apply] echo
+- Schema.Set emits one [Set] line, and a session-only row no [Apply] line after it
 - the console line and the copy buffer describe the same event
 - the plain buffer never carries color escapes of its own
 - NS.Debug neutralizes a protected value inside its format args
@@ -547,13 +552,15 @@ Total.
 - disabled: the gate LIFTS the moment the addon is enabled again
 - disabled: the panel's Test button is NOT gated -- the refusal is the dispatcher's
 
-### test_disabled.lua (19)
+### test_disabled.lua (21)
 
 - disabled/1: the enabled baseline registers something for the stand-down to remove
 - disabled/3: every registration is UNREGISTERED, not gated
 - disabled/4: no timer, ticker or OnUpdate is left armed
 - disabled/4b: the skin notice's combat retry is canceled at stand-down (PCS-1)
 - disabled/4c: a Test report and the eye's sample still filling are canceled at stand-down
+- disabled/4d: the login's queued picker job writes nothing once the addon is off (PC-120)
+- disabled/4e: nor does the ask a login makes at once with no Stepper major (PC-120)
 - disabled/5: nothing is drawn — and for THIS addon that is the globals
 - disabled/6: firing the baseline events anyway writes nothing and says nothing
 - disabled/7: every reserved verb answers normally, and the bare /pc opens the panel
@@ -569,7 +576,7 @@ Total.
 - disabled/10: and the same with the holds taken in the other order
 - disabled/10: the perf hold is session-only and the disabled hold is stored
 
-### test_diagnostics.lua (18)
+### test_diagnostics.lua (20)
 
 - diagnostics: /pc diagnostics is a COMMANDS row and writes the report
 - diagnostics: `debug diagnostics` is tested before the other debug words
@@ -579,6 +586,8 @@ Total.
 - diagnostics: a format override prints with its escapes doubled, never stripped
 - diagnostics: a disabled category and a disabled string are named
 - diagnostics: the live-global audit names a global that is not what the addon wrote
+- diagnostics: a mismatching global is printed with what it holds
+- diagnostics: the report prints how long each category page took to draw
 - diagnostics: patch drift lists a client original whose conversions no longer match
 - diagnostics: the render check reports a live global string.format cannot render
 - diagnostics: would-apply and would-restore match what ApplyStrings then does
@@ -590,7 +599,7 @@ Total.
 - diagnostics: a secret value in the store or in a global does not raise
 - diagnostics: the report writes nothing, anywhere, and clears nothing
 
-### test_panel.lua (33)
+### test_panel.lua (34)
 
 - registration builds the parent category and three sub-pages
 - the strip carries one tab per message category, in CATEGORY_ORDER
@@ -602,6 +611,7 @@ Total.
 - the General page's title and sidebar name are routed through L
 - Master controls packs Debug console and Minimap button on one line
 - the General page closes with [Test] [Reset all settings] on ONE row
+- Test messages and General visibility say what they do here
 - the General page draws a strip whose first tab is Master controls
 - both pages' strips read in their pinned order, by name
 - the Debug console toggle is a schema row, not a bespoke session checkbox
@@ -626,7 +636,7 @@ Total.
 - the parent page shows the TOC tagline
 - a composed row's tooltip says its default once
 
-### test_panel_categories.lua (46)
+### test_panel_categories.lua (48)
 
 - a category tab builds a toggle, a secondary strip, and ONE string block
 - the category Enable stays ABOVE the tree
@@ -670,7 +680,9 @@ Total.
 - PC-21: a string or format write leaves the strip alone
 - the editor's controls say what they do, and their tooltip titles match
 - the category toggle's tooltip says what off means
+- a category's Enable grays with the addon, and /pc set still writes it
 - every category tab carries a tooltip naming what it covers
+- the Misc category reads Discoveries on the page, and commands keep Misc
 - clicking a tab swaps the body and drops the tab it left
 - a string select redraws only the editor pane, keeping the strip, the Enable row and the list
 - the Categories first open, a tab click and a string select each write a [TIMING] line
@@ -680,7 +692,7 @@ Total.
 - the recorder reaches the flow engine: a stray row is reported once
 - every settings page and every tab opens with no stray-row report
 
-### test_debug_coverage.lua (23)
+### test_debug_coverage.lua (42)
 
 - each combat boundary is one line naming the edge and the state it took
 - arming and disarming the combat watcher is one line each
@@ -705,6 +717,25 @@ Total.
 - a Clear re-arms the caught-error gate
 - with LibKa0s absent the gated call sites write nothing and raise nothing
 - the launcher's state line from OnEnable lands at the first enable, once
+- a reset counts no settings while logging is off, and still words its line while it is on
+- the report says a reset parked with logging off was not counted
+- a refused format describes its sequences for chat alone while logging is off
+- a profile copy and a caught refresher make no text while logging is off
+- the Categories page's timer label is made once, not on every draw
+- a change says how many messages it rewrote, and why some were not
+- an unchanged outcome writes no [Apply] line, however many edits or passes
+- a reset and a copy say it after their own line; a switch and a combat edge do not repeat it
+- an act after a profile switch or a combat edge states its outcome again
+- with logging off a pass works out no reason
+- an upgrade at login waits, and lands once when logging is turned on
+- a step that fails gives its reason, once however many profile switches retry it
+- a store that is already current writes no [Migrate] line
+- deleting a profile is one [Set] line naming it
+- a profile switch names the profile, and says so when an error stopped it
+- the first-run skin picker's fate is one [Skin] line: shown, held or queued
+- a picker held by combat says when the wait ended
+- a login held by combat and over before logging is on shows both lines
+- the picker shown at login is in the log once logging is turned on
 
 ### test_profiles.lua (19)
 
@@ -801,12 +832,16 @@ Total.
 - Skin surfaces: a note token that does not resolve still builds every page, in today's gray
 - Skin surfaces: settings/ writes no typed gray and no typed tooltip color
 
-### test_skin_picker.lua (17)
+### test_skin_picker.lua (21)
 
 - Skin picker: the spec names this owner, its seams and the Skin tab, with no one-shot eye
-- Skin picker: a fresh profile shows it at OnEnable, with no timer and no event armed
+- Skin picker: the login frame builds no picker, no console and no sample (PC-117)
+- Skin picker: a fresh profile shows it at the idle moment after login, once
+- Skin picker: disabled before the idle moment, the queued ask shows nothing
+- Skin picker: the idle job never takes down a picker the player opened on a seen profile
+- Skin picker: with no Stepper major it is asked for in OnEnable, as before
 - Skin picker: an unseen profile shows it; a seen one does not, and takes it down
-- Skin picker: never in combat; the next start out of combat shows it
+- Skin picker: never in combat; a login in combat shows it after the fight
 - Skin picker: never while the addon is switched off; the stand-down takes it down unmarked
 - Skin picker: a new profile and a reset profile show it again; a seen one stays down
 - Skin picker: a profile event takes a shown picker down before the new skin is applied
@@ -968,30 +1003,30 @@ Total.
 | test_mediasetup.lua | 11 |
 | test_util.lua | 8 |
 | test_locale.lua | 14 |
-| test_defaults.lua | 19 |
+| test_defaults.lua | 22 |
 | test_schema.lua | 49 |
 | test_render.lua | 16 |
 | test_apply.lua | 11 |
 | test_override.lua | 31 |
-| test_override_report.lua | 24 |
+| test_override_report.lua | 26 |
 | test_database.lua | 30 |
 | test_lifecycle.lua | 12 |
 | test_debuglog.lua | 33 |
 | test_launcher.lua | 40 |
 | test_launcher_skin_entry.lua | 2 |
 | test_slash.lua | 55 |
-| test_disabled.lua | 19 |
-| test_diagnostics.lua | 18 |
-| test_panel.lua | 33 |
-| test_panel_categories.lua | 46 |
+| test_disabled.lua | 21 |
+| test_diagnostics.lua | 20 |
+| test_panel.lua | 34 |
+| test_panel_categories.lua | 48 |
 | test_flow_report.lua | 2 |
-| test_debug_coverage.lua | 23 |
+| test_debug_coverage.lua | 42 |
 | test_profiles.lua | 19 |
 | test_window_tab.lua | 14 |
 | test_skinsetup.lua | 25 |
 | test_skin_outline.lua | 11 |
 | test_skin_surfaces.lua | 11 |
-| test_skin_picker.lua | 17 |
+| test_skin_picker.lua | 21 |
 | test_skin_verb.lua | 6 |
 | test_skin_preview.lua | 18 |
 | test_glyphs.lua | 1 |
@@ -1007,4 +1042,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **785** |
+| **Total** | **820** |

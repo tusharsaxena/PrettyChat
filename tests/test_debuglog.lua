@@ -111,17 +111,23 @@ test("NS.Debug is a no-op when off and appends one line when on", function()
         "NS.Debug renders the format args into a [tag]-prefixed line")
 end)
 
-test("Schema.Set emits one [Set] line with no separate [Apply] echo", function()
+test("Schema.Set emits one [Set] line, and a session-only row no [Apply] line after it", function()
     -- Producers (debug-logging-§8/§9/§10): a settings change logs exactly one [Set]
-    -- line at the write seam — no separate [Apply] echo (folded per debug-logging-§10).
+    -- line at the write seam. What the re-apply then did is one [Apply] line, written only
+    -- when the outcome changed (tests/test_debug_coverage.lua, DC-3), and never for a row
+    -- that moves no message.
     NS.State.debug = true
     D:Clear()
     NS.Schema.Set("General.enabled", false)
     local setJoined = table.concat(D.buffer, "\n")
+    local _, sets = setJoined:gsub("%[Set%]", "")
     t.truthy(setJoined:find("%[Set%] General%.enabled = false"),
         "Schema.Set emits one [Set] <path> = <value> line")
-    t.falsy(setJoined:find("%[Apply%]"),
-        "no separate [Apply] line per settings change")
+    t.eq(sets, 1, "and one only")
+    D:Clear()
+    NS.Schema.Set("state.debugConsole", true)
+    t.falsy(table.concat(D.buffer, "\n"):find("%[Apply%]"),
+        "a session-only row re-applies nothing, so it says nothing of it")
 end)
 
 test("the console line and the copy buffer describe the same event", function()
@@ -314,6 +320,20 @@ end
 -- too: the first line ever logged builds the frame and fires it, so one line is
 -- logged before the counters go in, and a test that wants the console open opens
 -- it BEFORE this, never inside.
+--
+-- Two lines that are not the act's own are left out of the buffer handed back: the [Apply] line
+-- saying what chat shows now, which the cleared console always owes the first pass, and the [Skin]
+-- line of the first-run picker a new or reset profile shows. tests/test_debug_coverage.lua pins both.
+local function ownLines(buffer)
+    local out = {}
+    for _, line in ipairs(buffer) do
+        if not (line:find("| [Apply] ", 1, true) or line:find("| [Skin] ", 1, true)) then
+            out[#out + 1] = line
+        end
+    end
+    return out
+end
+
 local function captureRaw(fn)
     local Schema = NS.Schema
     -- Any picker an earlier case left up taken down, then the console open, as it is for a player
@@ -339,7 +359,7 @@ local function captureRaw(fn)
     local ok, err = pcall(fn)
     NS.State.debug = false
     addon.ApplyStrings, Schema.NotifyPanelChange = origApply, origNotify
-    return ok, err, D.buffer, passes, notifies
+    return ok, err, ownLines(D.buffer), passes, notifies
 end
 
 -- The same, re-raising: hands back the buffer, the pass count and the notify count.
@@ -432,8 +452,8 @@ test("a profile switch keeps its one [Profile] line", function()
     local buf = capture(function() addon.db:SetProfile("Alt") end)
     addon.db:SetProfile("Default")
     t.eq(#buf, 1, "one line for the switch")
-    t.truthy(buf[1]:find("[Profile] switched \226\134\146 applied", 1, true),
-        "the addon's existing switch line, unchanged")
+    t.truthy(buf[1]:find("[Profile] switched to 'Alt' \226\134\146 applied", 1, true),
+        "the switch line, naming the profile")
 end)
 
 -- debug-logging-§10, failure marker: a profile reset or copy that raises partway

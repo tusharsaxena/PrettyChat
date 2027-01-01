@@ -74,11 +74,13 @@ function PrettyChat:OnInitialize()
     -- ONE BODY, THREE LINES. The work is identical for all three events (the
     -- shared reloadProfile below); only the one debug line differs, worded by the
     -- event (debug-logging-§10). Each handler is a method so a suite can drive it
-    -- with AceDB's real callback arguments.
+    -- with AceDB's real callback arguments. A deletion changes nothing this addon
+    -- applied, so its handler writes its line and reloads nothing.
     if self.db.RegisterCallback then
         self.db.RegisterCallback(self, "OnProfileChanged", function(...) self:OnProfileChanged(...) end)
         self.db.RegisterCallback(self, "OnProfileCopied",  function(...) self:OnProfileCopied(...) end)
         self.db.RegisterCallback(self, "OnProfileReset",   function(...) self:OnProfileReset(...) end)
+        self.db.RegisterCallback(self, "OnProfileDeleted", function(...) self:OnProfileDeleted(...) end)
     end
 
     self:RegisterChatCommand("pc", "OnSlashCommand")
@@ -137,23 +139,39 @@ local function activeProfile(self)
     return db and db.GetCurrentProfile and db:GetCurrentProfile() or "?"
 end
 
--- A switch rewrites no rows, so it keeps its [Profile] trace and the apply counts
--- (debug-logging-§10).
+-- A switch rewrites no rows, so it keeps its [Profile] trace, naming the profile now
+-- active, and the apply counts (debug-logging-§10). A reload that raises writes the
+-- line marked, as the copy and the reset below do.
 function PrettyChat:OnProfileChanged()
-    local applied, restored = reloadProfile(self)
-    NS.Debug("Profile", "switched \226\134\146 applied %d restored %d", applied, restored)
+    local applied, restored
+    NS.Util.RunAct(function() applied, restored = reloadProfile(self) end, function()
+        NS.Debug("Profile", "switched to '%s'%s", activeProfile(self), NS.Util.STOPPED)
+    end)
+    NS.Debug("Profile", "switched to '%s' \226\134\146 applied %d restored %d",
+             activeProfile(self), applied, restored)
+    self.ForgetApply()
+end
+
+-- AceDB fires OnProfileDeleted(event, db, profileKey) for a profile that is not the
+-- active one: data the player deleted (debug-logging-§8), and nothing to re-apply.
+function PrettyChat.OnProfileDeleted(_, _, _, name)
+    NS.Debug("Set", "deleted profile '%s'", name)
 end
 
 -- AceDB fires OnProfileCopied(event, db, sourceProfileKey); the copy lands in the
--- active profile. One [Set] line, and nothing else logs the copy. A reload that
--- raises still writes it, ending in Util.STOPPED, and the error goes on up.
+-- active profile. One [Set] line, and nothing else logs the copy; TraceApply adds
+-- what chat shows now when that changed. A reload that raises still writes the [Set]
+-- line, ending in Util.STOPPED, and the error goes on up.
 function PrettyChat:OnProfileCopied(_, _, source)
     local function line(suffix)
         NS.Debug("Set", "copied profile '%s' \226\134\146 '%s'%s",
-                 tostring(source), activeProfile(self), suffix)
+                 source, activeProfile(self), suffix)
     end
-    NS.Util.RunAct(function() reloadProfile(self) end, function() line(NS.Util.STOPPED) end)
+    local applied, restored
+    NS.Util.RunAct(function() applied, restored = reloadProfile(self) end,
+                   function() line(NS.Util.STOPPED) end)
     line("")
+    self.TraceApply(applied, restored)
 end
 
 --- N for the profile-reset line: the rows the wipe ACTUALLY rewrote.
@@ -185,20 +203,24 @@ end
 -- starts: the count of rows the wipe changes, which by now has happened, and a
 -- `logged` flag this sets so ResetAll never writes a second line. A reset AceDB
 -- starts on its own has no count, and the line omits it rather than guess
--- (debug-logging-§10: where cheap).
+-- (debug-logging-§10: where cheap); a reset with logging off parked none, and its
+-- line goes nowhere.
 function PrettyChat:OnProfileReset()
     local pending = self.pendingReset
     local function line(suffix)
-        if pending then
-            pending.logged = true
+        if pending then pending.logged = true end
+        if pending and pending.rows then
             NS.Debug("Set", "reset profile '%s' to defaults (%d rows)%s",
                      activeProfile(self), rowsRewritten(pending), suffix)
         else
             NS.Debug("Set", "reset profile '%s' to defaults%s", activeProfile(self), suffix)
         end
     end
-    NS.Util.RunAct(function() reloadProfile(self) end, function() line(NS.Util.STOPPED) end)
+    local applied, restored
+    NS.Util.RunAct(function() applied, restored = reloadProfile(self) end,
+                   function() line(NS.Util.STOPPED) end)
     line("")
+    self.TraceApply(applied, restored)
 end
 
 --- Take this client's pristine value for every registered global.
@@ -225,6 +247,35 @@ function PrettyChat:SnapshotOriginals()
             self.snapshotKeys[globalName]    = true
         end
     end
+end
+
+-- THE FIRST-RUN SKIN PICKER WAITS FOR IDLE (performance-§13, *Never stacked on the login,
+-- world-entry or regen frame*; PC-117). OnEnable runs in PLAYER_LOGIN's frame, which every addon's
+-- setup already fills, and the picker builds its window and, for its preview, the debug console, with
+-- no player action asking for either. LibKa0s-Stepper-1.0's idle queue runs the ask IDLE_DELAY (5)
+-- seconds after PLAYER_ENTERING_WORLD, out of combat, once a session. The job re-reads the profile
+-- and the latch then, so an addon that is off by then shows nothing and writes nothing. The queue's frame and timer are
+-- the library's, shared by every Ka0s addon, so they are not this addon's to stand down. A profile
+-- event and `/pc skin` are the player's own act and show the picker at once. Without the library
+-- the picker is asked for in this frame, as before.
+NS.FIRST_RUN_IDLE_KEY = "PrettyChat.firstRunPicker"
+
+-- The login's ask, on either route. A stood-down addon does not ask at all (slash-commands-§7, PC-120):
+-- the library's stood-down ask records a notice another addon claimed, a SavedVariables write from a
+-- login. Not in NS.MaybeShowSkinNotice, whose other caller is a profile event, the player's own act.
+local function askFirstRunPicker(fromIdle)
+    if PrettyChat.IsStoodDown() then return end
+    NS.MaybeShowSkinPicker(fromIdle)
+end
+
+local function queueFirstRunPicker()
+    if not NS.MaybeShowSkinPicker then return end
+    local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    if not (Stepper and type(Stepper.WhenIdle) == "function") then
+        askFirstRunPicker()
+        return
+    end
+    Stepper.WhenIdle(NS.FIRST_RUN_IDLE_KEY, function() askFirstRunPicker(true) end)
 end
 
 function PrettyChat:OnEnable()
@@ -279,12 +330,9 @@ function PrettyChat:OnEnable()
     if NS.Launcher then NS.Launcher:Register() end
 
     -- The first-run skin picker (owner ruling O3, core/SkinSetup.lua), on a profile that has not
-    -- closed it: after the latch has its answer, so a stood-down addon shows nothing, and after
-    -- the panels are registered, so its gear can open the Skin tab. The first-run picker is not
-    -- deferred and not held through combat: a login in combat skips it and the next one shows it.
-    -- The one-time skin notice alone retries through combat, on the one timer this addon arms,
-    -- which the stand-down cancels (core/SkinSetup.lua, PCS-1).
-    if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
+    -- closed it: queued for the idle moment above, never built in this frame. A login in combat
+    -- shows it once the fight is over.
+    queueFirstRunPicker()
     -- No boot-summary debug line here: the session-only debug flag is off at load, so it
     -- would never render. The self-identifying [Init] summary rides the DebugLog:SetEnabled
     -- seam instead (debug-logging-§5/§8).

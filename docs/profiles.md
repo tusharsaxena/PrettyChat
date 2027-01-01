@@ -96,7 +96,8 @@ is absent, and nothing else in the panel is affected (`library-stack-§4`).
 A profile act is not a settings change: every stored value can differ afterwards, and every surface
 has to follow. `OnInitialize` registers **one** reaction for all three AceDB callbacks
 (`OnProfileChanged`, `OnProfileCopied`, `OnProfileReset`), the file-local `reloadProfile` in
-`core/PrettyChat.lua`:
+`core/PrettyChat.lua`. The fourth, `OnProfileDeleted`, changes nothing that is applied, so its handler
+only writes its log line, `[Set] deleted profile '<name>'`. The reload:
 
 1. **Migrations**, `Database.RunMigrations`. The version walk is a no-op here (the stamp is already
    at target); the work is the orphan repair, `Database.PruneOrphans`, on the incoming profile
@@ -116,13 +117,14 @@ has to follow. `OnInitialize` registers **one** reaction for all three AceDB cal
 5. **The Profiles page**, `NS.Config.RefreshProfilesPage`: redrawn a frame later if it is on
    screen, on its next show if not.
 6. **One debug line**, worded by the event (`debug-logging-§10`):
-   - a switch: `[Profile] switched → applied N restored M`;
+   - a switch: `[Profile] switched to '<name>' → applied N restored M`;
    - a copy: `[Set] copied profile 'A' → 'B'`;
    - a reset: `[Set] reset profile '<name>' to defaults (N rows)`, the count present only when
      `PrettyChat:ResetAll` started it.
 
-   A copy or reset that raises partway still writes its line, ending ` (stopped by an error)`, and
-   the error goes on up.
+   A copy or a reset is followed by one `[Apply]` line when what the pass did differs from the last
+   one ([debug.md](./debug.md)). A switch, copy or reset that raises partway still writes its line,
+   ending ` (stopped by an error)`, and the error goes on up.
 
 ## The global reset
 
@@ -178,5 +180,6 @@ latch following the incoming profile's `enabled`, the global reset's blast radiu
 the page opting out when AceDBOptions is absent, and the `/pc profile` verb: the list, a switch
 that runs the profile handler once, an unknown name refused with nothing created, quotes stripped,
 the combat refusal, and the verb answering while the addon is disabled. `tests/test_debuglog.lua`
-pins the three debug lines and `tests/test_database.lua` the load pass on a switch.
+pins the three debug lines, `tests/test_debug_coverage.lua` the deleted profile's, and
+`tests/test_database.lua` the load pass on a switch.
 `tests/test_libka0s.lua` pins the library-absent answer.

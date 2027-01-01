@@ -71,7 +71,7 @@ test("the strip carries one tab per message category, in CATEGORY_ORDER", functi
     categoriesPanel:Show()
     local expected = {}
     for _, category in ipairs(Schema.CATEGORY_ORDER) do
-        if category ~= "General" then expected[#expected + 1] = category end
+        if category ~= "General" then expected[#expected + 1] = Schema.CategoryLabel(category) end
     end
     t.eq(table.concat(tabNames("Categories"), ","), table.concat(expected, ","),
         "the strip order IS the order /pc list and /pc test print")
@@ -101,8 +101,7 @@ test("sub-page frames start hidden and unbuilt", function()
     local fresh = ctx.loadAddon()
     local panel = panelFrame(fresh.env, "Categories")
     t.falsy(panel:IsShown(), "a registered page is hidden until Blizzard shows it")
-    -- The five are the first-run skin picker's rows (LibKa0s v1.83.0); a fresh profile shows it at login.
-    t.eq(#fresh.env._widgets, 5, "registration builds no settings page, only the picker's rows")
+    t.eq(#fresh.env._widgets, 0, "registration builds no settings page")
 end)
 
 test("registration is a no-op on a client without the canvas Settings API", function()
@@ -205,6 +204,25 @@ test("the General page closes with [Test] [Reset all settings] on ONE row", func
     t.eq(pair[2], "Reset all settings", "and the reset still closes the tab")
 end)
 
+-- What the two controls say they do (settings review 2026-12-30, D-2; options-ui-§32).
+-- red under: "every active format string", which the report does not mean (it ignores every switch),
+-- and General visibility without the host's note, which speaks of a display this addon has not got.
+test("Test messages and General visibility say what they do here", function()
+    env.GameTooltip.lines, env.GameTooltip.text = nil, nil
+    byLabel(generalWidgets, "Button", L["Test messages"]):Fire("OnEnter")
+    t.eq(env.GameTooltip.text, "Test messages", "the title is the label")
+    t.eq((env.GameTooltip.lines or {})[1],
+        "Write a sample of every message this addon covers to the debug console, switched on or not, so you "
+        .. "can see what real loot, currency and XP lines look like. `/pc test` writes the same report there.",
+        "Test messages covers every message, on or off")
+    env.GameTooltip.lines, env.GameTooltip.text = nil, nil
+    byLabel(generalWidgets, "Dropdown", "General visibility"):Fire("OnEnter")
+    t.eq((env.GameTooltip.lines or {})[1],
+        "When this addon's display is shown at all. This addon has no display: here it sets when messages "
+        .. "are rewritten. Default: Always.",
+        "the library's words, this addon's note, then the default")
+end)
+
 test("the General page draws a strip whose first tab is Master controls", function()
     -- It used to draw NO strip at all: one group, one row, H.RenderRows. A page
     -- with one group still draws a one-tab strip (options-ui-§13), and this is the
@@ -232,7 +250,7 @@ test("both pages' strips read in their pinned order, by name", function()
     t.eq(table.concat(tabNames("General"), ","), "Master controls,Window,Skin",
         "General: Master controls, the Window tab, then the Skin tab")
     t.eq(table.concat(tabNames("Categories"), ","),
-        "Loot,Currency,Money,Reputation,Experience,Honor,Tradeskill,Misc",
+        "Loot,Currency,Money,Reputation,Experience,Honor,Tradeskill,Discoveries",
         "Categories: the eight message families, in the order docs/settings-panel.md lists them")
 end)
 
@@ -625,7 +643,7 @@ test("the Categories Defaults button asks, then resets every category, not only 
         "naming the page and counting the two changed rows: " .. tostring(lines[1]))
     t.eq(panel.defaultsBtn.text, fresh.NS.L["Defaults"], "the header button is the one wired")
     t.eq(panel.defaultsTooltip,
-        fresh.NS.L["Restore every category tab to its defaults: each category's Enable switch, and every message's Rewrite this message tick and format."],
+        fresh.NS.L["Restore every Categories setting on this profile to its default: each category's Enable switch, and every message's Rewrite this message tick and format."],
         "and its tooltip names every tab")
 end)
 

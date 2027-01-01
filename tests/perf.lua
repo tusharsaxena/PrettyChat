@@ -34,6 +34,10 @@ local PB         = dofile("tests/_kit/perf_budget.lua")
 local loadAddon  = dofile("tests/loader.lua")(".", dofile("tests/wow_mock.lua"))
 
 local inst = loadAddon()
+-- Past the idle moment, where the first-run picker builds itself and the debug console (PC-117), so
+-- the scenarios below measure a client those windows already exist in, as they did when it showed at
+-- login and the ceilings were taken.
+inst.toIdle()
 local env, NS = inst.env, inst.NS
 
 -- THE CEILINGS, one row per check: the figures measured when the scenario was added (2026-12-20,
@@ -45,10 +49,16 @@ local env, NS = inst.env, inst.NS
 -- the [TIMING] line the audit asked for. The select's bytes grew by the timer's table and line.
 -- LibKa0s v1.148.0 (RV-PC, 2026-12-28): reportDiagnostics grew by the library's own 4,423 bytes (261,886 -> 266,309,
 -- the same without the Tool window scale row), with no count moved: 265,900 -> 271,700.
+-- Settings review 2026-12-30, D-3 (2026-12-31): a category's Enable has a disabledIf, so each draw of the
+-- page makes one more refresher closure, 192 to 224 bytes and no count moved. tabCurrency had 115 bytes of
+-- room (187,585 -> 187,809): 187,700 -> 191,600.
+-- Debug coverage 2026-12-30, DC-8 (2026-12-31): the report lists the console's `timing` section, one line per
+-- page opened, 9 here with all eight tabs and a string select timed. Measured 290,697 bytes, 78 calls, 69 lines:
+-- 271,700 -> 296,600, 69 -> 80 and 62 -> 71.
 local CEIL = {
     categoriesFirstOpen = { bytes = 629900, api = 19, widgets = 17, frames = 12 },
     tabLoot             = { bytes = 210300, api = 5, widgets = 15, frames = 0 },
-    tabCurrency         = { bytes = 187700, api = 5, widgets = 15, frames = 0 },
+    tabCurrency         = { bytes = 191600, api = 5, widgets = 15, frames = 0 },
     tabMoney            = { bytes = 229500, api = 5, widgets = 15, frames = 0 },
     tabReputation       = { bytes = 189800, api = 5, widgets = 15, frames = 0 },
     tabExperience       = { bytes = 190700, api = 5, widgets = 15, frames = 0 },
@@ -62,7 +72,7 @@ local CEIL = {
     formatEdit          = { bytes = 3900, api = 0, widgets = 0, frames = 0 },
     generalFirstOpen    = { bytes = 324300, api = 8, widgets = 15, frames = 5 },
     reportList          = { bytes = 193400, api = 0, widgets = 0, frames = 0, lines = 226 },
-    reportDiagnostics   = { bytes = 271700, api = 69, widgets = 0, frames = 0, lines = 62 },
+    reportDiagnostics   = { bytes = 296600, api = 80, widgets = 0, frames = 0, lines = 71 },
     -- The Test report and the eye's quiet sample (PL-R-PrettyChat STEP, 2026-12-20): `lines` in the
     -- caller's frame went 395 -> 1 (the header) and 394 -> 0. The quiet fill's 395 is its 394 lines
     -- and the stepper's one [TIMING] line (logging is on by then: the diagnostics run turned it on).
@@ -101,8 +111,9 @@ assert(ctx and ctx.__tabLayout, "the first open built the Categories page")
 -- A click on each tab, reached from the one before it: the strip's onSelect rebuilds the page. The
 -- button list is re-read every click, because the rebuild draws a new strip.
 local function clickTab(key)
+    local shown = NS.Schema.CategoryLabel(key)
     for _, b in ipairs(ctx.__tabLayout.buttons) do
-        if b.text == key then b:FireScript("OnClick"); return end
+        if b.text == shown then b:FireScript("OnClick"); return end
     end
     error("no tab " .. key)
 end

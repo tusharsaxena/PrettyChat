@@ -142,7 +142,24 @@ return function(root, mockModule)
 
         callIfPresent(addon, "OnEnable")
 
-        return { env = mocks, NS = NS, addon = addon, mocks = mocks }
+        local inst = { env = mocks, NS = NS, addon = addon, mocks = mocks }
+
+        --- Take the client from the login frame to the idle moment, where the first-run skin
+        --- picker shows (PC-117): the world loads, and timer frames run until its idle job has.
+        --- Stops there, so what the picker itself queued (its sample) is still pending. Answers
+        --- whether the job ran.
+        function inst.toIdle()
+            local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+            if not Stepper then return false end
+            mocks.__fire("PLAYER_ENTERING_WORLD")
+            for _ = 1, 20 do
+                if Stepper.IdleState(NS.FIRST_RUN_IDLE_KEY) ~= "queued" then break end
+                mocks.__fireTimers()
+            end
+            return Stepper.IdleState(NS.FIRST_RUN_IDLE_KEY) == "done"
+        end
+
+        return inst
     end
 
     -- A callable table, so what the factory actually fed the loader is published

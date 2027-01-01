@@ -58,9 +58,12 @@ console and its copy window, the Skin tab and the first-run picker. What is the 
   lines' white. Only a degraded load with no console sends the report to chat, and that report
   keeps `NS.Const.Color`. A line already in the console keeps the colors it was written in, as any
   message's own escapes do there; the next report reads the new skin.
-- **The first-run picker** (owner ruling O3). `NS.MaybeShowSkinPicker` shows `O.SkinPicker` at
-  the end of `OnEnable` and after every profile event while the profile's `pickerSeen` is false,
-  the addon stands up and the player is out of combat; a login in combat skips it until the next.
+- **The first-run picker** (owner ruling O3). `NS.MaybeShowSkinPicker` shows `O.SkinPicker` a few
+  seconds after login and at once after every profile event, while the profile's `pickerSeen` is
+  false, the addon stands up and the player is out of combat. The login ask is queued on
+  `LibKa0s-Stepper-1.0`'s idle queue (`OnEnable`, `NS.FIRST_RUN_IDLE_KEY`), because the picker and the
+  console it opens have no place in the login frame (`performance-§13`, PC-117); the queue waits out
+  combat, so a login in combat shows the picker after the fight.
 - **The picker's eye** (LibKa0s OptionsSkinPicker minor 11, `spec.preview`; the owner's answer in
   Ka0sAddonsCommonTasks `docs/2026-11-03-SMOKE_ROUND6/`, which replaces decision X6's no-eye).
   PrettyChat has no window, test mode or unlock mode, so its preview mode is `"console"`:

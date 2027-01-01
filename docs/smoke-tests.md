@@ -18,19 +18,19 @@ works.
 |---|---|---|
 | INSTALL-1 – 8 | Install, load and persistence | First load, the TOC version, reload persistence, the SavedVariables shape, the schema v2 move, the game menu's Logout untainted |
 | SLASH-1 – 12 | Slash commands | Help, bare `/pc`, `list`, `get`, `set`, the format-string write gate, the blank-format refusal, the lone-percent refusal |
-| PANEL-1 – 35 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines, Tool window scale, the default a composed row's tooltip says, the windows Tool window scale's tooltip names |
+| PANEL-1 – 35, PANEL-38 – 40 | Settings panel | Landing page, rail, header, General, the Categories strip, gate notice, string list and editor, panel and CLI sync, the descriptor's folder name, the item 020 layout pass, the tree fit's own watcher, the gate notice following a write, a disabled category's grayed tab, Test this category, the Window tab, a string select redrawing the editor alone, the Categories page's `[TIMING]` lines, Tool window scale, the default a composed row's tooltip says, the windows Tool window scale's tooltip names, what Test messages and General visibility say, the category tabs' tooltips with Enable grayed with the addon, and the Misc tab reading Discoveries |
 | PROFILE-1 – 10 | Profiles | The Profiles page, per-profile settings, the `/pc profile` verb |
-| STATE-1 – 8 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, and the notice waiting out combat |
+| STATE-1 – 9 | Enable and stand-down | `/pc enable` / `/pc disable`, what answers while disabled, the combat watcher standing down, the skin notice's retry canceled, the notice waiting out combat, and a disabled login recording no notice |
 | COMBAT-1 – 4 | Combat | The panel's combat refusal and cover, the launcher in combat, diagnostics in combat |
 | OVR-1 – 12 | Override pipeline | The three enable layers, General visibility, one-category registration, the chat text other addons read, a real line for a changed string, the skill-up and progression lines |
-| TEST-1 – 16 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain, the report and the eye's sample filling a step a frame, a fill stopped by the stand-down, Copy and a report while the sample fills |
+| TEST-1 – 18 | Test preview | `/pc test` and the Test messages button, the filters, the report's one chat pointer, the color after a `%s`, a skill or zone name previewed as plain text, a name or a sum of money previewed in the format's color, the category-off line under a filter and beside the stood-down line, a report and the picker's eye through the console's fade, which link-slot lines arrive plain, the report and the eye's sample filling a step a frame, a fill stopped by the stand-down, Copy and a report while the sample fills, the General visibility line |
 | RESET-1 – 14 | Resets | Row Reset, the Defaults buttons, `/pc reset <path>`, reset all, the one log line, the popups refused in combat |
 | LAUNCH-1 – 7 | Launcher | The minimap button, its menu and tooltip, the Minimap button row, broker displays |
-| DIAG-1 – 34 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade, the diagnostics report queued behind a filling Test report |
+| DIAG-1 – 38 | Debug and diagnostics | The diagnostics report and the logging it turns on, the console and its chrome, raw locale keys, resizing the console and its copy window, the console's Diagnostics link, the library's own lines in the console, where the console layers, the console's and copy window's fade, the diagnostics report queued behind a filling Test report, what a change did to the messages and why, profiles in the log, the login's lines held until logging is on, what an overwritten message holds and the page times |
 | DEGRADED-1 – 11 | Library-absent install | `libs/LibKa0s` renamed aside: fallbacks, refusals, restore |
 | RV-75 – 77, RV-85 – 89, RV-107, RV-108, RV-112, RV-113, RV-129, RV-130, RV-132, RV-133, RV-134, RV-135, RV-137, RV-138 | Re-vendor checks | LibKa0s v1.75.0: the icons left after the prune, a clean load, the Options scroll position; v1.85.0: a clean load and its icons, and a clean load on the R4-L4, round 5, round 6 and sim checkbox re-cuts; v1.107.0 and v1.108.0: a clean load; v1.112.0: a clean load and the copy window's close-only title bar; v1.113.0: a clean load; v1.129.0: a clean load and the Categories gate notice's gap; v1.130.0: a clean load and every settings page opened without an error report; v1.132.0: a clean load; v1.133.0: a clean load, the console's minimize mark and its fold; v1.134.0: a clean load and the console's fade; v1.135.0: a clean load and the console's grip unchanged; v1.137.0: a clean load, the settings pages and the console's reports unchanged; v1.138.0: a clean load, window titles unclipped, settings pages' first visits and the library's 0.08 icon crop |
-| SKIN-1 – 35 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels |
-| FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade; TEST-11 and TEST-12 are written for both clients and run here as well |
+| SKIN-1 – 36 | Skins | Ka0s Default as before, the Skin tab, each skin live, the settings pages and the Categories tree skinned, the notes and tooltip lines, other addons stock, fonts and overrides, profiles, the first-run picker, EllesmereUI on and off, the CLI, a degraded install, the console's close mark given back, the Font outline, From skin, `/pc skin`, width parity, the v1.82.0 Skin tab, the media pickers, the skin rows' move, the v1.84.0 moved files, the one media picker, the v1.85.0 title bars, launcher tooltip, Scope-cleared rows and delete confirmation, a stored pick of the deleted Friz, no line under a window title, the picker's console eye, the console report's labels, the first-run picker's wait after login |
+| FOREVER-1 – 20 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, each category's lines in real play (a two-word name included), a category off, `/pc test`, the panel, profiles across a full restart, the default skin per client, the launcher and diagnostics, the color after a `%s`, the first-run picker's console eye, a First Aid skill-up, a skill name previewed as plain text, the Categories gate notice, the Window tab and the console's fade; TEST-11, TEST-12, TEST-17 and TEST-18 are written for both clients and run here as well |
 | LOC-1 – 5 | Non-English client | The snapshot and restore on a localized client, one real line per category, missing globals |
 | REL-LOAD-1 | Release load check | The release build loads clean on Retail and WoW Forever (releasing-§2.B7) |
 
@@ -65,12 +65,12 @@ Which checks to run. Every row after the first also runs the routine row's four 
 | `OnEnable`, `ApplyStrings` or `settings/Schema.lua` | INSTALL, STATE, OVR, SLASH-1 |
 | `settings/Panel.lua` | PANEL, RESET, DIAG-9 – 18, INSTALL-6, INSTALL-8, LAUNCH-6, OVR-8 |
 | The slash surface in `settings/Slash.lua` | SLASH, STATE-3 – 4, PANEL-19 – 21, INSTALL-6, RESET-5, RESET-10, COMBAT-1, COMBAT-4, DIAG-1 – 8 |
-| `modules/Diagnostics.lua`, the `diagnostics` row or the `debug` word | DIAG-1 – 8, DIAG-11 – 15, COMBAT-4 |
+| `modules/Diagnostics.lua`, the `diagnostics` row, the `debug` word or a trace line | DIAG-1 – 8, DIAG-11 – 15, DIAG-35 – 38, COMBAT-4 |
 | A reset path (`ResetString` / `ResetCategoriesPage` / `ResetAll`) or a Reset / Defaults button | RESET |
 | `core/DebugLogSetup.lua`, `media/`, or panel chrome (fonts, textures, borders) | DEGRADED, DIAG-9 – 21, PANEL-1 – 9, PANEL-14, RESET-3 – 7, RESET-10, COMBAT-1 – 2, INSTALL-2, OVR-8 |
 | `core/LauncherSetup.lua`, the minimap row, `media/logos/` or the TOC's `## IconTexture` | LAUNCH, STATE, COMBAT-3 |
 | The Profiles page or `/pc profile` | PROFILE, LAUNCH-6, SKIN-9 |
-| `core/SkinSetup.lua`, a `skin.*` row, the Skin tab or picker wiring, a skin token at a call site, or `NS.SkinPaintAceTree` in `settings/Panel.lua` / `settings/Profiles.lua` | SKIN, PANEL-7, SLASH-3, DIAG-16 – 18, STATE-7 – 8 |
+| `core/SkinSetup.lua`, a `skin.*` row, the Skin tab or picker wiring, a skin token at a call site, or `NS.SkinPaintAceTree` in `settings/Panel.lua` / `settings/Profiles.lua` | SKIN, PANEL-7, SLASH-3, DIAG-16 – 18, STATE-7 – 9 |
 | A re-vendor of `libs/LibKa0s/`, or a `core/*Setup.lua` seam file | DEGRADED, DIAG-16 – 21, PANEL-1 – 9, PANEL-14, RESET-3 – 7, RESET-10, COMBAT-1 – 2, INSTALL-2 |
 | `ApplyStrings`, the combat watcher or `General.visibility`, or a sibling addon that parses loot or currency chat | OVR-4 – 6, OVR-9, STATE-5 – 6 |
 | Before a tag, or after a client patch | Everything; after a patch also regenerate `GlobalStrings/` per [global-strings.md](./global-strings.md#regenerating-chunks-after-a-wow-patch) |
@@ -137,7 +137,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   seven on 2026-10-30. Amended by PC-23, 2026-12-14: 178 rows and 188 lines before its fifteen strings.
   Amended by FF-2, 2026-12-15: 208 rows and 218 lines before the three window rows. Amended by
   RV-PC, 2026-12-28: 211 rows and 221 lines before `window.toolScale`.)
-  Result: pending (amended 2026-12-15 at FF-2 and 2026-12-28 at RV-PC; passed with 178 rows, owner reported 2026-10-31)
+  Result: pass (the owner's word, 2027-01-01)
 - **SLASH-4. `/pc list <Category>`.** `/pc list loot`, `/pc list LOOT`, `/pc list Loot` → three
   identical Loot listings. `/pc list nope` → `unknown category 'nope'. Valid: General, Loot, Currency, …`.
   Result: pass (owner-marked 2026-10-10)
@@ -168,7 +168,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   unchanged. On the panel, type a format with an extra conversion into the New box and press Enter →
   refused the same way, and the box snaps back to the stored format. **Fail:** a surplus conversion
   that saves; some write path bypasses `Schema.Set`, and the raise would then land in Blizzard's chat
-  handler on every matching message. Result: pass (owner-marked 2026-10-10)
+  handler on every matching message. Result:
 - **SLASH-10. Fewer conversions are allowed.** `/pc set Loot.LOOT_ITEM_SELF.format Loot: %s`, loot → it
   saves and the line renders. `/pc set Loot.LOOT_ITEM_SELF.format Loot happened` (no conversion at
   all), loot → it saves and the line reads `Loot happened`; `/pc test formatstring LOOT_ITEM_SELF`
@@ -178,7 +178,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   its New box and press Enter → `Not saved — Loot.<GLOBAL>.format: a format can't be blank. Use Reset
   message to restore it.`, and the box snaps back to the stored format. `/pc test category Loot` → in the
   debug console, that message still prints formatted, not blank. **Fail:** the box stays empty, or the test line is
-  blank; the cleared box stored `""` (PC-R-02). Result: pass (owner, 2026-10-24)
+  blank; the cleared box stored `""` (PC-R-02). Result:
 - **SLASH-12. A lone `%` is refused.** `/pc config` → Categories → Loot → `LOOT_ITEM_SELF`, type
   `+5% %s` into the New box and press Enter → `Not saved — Loot.LOOT_ITEM_SELF.format: a lone % is not a
   conversion; write %% for a literal percent sign.`, and the box snaps back to the stored format. Repeat
@@ -226,9 +226,10 @@ Find the cause before changing anything; a fix that only makes the check pass is
   strip; a tab named `General`; Test messages or Reset missing; the button reading a bare **Test**; Test messages and Reset on separate rows; the Skin tab
   missing or not last. (Amended by PC-05 of the skinning rollout, 2026-10-29: the Skin tab; by FF-2, 2026-12-15: the Window tab.) Result: pass (owner-marked 2026-12-16)
 - **PANEL-8. The Categories tab strip.** Open Categories → eight tabs in the order Loot, Currency,
-  Money, Reputation, Experience, Honor, Tradeskill, Misc (the order `/pc list` and `/pc test` print).
+  Money, Reputation, Experience, Honor, Tradeskill, Discoveries (the order `/pc list` and `/pc test` print,
+  where the last one is Misc).
   The selected tab reads as attached to the page and does not highlight on hover; the others do. Click
-  Currency, Misc, Currency → the body swaps to that category's Enable row, string list and editor, with
+  Currency, Discoveries, Currency → the body swaps to that category's Enable row, string list and editor, with
   no flicker of the previous tab's rows. Narrow the Settings window until the strip wraps → two flush
   rows, and the first control sits below the whole strip. **Fail:** every tab on its own row, or a
   second copy of a category's controls under the first. Result: pass (owner-marked 2026-10-10)
@@ -322,15 +323,15 @@ Find the cause before changing anything; a fix that only makes the check pass is
   global-name order, or a setting lost or reset by the update. Result: pass (owner, 2026-10-24)
 - **PANEL-24. The Categories page's words (item 020).** Categories → hover each of the eight tabs → each
   shows its name and one sentence of what it covers (Loot points at Tradeskill for crafted items,
-  Currency at Loot for refunds, Experience at Misc, Tradeskill opens "Professions:"); the tab labels
-  are still Loot, Currency, Money, Reputation, Experience, Honor, Tradeskill, Misc. Hover *Enable Loot*
-  → "Rewrite Loot messages. When off, every Loot message uses Blizzard's original wording, whatever the
-  switches below say." Pick Experience ▸ *XP Gain (No Source, Group)*, whose global
+  Currency at Loot for refunds, Experience at Discoveries, Tradeskill opens "Professions:"); the tab labels
+  are Loot, Currency, Money, Reputation, Experience, Honor, Tradeskill, Discoveries. Hover *Enable Loot*
+  → "Rewrite Loot messages. While it is off, every Loot message uses Blizzard's original wording, whatever the
+  switches below say. Default: on." and the row it needs. Pick Experience ▸ *XP Gain (No Source, Group)*, whose global
   `COMBATLOG_XPGAIN_FIRSTPERSON_UNNAMED_GROUP` is the longest → *Rewrite this message* and the gray
   global share one line with neither wrapped nor clipped; record the window width you checked at.
   Hover each control in the editor → the tooltip titles read *Rewrite this message*, *Original*,
-  *New*, *Preview* and *Reset message*, the same as the controls, and New's and Preview's bodies say
-  "rewritten format". Clear New and press Enter → the refusal ends "Use Reset message to restore it."
+  *New*, *Preview* and *Reset message*, the same as the controls, and New's body says "Your format for
+  this message", Preview's "Your rewritten format". Clear New and press Enter → the refusal ends "Use Reset message to restore it."
   Then the settings check: `/reload`, and every value you set before the update still reads the same
   on the page and in `/pc get`. **Fail:** a wrapped or clipped first line, a tooltip title that differs
   from its control, a tab without a tooltip, or a setting lost or moved. Result: pass (owner, 2026-10-24)
@@ -361,7 +362,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   a grayed unselected tab, never looking unselected), the same string stays selected in the list, and no tab
   moves or rewraps. Check it again → the tab is plain. With the page open, `/pc set Honor.enabled false` →
   Honor's tab grays without a click; `/pc reset Honor` → plain again. Open General (Categories hidden),
-  `/pc set Misc.enabled false`, then open Categories → Misc is gray on first sight. Switch to a skin other
+  `/pc set Misc.enabled false`, then open Categories → Discoveries (the Misc category) is gray on first sight. Switch to a skin other
   than Ka0s Default and back: the grayed tab stays gray under each. Editing a format or toggling **Rewrite
   this message** redraws nothing (the list's scroll stays put). **Fail:** a tab that stays plain until a tab
   click or `/reload`, a selected disabled tab that looks unselected, tabs shifting width, or a Lua error. Result: pass (owner-marked 2026-12-16)
@@ -369,7 +370,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   the first line holds *Enable Loot* in the left half and a **Test this category** button in the right half,
   on one line, with the button's right edge clear of the scroll bar. Walk every tab → *Enable Reputation* and
   *Enable Experience* read in full, not cut off. Hover the button → title *Test this category*, and a body
-  naming Loot, the debug console, `/pc test category Loot`, and that with Enable Loot off its strings are
+  naming Loot, the debug console, `/pc test category Loot`, and that with Enable Loot off its messages are
   marked inactive. Click it → the debug console opens with a `/pc test category Loot` header and only the
   Loot block, and chat gets the one `test: N lines written ...` pointer. Untick *Enable Loot* → the button
   stays live; click it → under `Category: Loot` the line `(Enable Loot is off — these formats aren't being
@@ -423,7 +424,34 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Window → hover **Tool window scale** → "Scales this addon's debug console, copy and skin picker windows.",
   then "Default: 1.". Open each: `/pc debug`, the console's **Copy** and `/pc skin`. **Fail:** an export,
   simulator, performance or icon window named, Master scale named, one of the three missing, or a Lua error.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
+- **PANEL-38. What Test messages and General visibility say (settings review 2026-12-30, D-2).** Both clients.
+  General → Master controls: hover **Test messages** → "Write a sample of every message this addon covers to
+  the debug console, switched on or not, ...". Turn *Enable Loot* off on the Categories page and click **Test
+  messages** → the Loot messages are still in the report; turn it on again. Hover **General visibility** →
+  "When this addon's display is shown at all. This addon has no display: here it sets when messages are
+  rewritten. Default: Always.". **Fail:** the word *active* in the first, the note missing or after the
+  default, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-39. The category tabs' tooltips, and Enable grayed with the addon (settings review 2026-12-30,
+  D-3).** Both clients. Categories → Loot, hover each: **Enable Loot** and **Rewrite this message** each say
+  "Default: on." before their "Needs ..." ending; **New** says "Press Enter or click Okay to store it." and "Default:
+  PrettyChat's own format."; **Reset message** says it puts the message back to PrettyChat's own format and
+  ticks **Rewrite this message** again; **Test this category** says *message* and *messages*, never *string*; the page's
+  **Defaults** opens "Restore every Categories setting on this profile to its default". Untick **Rewrite this
+  message**, click **Reset message** → it is ticked again. On General turn **Enable PrettyChat** off, go back → *Enable Loot* is
+  gray with the editor under it, on every tab. `/pc set Loot.enabled false` → the box unticks and stays gray; set
+  it back to `true`. Turn **Enable PrettyChat** on → the box is live again. With the addon on and only *Enable Loot* off,
+  the box stays live. **Fail:** a gray box while the addon is on, a live one while it is off, a tooltip too long
+  to read, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **PANEL-40. The Misc tab reads Discoveries (settings review 2026-12-30, D-4).** Both clients. Before you
+  update, untick **Enable Misc** and give *Zone Explored* a format of your own. After: Categories → the last
+  tab reads **Discoveries**, on one line, with that switch still off, now **Enable Discoveries**, and your
+  format still there. Hover the tab → its text ends "In commands this category is called Misc."; hover
+  **Experience** → "... are under Discoveries."; hover **Rewrite this message** on the last tab → "Needs Enable
+  Discoveries.". Click **Test this category** there → the console's header reads *Category: Misc*, and the line
+  under it says *Enable Discoveries* is off. `/pc set Misc.enabled true` → the box ticks and the tab is no longer gray.
+  `/pc list misc` and `/pc test category Misc` still work. **Fail:** *Misc* on the tab or its switch, a setting
+  lost by the rename, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## PROFILE
 
@@ -440,7 +468,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Blizzard's wording. Choose `Default` → formatted again. Choose `Alt` → Blizzard's wording. Tick it on
   `Alt` and choose `Default`. Result: pass (owner-marked 2026-10-10)
 - **PROFILE-4. One debug line per profile act.** `/pc debug on`, open the console. Switch profile on the
-  page → exactly one `[Profile] switched → applied N restored M` line. Create `Scratch`, and on it use
+  page → exactly one `[Profile] switched to '<name>' → applied N restored M` line (DIAG-36 checks the name). Create `Scratch`, and on it use
   Copy From ▸ `Default` → exactly one `[Set] copied profile 'Default' → 'Scratch'` line. Press Reset
   Profile → exactly one `[Set] reset profile 'Scratch' to defaults` line. `/pc resetall` → exactly one
   `[Set] reset profile 'Scratch' to defaults (N rows)` line. Choose `Default`, delete `Scratch`,
@@ -511,6 +539,13 @@ Find the cause before changing anything; a fix that only makes the check pass is
   `/dump PrettyChatDB.global.skinNotice` prints a number. Close it and wait another ten seconds → it
   does not come back. **Fail:** the picker shows in combat, never shows after combat, or shows twice;
   the library's retry (LibKa0s v1.129.0) is not asking as the hand-rolled one did. Result: owner reported pass (2026-12-25)
+- **STATE-9. A disabled login records no skin notice (PC-120).** With Ka0s Loot History also enabled,
+  out of combat: `/pc disable`, then
+  `/run PrettyChatDB.global.skinNotice = nil; LootHistoryDB.global.skinNotice = nil`, then `/reload` →
+  Loot History shows the skin picker. Wait fifteen seconds → no Pretty Chat picker, no Lua error, and `/dump PrettyChatDB.global.skinNotice`
+  prints `nil`. `/pc enable`. The picker may show once more at a later login; that is expected.
+  **Fail:** the dump prints a number; the job the login queued wrote to the settings of an addon that
+  is switched off. Result: pass (the owner's word, 2027-01-01)
 
 ## COMBAT
 
@@ -583,16 +618,16 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Categories ▸ Tradeskill lists the old eight and then *Skill Up*, *Skill Up (Alternate)*, *Skill Gained*,
   *Recipe Learned*, *Recipe Discovered*; hovering the Tradeskill tab names skill-ups and recipes. **Fail:**
   the stock sentence with every Tradeskill switch on, a raw placeholder, or a Lua error. Result: pass (owner-marked 2026-12-16)
-- **OVR-12. Exploration, learning and collection lines on Misc (PC-23, issue #23).** Discover a new
+- **OVR-12. Exploration, learning and collection lines on Discoveries (PC-23, issue #23).** Discover a new
   subzone that gives no XP (or at max level) → `Discovery | <zone>`; learn a spell, ability or passive from
   a trainer or a level-up → `Learned | Spell | + …` (or *Ability*, *Passive*), one line per spell, never
   wrapped. On Retail, add a mount, pet, toy, heirloom or appearance to your collection → `Collection |
   Mount | + …` (or *Pet*, *Toy*, *Heirloom*, *Appearance*); loot or vendor-learn a stack of appearances at
   once → one rewritten line each, each on one line. The Campsite (warband scene) line is Retail-only content:
   check it only if you unlock one. On Forever, the heirloom, toy, appearance and campsite keys exist in the
-  client's strings but those systems may never fire them; that is not a failure. Categories ▸ Misc lists
+  client's strings but those systems may never fire them; that is not a failure. Categories ▸ Discoveries lists
   *Quest Reward XP*, *Zone Explored XP*, *Zone Explored*, the three *Learned* rows and the six *Collected*
-  rows; hovering the Misc tab names them. **Fail:** a stock sentence with Misc on, a raw placeholder, a
+  rows; hovering the tab names them. **Fail:** a stock sentence with *Enable Discoveries* on, a raw placeholder, a
   line that wraps where the stock one did not, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## TEST
@@ -713,6 +748,21 @@ Find the cause before changing anything; a fix that only makes the check pass is
   with `/pc skin` then `/pc test`) → the console holds the whole sample, then the `/pc test` header and the
   report after it, never blocks of the two alternating. **Fail:** a Copy without the sample's footer, report
   lines between sample lines, or a Lua error. Result: owner reported pass (2026-12-25)
+- **TEST-17. A name or a sum of money previews in the format's color (TS-1 of `docs/test-sim/2026-12-30/`).**
+  On both clients, `/pc test category Reputation` → no `Sample` in the uncommon-item green on any line, and in
+  each `Formatted:` line the faction's `Sample` wears the color before its slot. The same for Money, Experience
+  and Honor. `/pc test formatstring LOOT_ITEM` → the player's `Sample` is orange and the item's is green. Then
+  in play, on each client: gain reputation, loot money, kill a creature for experience (below the level cap),
+  and in a group see another player's loot line → each name or sum in chat has the color the Preview gives it
+  in Categories, and the item keeps its quality color. **Fail:** a live name or sum in a color of its own, a
+  green `Sample` where the live line has none, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **TEST-18. The report names General visibility (TS-2 of `docs/test-sim/2026-12-30/`).** On both clients, set
+  General ▸ *General visibility* to **Never**, then `/pc test` → the line under the report's first line reads
+  *Messages are not rewritten while General visibility is Never (General > Master controls).*, the words the Categories page
+  shows, and every message still previews below it. **Only in combat** and **Only out of combat** → each one's
+  own line, once. `/pc disable`, then General ▸ **Test messages** → the disabled line is there instead, with no
+  visibility line. `/pc enable`, back to **Always**, `/pc test` → neither. **Fail:** a missing, doubled or stale line,
+  wording that differs from the Categories page, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## RESET
 
@@ -997,6 +1047,26 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   *Clear* and run `/pc diagnostics` alone → chat reads `Diagnostic report written to the debug console: N lines`, as
   before. **Fail:** the two reports interleave, either is cut short, the chat line is wrong, or a Lua error.
   Result: owner reported pass (2026-12-25)
+- **DIAG-35. The log says what a change did, and why it did nothing (debug coverage 2026-12-30, DC-3).** Both
+  clients. `/pc debug on`, then `/pc debug`. On Categories → Money untick **Enable Money** → under its `[Set]` line,
+  one `[Apply] applied N restored M (off: Money)`. Edit a Money message's format → its `[Set]` line and no second `[Apply]`.
+  On General set **General visibility** to *Never* → `[Apply] applied 0 restored N (visibility 'never')`. `/pc disable`
+  → `... (stood down)`; `/pc enable`. Set visibility to *Only in combat*, press **Clear** and fight for a minute → one
+  `[Visibility]` line as the fight starts and one as it ends, and nothing in between. Put everything back. **Fail:** a
+  line for each edit, a wrong or missing reason, lines during the fight, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **DIAG-36. Profiles in the log (DC-5, DC-6).** Both clients. `/pc debug on`. On the Profiles page make a profile
+  *Alt* → `[Profile] switched to 'Alt' → applied N restored M`; switch back → the same with the old name. Delete *Alt* →
+  `[Set] deleted profile 'Alt'`, once. **Fail:** a line without the name, no line for the deletion, or a Lua error.
+  Result: pass (the owner's word, 2027-01-01)
+- **DIAG-37. The login's lines wait for logging (DC-4, DC-9).** Both clients. On a new profile, `/reload` with its skin
+  picker left open and wait until it shows. `/pc debug on` → after the `[Init]` line, one `[Skin] picker shown (first
+  run)`. `/pc debug off`, then `on` → it does not come again. Close the picker, `/reload` and `/pc debug on` → no `[Skin]`
+  line and no `[Migrate]` line. **Fail:** the line missing or repeated, or a `[Migrate]` line on data that is already
+  current. Result: pass (the owner's word, 2027-01-01)
+- **DIAG-38. What an overwritten message holds, and the page times (DC-7, DC-8).** Both clients. Open Categories and
+  click three tabs. `/run LOOT_ITEM_SELF = "Other: %s"`, then `/pc diagnostics` → `mismatching globals: LOOT_ITEM_SELF
+  holds "Other: %s"`, and one `[TIMING] categories:<tab>` line for each tab opened, with real times. `/reload`.
+  **Fail:** the name without the text, no `[TIMING]` lines, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## DEGRADED
 
@@ -1267,7 +1337,7 @@ never asked for it, so a player who wants the client's look picks **WoW Default*
   `Skins` → Ka0s Default and the picker again. Delete `Skins` afterwards. **Fail:** a skin that stays
   behind after a switch, or a picker on a profile that has closed it. Result: pass (owner-marked 2026-10-30)
 - **SKIN-10. The first-run picker on a fresh profile (PC-04, owner ruling O3; follow-ups PC-02, ruling
-  R-11).** Make a new profile and `/reload` while standing out of combat → the picker shows at login,
+  R-11).** Make a new profile and `/reload` while standing out of combat → the picker shows a few seconds after login (SKIN-36),
   high on the screen, titled *Choose a skin*, with **Ka0s Pretty Chat** whole on its own line above
   the dropdown (the window is wide enough for it; nothing cut off), a dropdown of the skin worn now and
   a **gear** and a lit **eye** beside it,
@@ -1462,6 +1532,15 @@ skin, unless a check says otherwise.
   as they were: the cyan `[PC]` pointer, slash output and `/pc list` keep their chat colors under every
   skin. **Fail:** a report whose labels or header stay green and gold under Obsidian, an unreadable label
   on any skin's console, a changed chat color, or a Lua error. Result: passed (owner, 2026-11-24)
+- **SKIN-36. The first-run picker waits a few seconds after login (PC-117).** Both clients. (a) Make a new
+  profile, leave its picker open, and `/reload` out of combat →
+  the world appears with no picker and no debug console; about five seconds later both open, and the
+  console fills with the sample. (b) `/reload` again and type `/pc disable` within those five seconds → neither
+  ever opens. `/pc enable`. (c) `/reload` while fighting a training dummy → nothing opens during the fight; both open
+  shortly after it ends. (d) Close the picker, `/reload` and type `/pc skin` at once → the picker opens
+  at once and is still up ten seconds later. (e) Make another new profile on the Profiles page → its
+  picker shows at once. **Fail:** a picker or console on screen as the world appears, one that opens in combat
+  or on a disabled addon, one that never opens, one closed on its own in (d), or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## WoW Forever
 
@@ -1703,10 +1782,22 @@ Owed from the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-
 
 Owed from the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-PC of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): PANEL-35 (the windows Tool window scale's tooltip names), new.
 
+Owed from the test and sim data re-look of 2026-12-30 (`docs/test-sim/2026-12-30/`): TEST-17 and TEST-18, new.
+
+Owed again since the save box came and went (2026-12-31): SLASH-9 and SLASH-11, whose pass marks came off with it; the New box snaps back to the stored format, as before.
+
+Owed from the fixes of the 2026-12-31 audit (`docs/audits/2026-12-31/`, PC-117): SKIN-36, new, on both clients.
+
+Owed from the settings review of 2026-12-30 (`docs/settings/2026-12-30/`): PANEL-38, PANEL-39 and PANEL-40, new, on both clients.
+
+Owed from the debug coverage fixes of 2026-12-31 (`docs/debug-coverage/2026-12-30/`): DIAG-35 to DIAG-38, new, on both clients.
+
+Owed from the fixes of the second 2026-12-31 audit (`docs/audits/2026-12-31-2/`, PC-120): STATE-9, new.
+
 ## Release load check
 
 - **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)

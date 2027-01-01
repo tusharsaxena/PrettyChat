@@ -194,8 +194,8 @@ end
 -- `stepReports` (core/DebugLogSetup.lua), so the header lands in the click's frame and the rest a
 -- step a frame. The quiet half has no header for the library to write, so it steps here, through
 -- LibKa0s-Stepper-1.0: the lines are collected in the caller's frame (cheap) and written from the
--- next frame on, SAMPLE_STEP_LINES a step. That matters most at login, where the first-run picker's
--- eye calls this inside OnEnable (performance-§13: nothing in the login frame). A new sample drops
+-- next frame on, SAMPLE_STEP_LINES a step. That matters most just after login, where the first-run
+-- picker's eye calls this in the frame that builds the picker (performance-§13). A new sample drops
 -- the rest of the old one; the console's Clear (its onClear) and the stand-down drop it too.
 local StepperLib = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
 local SAMPLE_STEP_LINES = 50
@@ -423,7 +423,8 @@ local function buildStringRow(pane, category, globalName, refreshers)
     -- switch above it, and New needs the tick (options-ui-§21, Dependent rows). The
     -- category name is interpolated like `Enable %s` (the localization-§1 register row).
     H.AttachTooltip(enable, L["Rewrite this message"],
-        L["Rewrite this message. When off, Blizzard's original wording is used. Needs Enable %s."]:format(category))
+        L["Show this message in the format below. While it is off, Blizzard's original wording is used. Default: on. Needs Enable %s."]
+            :format(Schema.CategoryLabel(category)))
     row1:AddChild(enable)
 
     -- The Blizzard GLOBALNAME, beside the tick rather than under it. It is what
@@ -460,7 +461,7 @@ local function buildStringRow(pane, category, globalName, refreshers)
         NS.Schema.Set(formatPath, ((value or ""):gsub("||", "|")))
     end)
     H.AttachTooltip(newInput, L["New"],
-        L["Your rewritten format. Type `||` for a literal `|` (color codes use this). Needs Rewrite this message."])
+        L["Your format for this message. Press Enter or click Okay to store it. Type `||` for a literal `|` (color codes use this). Default: PrettyChat's own format. Needs Rewrite this message."])
     pane:AddChild(newInput)
 
     local previewInput = AceGUI:Create("EditBox")
@@ -488,7 +489,7 @@ local function buildStringRow(pane, category, globalName, refreshers)
         PrettyChat:ResetString(category, globalName)
     end)
     H.AttachTooltip(resetBtn, L["Reset message"],
-        L["Restore this string to its default."])
+        L["Put this message back to PrettyChat's own format, and tick Rewrite this message again."])
     resetRow:AddChild(resetBtn)
     pane:AddChild(resetRow)
 
@@ -568,9 +569,14 @@ local function activeString(ctx, category, catData, sortedNames)
     return key
 end
 
---- The tree's rows, in the order they are offered.
+--- The tree's rows, in the order they are offered: built once per category, because the names and
+--- labels are defaults that never move and the page draws often. The widget only reads them.
+local stringTrees = {}
 local function stringTree(catData, sortedNames)
-    local tree = {}
+    local tree = stringTrees[catData]
+    if tree then return tree end
+    tree = {}
+    stringTrees[catData] = tree
     for i, globalName in ipairs(sortedNames) do
         tree[i] = { value = globalName, text = catData.strings[globalName].label }
     end
@@ -652,6 +658,7 @@ end
 
 local function buildCategoryBody(ctx, scroll, category, catData)
     local refreshers = {}
+    local shown = Schema.CategoryLabel(category)
 
     -- One Flow line: the category toggle at half width, and "Test this category" in
     -- the right half at BUTTON_PAIR_REL (PC-22, options-ui-§6). The toggle still
@@ -675,8 +682,8 @@ local function buildCategoryBody(ctx, scroll, category, catData)
         PrettyChat:TestToConsole({ kind = "category", value = category })
     end)
     H.AttachTooltip(testBtn, L["Test this category"],
-        L["Write a sample of every %s format string to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its strings as inactive."]
-            :format(category, category, category))
+        L["Write a sample of every %s message to the debug console. `/pc test category %s` writes the same report there. With Enable %s off, the report marks its messages as inactive."]
+            :format(shown, category, shown))
     enableRow:AddChild(testBtn)
     scroll:AddChild(enableRow)
     -- This file acquired the row and the button from AceGUI itself, past the Options
@@ -821,7 +828,9 @@ local function buildCategoryBody(ctx, scroll, category, catData)
     Schema.RegisterRefresher(category, function()
         for i, fn in ipairs(refreshers) do
             local ok, err = pcall(fn)
-            if not ok then NS.Util.TraceCaught("UI", tostring(category) .. "#" .. i, err) end
+            if not ok and NS.Util.DebugOn() then
+                NS.Util.TraceCaught("UI", tostring(category) .. "#" .. i, err)
+            end
         end
     end)
 end
@@ -862,27 +871,31 @@ local categoriesCtx
 -- is a page rather than a message category. Derived rather than restated, so
 -- the strip, `/pc list` and `/pc test` cannot disagree about what comes first —
 -- Loot leads because it is what a player opens this page to change, and Misc
--- trails because it is the drawer.
+-- (Discoveries on screen) trails because it is the drawer.
 local TAB_ORDER = {}
+-- Each tab's timer label, made once: a page is timed with logging off too, and draws often.
+local TIMER_LABELS = {}
 for _, category in ipairs(CATEGORY_ORDER) do
     if category ~= "General" and NS.Defaults[category] then
         TAB_ORDER[#TAB_ORDER + 1] = category
+        TIMER_LABELS[category] = "categories:" .. category
     end
 end
 
 -- What each tab covers, and where its look-alikes went, on hover (item 020, PRC-L09).
--- The labels stay the raw category keys: they are the schema path segments `/pc set`,
--- `/pc list` and `/pc test category` take (the localization-§1 row in
--- docs/ARCHITECTURE.md), so a tooltip is how "Professions" reaches the player.
+-- The labels are the category keys, the schema path segments `/pc set`, `/pc list` and
+-- `/pc test category` take (the localization-§1 row in docs/ARCHITECTURE.md), so a tooltip is
+-- how "Professions" reaches the player. Misc alone reads Discoveries (Schema.CategoryLabel),
+-- and its tooltip gives the word the commands take.
 local TAB_TOOLTIPS = {
     Loot       = L["Item pickups, your own and group loot, bonus rolls, refunds. Crafted items are under Tradeskill."],
     Currency   = L["Currency gained and lost. Currency refunds are under Loot."],
     Money      = L["Gold looted, split, refunded or rewarded."],
     Reputation = L["Faction standing going up and down."],
-    Experience = L["XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Misc."],
+    Experience = L["XP from kills and quests, by rest state, solo, group or raid. Quest-reward and exploration XP lines are under Discoveries."],
     Honor      = L["Honor you earn."],
     Tradeskill = L["Professions: crafting (yours and others'), opening locks, skill-ups, and recipes learned or discovered."],
-    Misc       = L["Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites)."],
+    Misc       = L["Quest-reward XP, zones explored, spells and abilities learned, and collection adds (mounts, pets, toys, heirlooms, appearances, campsites). In commands this category is called Misc."],
 }
 
 -- The visible tab, healed against a category that no longer exists — the same
@@ -895,14 +908,14 @@ local function activeCategory(ctx)
 end
 
 -- The gate notice's words, keyed by the gate that is closed (PC-20). Enable off wins over
--- visibility, because nothing is rewritten whatever visibility says. The two combat modes say
--- when rewriting IS active rather than claiming it is off. The visibility values are the
--- library's dropdown labels (OptionsCompose's VISIBILITY_VALUES), quoted as the player reads them.
+-- visibility, because nothing is rewritten whatever visibility says. The visibility sentences are
+-- NS.VISIBILITY_NOTES (modules/Override.lua), which the Test report prints too; they quote the
+-- library's dropdown labels (OptionsCompose's VISIBILITY_VALUES) as the player reads them.
 local GATE_NOTES = {
     disabled    = L["Messages are not rewritten while Enable PrettyChat is off (General > Master controls)."],
-    never       = L["Messages are not rewritten while General visibility is Never (General > Master controls)."],
-    inCombat    = L["Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls)."],
-    outOfCombat = L["Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls)."],
+    never       = NS.VISIBILITY_NOTES.never,
+    inCombat    = NS.VISIBILITY_NOTES.inCombat,
+    outOfCombat = NS.VISIBILITY_NOTES.outOfCombat,
 }
 
 --- Which master gate the Categories page has to explain, or nil while both are open. Reads the
@@ -939,7 +952,7 @@ function buildCategoriesBody(ctx)
     -- is checked against the open budget and every later one (a tab click, a gate or Enable redraw)
     -- against the transition budget, one gated line each, so `/pc debug` confirms in game what the
     -- audit could only estimate (its rows 2 and 3). The library-absent stub times nothing.
-    local timer = NS.DebugLog:OpenTimer("categories:" .. tostring(category),
+    local timer = NS.DebugLog:OpenTimer(TIMER_LABELS[category],
         ctx.__pcTimedOnce and "transition" or "open")
     ctx.__pcTimedOnce = true
 
@@ -957,11 +970,11 @@ function buildCategoriesBody(ctx)
     -- states read at a glance. The library's `muted` (OptionsTabs minor 19), not a color escape
     -- in the label: the dim is applied after the label is measured, so the strip's widths and
     -- wrap never move, and a selected muted tab keeps the selected font rather than reading as
-    -- unselected. The label stays the raw category key. The strip is drawn once per render, so a
+    -- unselected. The label stays plain text. The strip is drawn once per render, so a
     -- <Cat>.enabled write redraws the page through NS.Config.RefreshCategoriesPage below.
     local tabs = {}
     for i, name in ipairs(TAB_ORDER) do
-        tabs[i] = { key = name, label = name, tooltip = TAB_TOOLTIPS[name],
+        tabs[i] = { key = name, label = Schema.CategoryLabel(name), tooltip = TAB_TOOLTIPS[name],
                     muted = not PrettyChat:IsCategoryEnabled(name) }
     end
     ctx.__pcMuted = mutedState()
@@ -1102,7 +1115,7 @@ H.RegisterOptionsPage(CATEGORY_PAGE, CATEGORY_PAGE, function(mainCategory)
         -- page's Defaults MUST NOT narrow to the visible tab), so the sentence names
         -- every tab rather than a category or the selected one, and lists what it
         -- resets on each: the switch, the ticks and the formats (settings rework 2026-12-09, P3).
-        defaultsTooltip = L["Restore every category tab to its defaults: each category's Enable switch, and every message's Rewrite this message tick and format."],
+        defaultsTooltip = L["Restore every Categories setting on this profile to its default: each category's Enable switch, and every message's Rewrite this message tick and format."],
     })
 
     -- Parked for the library to wire onto the Defaults button on first OnShow, and

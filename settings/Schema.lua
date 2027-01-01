@@ -22,6 +22,17 @@ local CATEGORY_ORDER = {
 }
 Schema.CATEGORY_ORDER = CATEGORY_ORDER
 
+-- The name a category wears ON SCREEN, where it is not its key (settings review 2026-12-30, D-4). "Misc"
+-- is a catch-all tab name options-ui-§31 rules out, so its tab and its Enable switch read Discoveries.
+-- The key stays the path segment and the word `/pc` takes (`/pc set Misc.enabled`, `/pc test category
+-- Misc`), so nothing saved moves; the tab's tooltip gives the command's word.
+local CATEGORY_LABELS = { Misc = NS.L["Discoveries"] }
+
+--- What the panel calls `category`. A command, a path or a debug line uses the key itself.
+function Schema.CategoryLabel(category)
+    return CATEGORY_LABELS[category] or category
+end
+
 -- The page key every message-category row declares, and the name settings/Panel.lua
 -- registers that page under. Not a category: it is deliberately absent from
 -- CATEGORY_ORDER, whose entries are schema path segments
@@ -176,6 +187,12 @@ local MASTER_SPEC = {
     -- `shown` key is ever written. The old `global.minimap.hide` path is simply
     -- an unknown setting now.
     minimapPath = "global.minimap.shown",
+    -- The one sentence the library's General visibility tooltip cannot know: this addon draws no
+    -- display, so the row decides when messages are rewritten (options-ui-§15's host note; settings
+    -- review 2026-12-30, D-2).
+    notes = {
+        visibility = NS.L["This addon has no display: here it sets when messages are rewritten."],
+    },
     -- options-ui-§12's global reset, through this addon's confirmation popup —
     -- the destructive path and its guard are one act (settings/Panel.lua).
     onResetAll = function() PrettyChat:ConfirmResetAll() end,
@@ -194,7 +211,7 @@ local MASTER_SPEC = {
     -- one-shot report reads as a mode otherwise (settings rework 2026-12-09, P1).
     leadButton = {
         text    = NS.L["Test messages"],
-        tooltip = NS.L["Write a sample of every active format string to the debug console, so you can see what real loot/currency/XP messages will look like. `/pc test` writes the same report there."],
+        tooltip = NS.L["Write a sample of every message this addon covers to the debug console, switched on or not, so you can see what real loot, currency and XP lines look like. `/pc test` writes the same report there."],
         onClick = function() PrettyChat:TestToConsole() end,
     },
 }
@@ -391,7 +408,7 @@ local function formatAccepted(row, value)
     Schema.NotifyPanelChange(row.category)
     if why == "blank format" or why == "unrenderable format" then
         NS.Debug("Set", "%s refused: %s", row.path, why)
-    else
+    elseif NS.Util.DebugOn() then   -- the sequences are put into words for the line alone
         NS.Debug("Set", "%s refused: %s is not a prefix of %s", row.path,
             NS.DescribeSequence(NS.ConversionSequence(value)),
             NS.DescribeSequence(NS.ConversionSequence(row.default)))
@@ -407,6 +424,7 @@ end
 -- true. The group IS the category, which is the tab it is drawn under.
 local function buildCategoryRow(category)
     local default = (NS.Defaults[category] and NS.Defaults[category].enabled) and true or false
+    local shown = Schema.CategoryLabel(category)
     addRow({
         path     = category .. ".enabled",
         category = category,
@@ -419,13 +437,17 @@ local function buildCategoryRow(category)
         -- that puts the category first cannot express it. The category NAME
         -- interpolated here is still English — see the `localization-§1` row in
         -- docs/ARCHITECTURE.md's deviations register.
-        label    = NS.L["Enable %s"]:format(category),
+        label    = NS.L["Enable %s"]:format(shown),
         -- Two placeholders, both the category (item 020, PRC-L07: one word, "rewrite").
         -- It ends on the master switch it needs and where that lives, because the
         -- switch is on another page (options-ui-§21, Dependent rows; settings rework
         -- 2026-12-09, P4).
-        tooltip  = NS.L["Rewrite %s messages. When off, every %s message uses Blizzard's original wording, whatever the switches below say. Needs Enable PrettyChat (General > Master controls)."]
-            :format(category, category),
+        tooltip  = NS.L["Rewrite %s messages. While it is off, every %s message uses Blizzard's original wording, whatever the switches below say. Default: on. Needs Enable PrettyChat (General > Master controls)."]
+            :format(shown, shown),
+        -- Gray with the addon, as the editor under it is (options-ui-§32; settings review 2026-12-30,
+        -- D-3). The stored switch, never the latch, as New's own disabledIf reads it. The write seam
+        -- does not look at it, so `/pc set` still turns a category on or off while the addon is off.
+        disabledIf = function() return not PrettyChat:IsAddonEnabled() end,
         default  = default,
         get      = function() return PrettyChat:IsCategoryEnabled(category) end,
         set      = batched(function(v)
@@ -646,12 +668,13 @@ local S = SchemaLib:New({
     -- a full pass over 79 Blizzard globals behind it. The panel refresh still runs,
     -- because the checkbox mirroring the window is what has to move.
     announce = function(row)
-        if not (row.sessionOnly or row.noReapply) then PrettyChat:ApplyStrings() end
+        if not (row.sessionOnly or row.noReapply) then PrettyChat.TraceApply(PrettyChat:ApplyStrings()) end
         Schema.NotifyPanelChange(row.category)
     end,
     -- The single settings-change trace (debug-logging-§10): `[Set] <path> = <value>`,
-    -- through the shared value formatter so it reads like `/pc get`. ApplyStrings'
-    -- re-apply is an implied consequence and is deliberately not re-echoed.
+    -- through the shared value formatter so it reads like `/pc get`. What the re-apply
+    -- then did is `announce`'s [Apply] line, written only when the outcome changed:
+    -- how many messages are rewritten, and why the rest are not, is not in the [Set] line.
     debug  = function(tag, fmt, ...) return NS.Debug(tag, fmt, ...) end,
     format = function(row, v) return Schema.FormatValue(row, v) end,
     print  = function(line) return NS.Print(line) end,
@@ -771,7 +794,7 @@ Schema.refreshers = {}
 
 local function runRefresher(name, fn)
     local ok, err = pcall(fn)
-    if not ok then NS.Util.TraceCaught("UI", "refresher " .. tostring(name), err) end
+    if not ok and NS.Util.DebugOn() then NS.Util.TraceCaught("UI", "refresher " .. tostring(name), err) end
 end
 
 function Schema.RegisterRefresher(category, fn)
@@ -893,7 +916,7 @@ local function resetWalk(eligible, counter)
             category = false
         end
     end
-    if reapply then PrettyChat:ApplyStrings() end
+    if reapply then counter.applied, counter.restored = PrettyChat:ApplyStrings() end
     Schema.NotifyPanelChange(category or nil)
 end
 
@@ -902,6 +925,8 @@ function Schema.ResetRows(list, label)
     if #eligible == 0 then return 0 end
     local counter = { n = 0 }
     S.BulkRun("reset", label, function() resetWalk(eligible, counter) end)
+    -- After the bracket's own line, as a single write's follows its [Set].
+    if counter.applied then PrettyChat.TraceApply(counter.applied, counter.restored) end
     return counter.n
 end
 

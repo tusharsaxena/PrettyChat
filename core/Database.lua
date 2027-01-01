@@ -174,7 +174,8 @@ end
 -- Walk the steps above `from`, in order. A step that raises is printed and the
 -- walk STOPS there, so no later step runs over a shape it was not written for.
 -- A version with no step advances `reached` as if it had run. Returns how many
--- steps ran and the last version that completed.
+-- steps ran, the last version that completed and, when one raised, its version
+-- and its error.
 local function runSteps(db, from)
     local ran, reached = 0, from
     for v = from + 1, Database.SCHEMA_VERSION do
@@ -185,7 +186,7 @@ local function runSteps(db, from)
                 if NS.Print then
                     NS.Print("schema migration " .. v .. " failed: " .. tostring(err))
                 end
-                return ran, reached
+                return ran, reached, v, err
             end
             ran = ran + 1
         end
@@ -194,19 +195,31 @@ local function runSteps(db, from)
     return ran, reached
 end
 
--- The load pass's two [Migrate] traces (debug-logging-§8). The walk's line only
--- when a step actually ran; the repair's line only when it dropped something,
--- once for the pass and never once per key.
+-- The load pass's [Migrate] traces (debug-logging-§8). The walk's line only when a
+-- step actually ran; the repair's line only when it dropped something, once for the
+-- pass and never once per key; a failed step's line with its reason. The pass runs at
+-- login, while the session-only flag is always off, so they go through the console's
+-- at-enable queue (DebugAtEnable): written at once with logging on, else held for the
+-- moment it is turned on. A store that is current builds nothing.
 local function plural(n) return n == 1 and "" or "s" end
 
+-- What the store's state has already been said to be this session. Every profile event
+-- runs the pass again, so a step that keeps failing, or a store from a newer build,
+-- would otherwise repeat its line on each one.
+local saidFailure, saidNewer
+
 local function traceLoadPass(from, reached, ran, dropped)
-    if not NS.Debug then return end
-    if ran > 0 then
-        NS.Debug("Migrate", "v%d→v%d (%d step%s)", from, reached, ran, plural(ran))
-    end
+    local D = NS.DebugLog
+    if ran > 0 then D.DebugAtEnable("Migrate", "v%d→v%d (%d step%s)", from, reached, ran, plural(ran)) end
     if dropped > 0 then
-        NS.Debug("Migrate", "pruned %d stored key%s with no schema row", dropped, plural(dropped))
+        D.DebugAtEnable("Migrate", "pruned %d stored key%s with no schema row", dropped, plural(dropped))
     end
+end
+
+local function traceFailure(version, err, reached)
+    if version == nil or saidFailure == version then return end
+    saidFailure = version
+    NS.DebugLog.DebugAtEnable("Migrate", "step v%d failed: %s; data stays at v%d", version, err, reached)
 end
 
 -- Run every pending migration in order, stamp the last version that completed,
@@ -223,14 +236,16 @@ function Database.RunMigrations(db)
     if not (db and db.global) then return end
     local from = tonumber(db.global.schemaVersion) or 0
     if from > Database.SCHEMA_VERSION then
-        if NS.Debug then
-            NS.Debug("Migrate", "stored schema v%d is newer than this build's v%d; leaving the profile untouched",
+        if saidNewer ~= from then
+            saidNewer = from
+            NS.DebugLog.DebugAtEnable("Migrate", "stored schema v%d is newer than this build's v%d; leaving the profile untouched",
                 from, Database.SCHEMA_VERSION)
         end
         return
     end
-    local ran, reached = runSteps(db, from)
+    local ran, reached, failed, err = runSteps(db, from)
     db.global.schemaVersion = reached
     local dropped = (reached == Database.SCHEMA_VERSION) and Database.PruneOrphans(db) or 0
     traceLoadPass(from, reached, ran, dropped)
+    traceFailure(failed, err, reached)
 end

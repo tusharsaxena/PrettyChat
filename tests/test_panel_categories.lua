@@ -161,8 +161,8 @@ test("the Enable line pairs the toggle with Test this category", function()
     line.test:Fire("OnEnter")
     t.eq(env.GameTooltip.text, "Test this category", "the tooltip title is the label")
     t.eq((env.GameTooltip.lines or {})[1],
-        "Write a sample of every Loot format string to the debug console. `/pc test category Loot` "
-        .. "writes the same report there. With Enable Loot off, the report marks its strings as inactive.",
+        "Write a sample of every Loot message to the debug console. `/pc test category Loot` "
+        .. "writes the same report there. With Enable Loot off, the report marks its messages as inactive.",
         "the body names the category, the console, and what off means")
 end)
 
@@ -619,6 +619,14 @@ test("the Preview box renders the live format with sample arguments", function()
     selectEntry("Categories", index)
     local block   = paneParts(stringSplit(pageCtx.scroll).pane)
     local preview = block.preview
+
+    -- red under: a Preview that follows the text being typed. It shows the stored format until Enter
+    -- or Okay, as the README says (TS-1 of docs/test-sim/2026-12-31-2/).
+    local storedSample = preview.text
+    block.new:SetText("You got %s x%d")
+    block.new:Fire("OnTextChanged", "You got %s x%d")
+    t.eq(preview.text, storedSample, "text not yet stored leaves the Preview alone")
+
     block.new:Fire("OnEnterPressed", "You got %s x%d")
     t.eq(preview.text, NS.RenderSample("You got %s x%d"), "preview matches the shared renderer")
     t.eq(preview.text, "You got |cff1eff00Sample|r x42", "with the documented placeholder values")
@@ -746,7 +754,7 @@ test("no per-string enable tooltip carries a second-category note", function()
         env.GameTooltip.lines = nil
         block.enable:Fire("OnEnter")
         local joined = table.concat(env.GameTooltip.lines or {}, "\n")
-        t.truthy(joined:find("Rewrite this message", 1, true), "the enable tooltip rendered")
+        t.truthy(joined:find("Show this message in the format below", 1, true), "the enable tooltip rendered")
         t.falsy(joined:find("Blizzard global", 1, true), sorted[index] .. " carries no shared-global note")
         t.falsy(joined:find("Tradeskill", 1, true), sorted[index] .. " names no other category")
     end
@@ -913,7 +921,7 @@ test("PC-21: every tab is plain while every category is on", function()
     for name, tab in pairs(last()) do
         n = n + 1
         t.eq(tab.muted, false, name .. " is not muted")
-        t.eq(tab.label, name, name .. " keeps its raw label, no color escape")
+        t.eq(tab.label, name == "Misc" and "Discoveries" or name, name .. " keeps its plain label, no color escape")
     end
     t.eq(n, 8, "all eight tabs")
 end)
@@ -999,27 +1007,56 @@ test("the editor's controls say what they do, and their tooltip titles match", f
     t.eq(block.caption.relativeWidth, 0.5, "and the GLOBALNAME caption the other half")
     local title, body = hover(block.enable)
     t.eq(title, "Rewrite this message", "the tick's tooltip title is its label")
-    t.eq(body, "Rewrite this message. When off, Blizzard's original wording is used. Needs Enable Loot.",
-        "and its body ends on the category switch it needs")
+    t.eq(body, "Show this message in the format below. While it is off, Blizzard's original wording is used. "
+        .. "Default: on. Needs Enable Loot.",
+        "its body gives the default and ends on the category switch it needs")
     t.eq((hover(block.orig)), "Original", "Original's tooltip title is its label")
     title, body = hover(block.new)
     t.eq(title, "New", "New's tooltip title is its label")
-    t.eq(body, "Your rewritten format. Type `||` for a literal `|` (color codes use this). Needs Rewrite this message.",
-        "New's body ends on the tick it needs")
+    t.eq(body, "Your format for this message. Press Enter or click Okay to store it. "
+        .. "Type `||` for a literal `|` (color codes use this). "
+        .. "Default: PrettyChat's own format. Needs Rewrite this message.",
+        "New's body says how to save, gives the default and ends on the tick it needs")
     title, body = hover(block.preview)
     t.eq(title, "Preview", "Preview keeps its label")
     t.eq(body, "Your rewritten format, rendered with sample values. Hover the entry in the list to "
         .. "see Blizzard's original rendered the same way.", "and says what it renders")
     t.eq(block.reset.text, "Reset message", "the per-string reset names its object")
-    t.eq((hover(block.reset)), "Reset message", "and its tooltip title matches")
+    title, body = hover(block.reset)
+    t.eq(title, "Reset message", "and its tooltip title matches")
+    t.eq(body, "Put this message back to PrettyChat's own format, and tick Rewrite this message again.",
+        "and its body names both things it puts back")
     t.eq(block.reset.relativeWidth, 0.4, "at the same 40% width")
 end)
 
 test("the category toggle's tooltip says what off means", function()
     t.eq(Schema.FindByPath("Loot.enabled").tooltip,
-        "Rewrite Loot messages. When off, every Loot message uses Blizzard's original wording, "
-        .. "whatever the switches below say. Needs Enable PrettyChat (General > Master controls).",
+        "Rewrite Loot messages. While it is off, every Loot message uses Blizzard's original wording, "
+        .. "whatever the switches below say. Default: on. Needs Enable PrettyChat (General > Master controls).",
         "both placeholders take the category, and it ends on the master switch and where it lives")
+end)
+
+-- A dependent row never sits live while its parent is off (options-ui-§32; settings review
+-- 2026-12-30, D-3): the switch says it needs Enable PrettyChat, and the editor under it was gray already.
+-- red under: a category row with no disabledIf.
+test("a category's Enable grays with the addon, and /pc set still writes it", function()
+    local g = gatePage()
+    local S = g.NS.Schema
+    local function toggle() return enableLine(g.NS.Helpers.__panelFor("Categories").scroll).toggle end
+    t.falsy(toggle().disabled, "live while the addon is on")
+    S.Set("Loot.enabled", false)
+    t.falsy(toggle().disabled, "and live while only its own category is off, or it could not be turned on")
+    S.Set("Loot.enabled", true)
+    S.Set("General.visibility", "never")
+    t.falsy(toggle().disabled, "General visibility does not gray it")
+    S.Set("General.visibility", "always")
+    S.Set("General.enabled", false)
+    t.truthy(toggle().disabled, "gray while Enable PrettyChat is off")
+    g.addon:OnSlashCommand("set Loot.enabled false")
+    t.eq(S.Get("Loot.enabled"), false, "/pc set writes it all the same")
+    t.truthy(toggle().disabled, "and the box stays gray")
+    S.Set("General.enabled", true)
+    t.falsy(toggle().disabled, "live again with the addon")
 end)
 
 test("every category tab carries a tooltip naming what it covers", function()
@@ -1030,20 +1067,56 @@ test("every category tab carries a tooltip naming what it covers", function()
         Money = "Gold looted, split, refunded or rewarded.",
         Reputation = "Faction standing going up and down.",
         Experience = "XP from kills and quests, by rest state, solo, group or raid. Quest-reward and "
-            .. "exploration XP lines are under Misc.",
+            .. "exploration XP lines are under Discoveries.",
         Honor = "Honor you earn.",
         Tradeskill = "Professions: crafting (yours and others'), opening locks, skill-ups, and recipes "
             .. "learned or discovered.",
-        Misc = "Quest-reward XP, zones explored, spells and abilities learned, and collection adds "
-            .. "(mounts, pets, toys, heirlooms, appearances, campsites).",
+        Discoveries = "Quest-reward XP, zones explored, spells and abilities learned, and collection adds "
+            .. "(mounts, pets, toys, heirlooms, appearances, campsites). In commands this category is called Misc.",
     }
     local n = 0
     for _, b in ipairs(tabButtons("Categories")) do
         n = n + 1
-        t.truthy(want[b.text], "tab " .. tostring(b.text) .. " keeps its raw category label")
+        t.truthy(want[b.text], "tab " .. tostring(b.text) .. " is a label the page is meant to show")
         t.eq(b.__ka0sTabTip, want[b.text], tostring(b.text) .. "'s tooltip")
     end
     t.eq(n, 8, "all eight tabs")
+end)
+
+-- The Misc category reads Discoveries on screen and stays Misc in the commands and the saved
+-- settings (settings review 2026-12-30, D-4; options-ui-§31 rules out a catch-all tab name).
+-- red under: the raw key drawn as the label, or a path that moved with the name.
+test("the Misc category reads Discoveries on the page, and commands keep Misc", function()
+    t.eq(Schema.CategoryLabel("Misc"), "Discoveries", "the one category with a name of its own")
+    t.eq(Schema.CategoryLabel("Loot"), "Loot", "every other category shows its key")
+    local row = Schema.FindByPath("Misc.enabled")
+    t.eq(row.label, "Enable Discoveries", "the switch reads the same name, at the same path")
+    t.truthy(row.tooltip:find("Rewrite Discoveries messages", 1, true), "and so does its tooltip")
+
+    local g = gatePage()
+    local pc = g.NS.Helpers.__panelFor("Categories")
+    for _, b in ipairs(pc.__tabLayout.buttons) do
+        if b.text == "Discoveries" then b:FireScript("OnClick") end
+    end
+    t.eq(pc.activeTab, "Misc", "the tab's key is still Misc")
+    local line = enableLine(pc.scroll)
+    t.eq(line.toggle.labelText, "Enable Discoveries", "the switch on the tab")
+    local tip = g.env.GameTooltip
+    tip.lines = nil
+    line.test:Fire("OnEnter")
+    t.eq((tip.lines or {})[1], "Write a sample of every Discoveries message to the debug console. "
+        .. "`/pc test category Misc` writes the same report there. With Enable Discoveries off, the report marks "
+        .. "its messages as inactive.", "Test names the tab, and the command by the word it takes")
+    tip.lines = nil
+    paneParts(stringTreeOf(pc.scroll)).enable:Fire("OnEnter")
+    t.truthy(((tip.lines or {})[1] or ""):find("Needs Enable Discoveries.", 1, true), "the tick names its switch")
+
+    g.NS.Schema.Set("Misc.enabled", false)
+    local out = {}
+    g.addon:Test({ kind = "category", value = "Misc" }, function(text) out[#out + 1] = text end)
+    local report = table.concat(out, "\n")
+    t.truthy(report:find("Category: Misc", 1, true), "the report's header is the command's word")
+    t.truthy(report:find("(Enable Discoveries is off", 1, true), "and its note names the switch on the page")
 end)
 
 test("clicking a tab swaps the body and drops the tab it left", function()

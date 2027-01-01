@@ -21,6 +21,8 @@
 -- regenerated from Retail 12.1.5.70783 (tools/seeds/globalstrings.py apply, bundle
 -- docs/seed-research/2026-11-15-retail/): the same four words, the chunk boundaries moved, so each
 -- word now sits in the chunk listed below, and still nothing outside `GlobalStrings/`.
+-- Re-cut again 2026-12-30 for Retail 12.1.7.71586 (bundle docs/seed-research/2026-12-30-retail/): the
+-- same four words and no new one, 28 chunks, so only the chunk numbers below moved.
 --
 -- ONE ENTRY OUTSIDE `GlobalStrings/`: a library's catalog name. LibKa0s v1.133.0 (DebugLogWindow
 -- minor 6) draws the debug console's minimize mark from `libs/LibKa0s/media/icons/minimise.tga`,
@@ -34,14 +36,14 @@ return {
         ["GlobalStrings/GlobalStrings.lua"] = {
             ["amongst"] = true, ["cancelled"] = true, ["grey"] = true, ["travelling"] = true,
         },
-        ["GlobalStrings/GlobalStrings_009.lua"] = { ["cancelled"] = true },
+        ["GlobalStrings/GlobalStrings_010.lua"] = { ["cancelled"] = true },
         ["GlobalStrings/GlobalStrings_011.lua"] = { ["cancelled"] = true },
-        ["GlobalStrings/GlobalStrings_015.lua"] = { ["cancelled"] = true },
+        ["GlobalStrings/GlobalStrings_016.lua"] = { ["cancelled"] = true },
         ["GlobalStrings/GlobalStrings_017.lua"] = { ["amongst"] = true, ["grey"] = true },
-        ["GlobalStrings/GlobalStrings_019.lua"] = { ["cancelled"] = true, ["grey"] = true },
-        ["GlobalStrings/GlobalStrings_020.lua"] = { ["grey"] = true },
-        ["GlobalStrings/GlobalStrings_023.lua"] = { ["cancelled"] = true },
-        ["GlobalStrings/GlobalStrings_024.lua"] = { ["travelling"] = true },
-        ["GlobalStrings/GlobalStrings_025.lua"] = { ["grey"] = true },
+        ["GlobalStrings/GlobalStrings_019.lua"] = { ["grey"] = true },
+        ["GlobalStrings/GlobalStrings_020.lua"] = { ["cancelled"] = true, ["grey"] = true },
+        ["GlobalStrings/GlobalStrings_024.lua"] = { ["cancelled"] = true },
+        ["GlobalStrings/GlobalStrings_025.lua"] = { ["travelling"] = true },
+        ["GlobalStrings/GlobalStrings_026.lua"] = { ["grey"] = true },
     },
 }

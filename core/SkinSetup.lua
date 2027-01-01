@@ -45,7 +45,8 @@ local addonName, NS = ...
 --   NS.MaybeShowSkinPicker() the first-run skin picker (LibKa0s OptionsSkinPicker, owner ruling
 --                           O3): `O.SkinPicker` while the profile's `skin.pickerSeen` is false, the
 --                           addon stands up and the player is out of combat. Answers the frame, or
---                           nil, "queued" behind another Ka0s addon's picker, or nil.
+--                           nil, "queued" behind another Ka0s addon's picker, or nil. `true` is the
+--                           login's idle job: it only ever shows, never takes a picker down.
 --   NS.HideSkinPicker()     takes a shown picker down (its pending preview put back) or out of the
 --                           queue WITHOUT marking it seen: the stand-down, a profile that has seen
 --                           it, and first on every profile event.
@@ -253,18 +254,18 @@ end
 
 -- ── the first-run skin picker (LibKa0s OptionsSkinPicker, owner ruling O3, the console eye) ───
 --
--- WHEN. Once at login, from PrettyChat:OnEnable after the latch has its answer (OnInitialize
--- applied the stored skin), and again after every profile event (core/PrettyChat.lua's shared
--- adopt path), because a new, copied or reset profile carries its own `pickerSeen`. Never while
--- the addon stands down, and never in combat.
+-- WHEN. Once after login, a few seconds after the world has loaded and out of combat, and again
+-- after every profile event (core/PrettyChat.lua's shared adopt path), because a new, copied or
+-- reset profile carries its own `pickerSeen`. Never while the addon stands down, and never in combat.
 --
--- WHY NOT DEFERRED. LootHistory lights a two-second fuse at login and holds a start in combat for
--- PLAYER_REGEN_ENABLED on an AceEvent target. PrettyChat registers no event of its own while
--- running and arms one timer only, the one-time skin notice's combat retry below, which the
--- stand-down cancels (core/LifecycleSetup.lua; tests/test_disabled.lua pins both), and it has
--- no AceEvent to embed. So it shows at OnEnable, the way the frameless LibKa0sSkinTester does, and
--- a login in combat (a /reload mid-fight) simply skips: `pickerSeen` is still false, so the next
--- login or profile event out of combat shows it.
+-- WHY THE LOGIN ONE WAITS (performance-§13, PC-117). PrettyChat:OnEnable queues it on
+-- LibKa0s-Stepper-1.0's idle queue, because the picker and the console its eye opens are two windows
+-- built with no player action, and the login frame is every addon's. The queue waits out combat, so
+-- a /reload mid-fight shows the picker after the fight. The event frame and the timer are the
+-- library's, shared by every Ka0s addon: this addon still registers no event for the picker, and the
+-- one timer it arms itself is the one-time skin notice's combat retry below, which the stand-down
+-- cancels (core/LifecycleSetup.lua; tests/test_disabled.lua pins both). A profile event asks at once,
+-- and one in combat shows nothing: `pickerSeen` is still false, so the next login shows it.
 --
 -- SEEN. The library calls `onClose` once per showing, by any route the player takes (Apply, its
 -- close control, the gear, Escape), and once for a picker still queued behind another Ka0s addon's
@@ -366,16 +367,18 @@ function NS.HideSkinPicker()
 end
 
 --- Show the picker when this profile has not seen it: answers O.SkinPicker's frame, or nil, "queued"
---- while another Ka0s addon's picker is up (it shows when that one closes), or nil.
-function NS.MaybeShowSkinPicker()
+--- while another Ka0s addon's picker is up (it shows when that one closes), or nil, "combat".
+--- `fromIdle` (OnEnable's idle job, core/PrettyChat.lua) only ever shows: on a profile that has seen
+--- the picker it leaves alone one the player opened with `/pc skin` since the loading screen.
+function NS.MaybeShowSkinPicker(fromIdle)
     local O = NS.Helpers
     if not (O and type(O.SkinPicker) == "function") then return nil end
     if not pickerDue() then
-        NS.HideSkinPicker()
+        if not fromIdle then NS.HideSkinPicker() end
         return nil
     end
     local inCombat = _G.InCombatLockdown
-    if inCombat and inCombat() then return nil end
+    if inCombat and inCombat() then return nil, "combat" end
     return O.SkinPicker(NS.SkinPickerSpec())
 end
 
@@ -391,9 +394,17 @@ end
 -- retry that fires stood down does nothing at all. The handle is built on the first ask, when the
 -- library is known to be present; without it the ask answers nil, "unavailable".
 local notice = nil
+-- The sink the hold's line went to (skinSink, below), from an ask that combat held until the notice is
+-- recorded or canceled; nil when nothing is held. The end goes where the hold went, so the log has both.
+local heldSink = nil
+
+--- The login's ask (`fromIdle`) comes while logging is always off, so its lines wait in the console's
+--- at-enable queue; a profile event's is an event, and gated like any other.
+local function skinSink(fromIdle) return fromIdle and NS.DebugLog.DebugAtEnable or NS.Debug end
 
 --- Cancel the pending combat retry, if one is armed. Called by the stand-down.
 function NS.CancelSkinNoticeRetry()
+    heldSink = nil
     if notice then notice.Cancel() end
 end
 
@@ -404,7 +415,14 @@ end
 
 local noticeStore = {
     get = function() local g = noticeGlobal(); return g and g.skinNotice or nil end,
-    set = function(v) local g = noticeGlobal(); if g then g.skinNotice = v end end,
+    -- The library's own retry answers its outcome to nobody, but it records the notice here once combat
+    -- is over, so a hold in the log gets its end (debug-logging-§8, held work) and claims no more.
+    set = function(v)
+        local g = noticeGlobal()
+        if g then g.skinNotice = v end
+        if heldSink then heldSink("Skin", "picker asked for again: combat ended") end
+        heldSink = nil
+    end,
 }
 
 --- Ask for the notice. A stood-down addon shows nothing, but a seen record still silences the rest
@@ -418,11 +436,30 @@ function NS.MaybeShowSkinNotice()
     return notice.Ask()
 end
 
+--- What became of the ask, one [Skin] line (debug-logging-§8, held work); nothing when the profile has
+--- seen the picker.
+local function tracePicker(fromIdle, due, frame, why)
+    local write = skinSink(fromIdle)
+    if frame then
+        write("Skin", "picker shown (%s)", due and "first run" or "one-time skin notice")
+    elseif why == "queued" then
+        write("Skin", "picker queued behind another addon's")
+    elseif why == "combat" then
+        write("Skin", "picker held: in combat")
+    end
+end
+
 local pickerFirstRun = NS.MaybeShowSkinPicker
-function NS.MaybeShowSkinPicker()
+function NS.MaybeShowSkinPicker(fromIdle)
+    local due = pickerDue()
     local frame, why = NS.MaybeShowSkinNotice()
-    if frame or why == "queued" then return frame, why end
-    return pickerFirstRun()
+    if not frame and why ~= "queued" then
+        heldSink = why == "combat" and skinSink(fromIdle) or nil
+        frame, why = pickerFirstRun(fromIdle)
+        if heldSink then why = "combat" end
+    end
+    tracePicker(fromIdle, due, frame, why)
+    return frame, why
 end
 
 --- The reserved `/pc skin` verb's act (LibKa0s v1.82.0, OptionsSkinPicker minor 3, ruling D-16):

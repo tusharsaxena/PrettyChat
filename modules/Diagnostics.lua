@@ -105,7 +105,7 @@ local function pendingLine(out)
         out:add("State", "pending reset: none")
         return
     end
-    out:add("State", "pending reset: rows=%s logged=%s", pending.rows, pending.logged)
+    out:add("State", "pending reset: rows=%s logged=%s", pending.rows or "not counted", pending.logged)
 end
 
 local function state(out)
@@ -159,6 +159,18 @@ end
 
 -- ── globals: does _G hold what the addon wrote? ────────────────────────────
 
+--- One mismatching global with what it holds now: the text usually gives away which addon wrote it.
+--- rawequal for the reason the audit below uses it; the value goes through out:escape, so its pipes
+--- and percent signs print as they are and a secret prints as its sentinel.
+local function heldText(out, name)
+    local live = _G[name]
+    if live == nil then return name .. " holds nothing" end
+    if rawequal(live, PrettyChat.originalStrings and PrettyChat.originalStrings[name]) then
+        return name .. " holds Blizzard's text"
+    end
+    return name .. ' holds "' .. out:escape(live) .. '"'
+end
+
 local function globals(out)
     local open = gateOpen()
     local expected, match, bad = 0, 0, {}
@@ -167,7 +179,7 @@ local function globals(out)
         if kind == nil then return end
         expected = expected + 1
         -- rawequal: a secret or any other table must not reach an __eq it could raise from.
-        if rawequal(_G[name], want) then match = match + 1 else bad[#bad + 1] = name end
+        if rawequal(_G[name], want) then match = match + 1 else bad[#bad + 1] = heldText(out, name) end
     end)
     out:add("Globals", "live globals: expected=%s match=%s mismatch=%s", expected, match, #bad)
     out:list("Globals", "mismatching globals:", bad)
@@ -294,6 +306,10 @@ local function addons(out)
     out:list("Addons", "chat addons loaded:", found)
 end
 
+--- How long each category page took to draw this session: the console's own section over the times it
+--- keeps for every timed open, with logging on or off (LibKa0s DebugLogTiming).
+local function timing(out) NS.DebugLog.TimingSection(out) end
+
 --- The host's sections, in report order, for the DebugLog descriptor's `diagnostics` field.
 --- Each runs under the library's own pcall, so a raise costs that section one line.
 function Diagnostics.Sections()
@@ -306,6 +322,7 @@ function Diagnostics.Sections()
         { "drift",    drift },
         { "render",   render },
         { "ui",       ui },
+        { "timing",   timing },
         { "addons",   addons },
     }
 end

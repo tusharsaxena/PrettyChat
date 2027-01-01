@@ -182,6 +182,46 @@ test("Test warns when the addon is disabled but still previews", function()
     addon:ResetAll()
 end)
 
+-- TS-2 of docs/test-sim/2026-12-30/: the preview ignores the toggles, so with General visibility
+-- holding messages back the report has to say so, in the Categories page's own sentence.
+--
+-- red under: PrettyChat:Test with no visibility line (each mode's line is missing).
+test("Test says when General visibility holds messages back, in the Categories page's words", function()
+    local L = NS.L
+    local words = {
+        never       = L["Messages are not rewritten while General visibility is Never (General > Master controls)."],
+        inCombat    = L["Messages are rewritten only in combat, because General visibility is Only in combat (General > Master controls)."],
+        outOfCombat = L["Messages are rewritten only out of combat, because General visibility is Only out of combat (General > Master controls)."],
+    }
+    for mode, note in pairs(words) do
+        Schema.Set("General.visibility", mode)
+        local at = mark()
+        addon:Test({ kind = "formatstring", value = g })
+        local out = lines(env, at)
+        t.truthy(out[2]:find(note, 1, true), mode .. ": the line under the report's first line says so: " .. out[2])
+        t.eq(countPlain(out, "General visibility"), 1, mode .. ": one such line")
+        t.eq(countPlain(out, "Name: " .. NS.Const.Color.reset .. g), 1, mode .. ": the string still previews")
+    end
+    addon:ResetAll()
+end)
+
+test("Test says nothing about General visibility on Always, or while the addon is off", function()
+    -- red under: a line written on every report, or one beside the disabled line, which already
+    -- says why nothing is rewritten whatever visibility is.
+    local at = mark()
+    addon:Test({ kind = "formatstring", value = g })
+    t.eq(countPlain(lines(env, at), "General visibility"), 0, "Always: no line")
+
+    Schema.Set("General.visibility", "never")
+    Schema.Set("General.enabled", false)
+    at = mark()
+    addon:Test({ kind = "formatstring", value = g })
+    local out = lines(env, at)
+    t.truthy(out[2]:find("addon is currently disabled", 1, true), "the disabled line")
+    t.eq(countPlain(out, "General visibility"), 0, "and no second reason under it")
+    addon:ResetAll()
+end)
+
 -- PC-22: the Categories tab's "Test this category" tooltip promises that a category whose own
 -- Enable is off has its strings reported as inactive. The block still renders every string.
 --
