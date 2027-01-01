@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PrettyChat",
   "addon": "PrettyChat",
-  "head": "06de589792e9ab20d33ecbb0e7c42d7f4a76acb7",
+  "head": "a1289d60135362a70a343aeb91d6ab7d20ccde7e",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 67,
+  "commits_since_tag": 68,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 263,
@@ -359,6 +359,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "a1289d6013",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "06de589792",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",

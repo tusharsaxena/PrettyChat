@@ -11,6 +11,7 @@ away. Neither sets the level.
 
 | Commit | Level | Reason |
 |---|---|---|
+| a1289d6 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 06de589 Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 382c0b5 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 40bcb5f Record automated tests 20270101-022644 for 2.3.0 | none | touches only paths .pkgmeta ignores |

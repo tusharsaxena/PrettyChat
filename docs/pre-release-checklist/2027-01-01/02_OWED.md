@@ -16,13 +16,11 @@ and the text of the gallery slide (`SHOWCASE:03-editor:preview-as-you-type`).
 
 ## A command
 
-- B4: the commit gate at HEAD, as CLAUDE.md writes it, then `/dev-copilot:wow-release-checklist commit`. This is the one thing blocking the
-  bump. The battery itself still holds and does not need another run.
 - W3, if you want it: `/dev-copilot:wow-screenshot-showcase`.
 
 ## The bump
 
-- B12: `/dev-copilot:bump-version 2.3.0`, once a record reads ready (`/dev-copilot:wow-release` runs it).
+- B12: `/dev-copilot:bump-version 2.3.0`, which `/dev-copilot:wow-release` runs.
 
 ## After the bump is merged and pushed
 

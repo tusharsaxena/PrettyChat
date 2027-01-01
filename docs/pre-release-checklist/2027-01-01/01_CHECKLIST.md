@@ -1,17 +1,17 @@
 # PrettyChat: release checklist, 2027-01-01 (check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 67 commits since (merges left out). HEAD 06de589 on
+Last release: 2.2.0-release (2026-12-26), 68 commits since (merges left out). HEAD a1289d6 on
 feat/2026-12-30-pre-release.
 
-The standard was fetched from its remote. This is the day's second run. Between the first run's HEAD (40bcb5f) and this one only
+The standard was fetched from its remote. This is the day's third run. Since 40bcb5f, the HEAD of the first run, only
 docs/smoke-tests.md and this record changed, so B10, B11, B13, B15 to B18, W3 and W7 keep the reading the first run made of the same files.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0 |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:49 v1.152.0 = newest remote tag v1.152.0; the payload test passed in the gate at 40bcb5f, and libs/ and tests/ have not changed since |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:49 v1.152.0 = newest remote tag v1.152.0; the payload test passed in the gate at a1289d6 |
 | releasing-§2.B3 | Standard reference current | pass | three places present; both quirks stamps v2.154.0 = the current standard |
-| releasing-§2.B4 | Four-suite battery | not evaluated | Quick gate: the commit gate was not run at this HEAD: the run was told to start no suite. It was green at 40bcb5f. Since then only docs/smoke-tests.md (14 Result texts) and this record changed, and tests/test_doc_structure.lua:370 reads docs/smoke-tests.md. Battery: docs/automated-tests/20270101-022644, release 2.3.0, all four suites `pass`, 0 failed, 0 functions above CCN 15, `blindFiles` 0, `crashedFiles` 0; its ANALYSIS.md records the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | pass | Quick gate at a1289d6, as CLAUDE.md lists it: `lua tests/run.lua` 820 passed, 0 failed, 1 skipped; the same with `KA0S_KIT_CLIENT=forever` 820 / 0 / 1; both again with `--jobs 4` (in place of `--jobs auto`, to share the machine) 820 / 0 / 1; `ka0s-bounded luacheck .` 0 warnings / 0 errors in 77 files; `python3 -m pytest -q tools/seeds` 21 passed. The one skip is the diagnostics case for an addon that opts out of logging, which this addon does not. Battery: docs/automated-tests/20270101-022644, release 2.3.0, all four suites `pass`, 0 failed, 0 functions above CCN 15, `blindFiles` 0, `crashedFiles` 0; its ANALYSIS.md records the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | PrettyChat.toc `120107, 16001`, the shape the roster asks for; Retail 120107 passed in as `retail=120107` by the chain (no owner confirmation is in the attempt file); Forever 16001 = clients-§1; README badges match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both stamped v2.154.0 |
 | releasing-§2.B7 | Dual-client load check | pass | docs/smoke-tests.md:1803 (REL-LOAD-1) `Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`, after the tag's date, 2026-12-26 |
