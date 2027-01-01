@@ -1,20 +1,21 @@
 # PrettyChat: release checklist, 2027-01-01 (check, standard v2.154.0)
 
-Last release: 2.2.0-release (2026-12-26), 65 commits since (merges left out). HEAD 40bcb5f on
+Last release: 2.2.0-release (2026-12-26), 67 commits since (merges left out). HEAD 06de589 on
 feat/2026-12-30-pre-release.
 
-The standard was fetched from its remote.
+The standard was fetched from its remote. This is the day's second run. Between the first run's HEAD (40bcb5f) and this one only
+docs/smoke-tests.md and this record changed, so B10, B11, B13, B15 to B18, W3 and W7 keep the reading the first run made of the same files.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0 |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:49 v1.152.0 = newest remote tag v1.152.0; the payload test passes in B4's gate |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:49 v1.152.0 = newest remote tag v1.152.0; the payload test passed in the gate at 40bcb5f, and libs/ and tests/ have not changed since |
 | releasing-§2.B3 | Standard reference current | pass | three places present; both quirks stamps v2.154.0 = the current standard |
-| releasing-§2.B4 | Four-suite battery | pass | Gate at HEAD: `lua tests/run.lua` 820 passed, 0 failed, 1 skipped of 821, the same under `KA0S_KIT_CLIENT=forever`, and both again in 4 shards; `luacheck .` 0 warnings / 0 errors in 77 files; `python3 -m pytest -q tools/seeds` 21 passed. Battery: docs/automated-tests/20270101-022644, release 2.3.0, all four suites `pass`, 0 failed, 0 functions above CCN 15, `blindFiles` 0, `crashedFiles` 0; its ANALYSIS.md records the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | not evaluated | Quick gate: the commit gate was not run at this HEAD: the run was told to start no suite. It was green at 40bcb5f. Since then only docs/smoke-tests.md (14 Result texts) and this record changed, and tests/test_doc_structure.lua:370 reads docs/smoke-tests.md. Battery: docs/automated-tests/20270101-022644, release 2.3.0, all four suites `pass`, 0 failed, 0 functions above CCN 15, `blindFiles` 0, `crashedFiles` 0; its ANALYSIS.md records the Forever pass at 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | PrettyChat.toc `120107, 16001`, the shape the roster asks for; Retail 120107 passed in as `retail=120107` by the chain (no owner confirmation is in the attempt file); Forever 16001 = clients-§1; README badges match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both stamped v2.154.0 |
-| releasing-§2.B7 | Dual-client load check | block | docs/smoke-tests.md:1803 (REL-LOAD-1) `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`: both before the tag's date, 2026-12-26 |
-| releasing-§2.B8 | No smoke debt since the tag | block | 13 of 16 new or changed checks have no pass (below) |
+| releasing-§2.B7 | Dual-client load check | pass | docs/smoke-tests.md:1803 (REL-LOAD-1) `Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`, after the tag's date, 2026-12-26 |
+| releasing-§2.B8 | No smoke debt since the tag | pass | `smoke.blocking` is empty: all 16 new or changed checks are cleared, 13 of them by the owner's word of 2027-01-01 (06de589) |
 | releasing-§2.B9 | No open critical or high bug | pass | `gh issue list` for `bug` with `severity:critical` and `severity:high` on tusharsaxena/PrettyChat: both empty |
 | releasing-§2.B10 | Schema change has an upgrade test | n/a | the helper could not tell, so the diff was read: `Database.SCHEMA_VERSION` is 3 at the tag and at HEAD (core/Database.lua:35) and no step was added. core/Database.lua changed only its log lines; the new `window.toolScale` is an added default |
 | releasing-§2.B11 | Changed hot paths have a capture | n/a | performance-§12 exemption held (docs/ARCHITECTURE.md:358); no `OnUpdate`, combat event or tooltip-fill marker on any changed line of a file that PrettyChat runs in play (below) |
@@ -35,24 +36,10 @@ The standard was fetched from its remote.
 
 ## B7 and B8: smoke rows (docs/smoke-tests.md)
 
-| Check | Line | State | Why it counts |
-|---|---|---|---|
-| REL-LOAD-1 | 1799 | cleared, but dated 2026-12-25 | B7 asks for a load on each client on or after the tag's date |
-| SLASH-3 | 129 | blank (`pending`) | its opening line changed since the tag |
-| PANEL-35 | 423 | blank | new since the tag |
-| PANEL-38 | 428 | blank | new since the tag |
-| PANEL-39 | 435 | blank | new since the tag |
-| PANEL-40 | 446 | blank | new since the tag |
-| STATE-9 | 542 | blank | new since the tag |
-| TEST-17 | 751 | blank | new since the tag |
-| TEST-18 | 759 | blank | new since the tag |
-| DIAG-35 | 1050 | blank | new since the tag |
-| DIAG-36 | 1057 | blank | new since the tag |
-| DIAG-37 | 1061 | blank | new since the tag |
-| DIAG-38 | 1066 | blank | new since the tag |
-| SKIN-36 | 1535 | blank | new since the tag |
+Cleared by the owner's word, 2027-01-01 (06de589): REL-LOAD-1 :1799 (B7), SLASH-3 :129, PANEL-35 :423, PANEL-38 :428, PANEL-39 :435,
+PANEL-40 :446, STATE-9 :542, TEST-17 :751, TEST-18 :759, DIAG-35 :1050, DIAG-36 :1057, DIAG-37 :1061, DIAG-38 :1066, SKIN-36 :1535.
 
-Also new or changed since the tag, and passed: PANEL-33 (:409), PANEL-34 (:418), OVR-12 (:621).
+Cleared before: PANEL-33 :409, PANEL-34 :418, OVR-12 :621.
 
 ## B11: changed files
 

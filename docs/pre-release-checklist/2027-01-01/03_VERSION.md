@@ -11,6 +11,8 @@ away. Neither sets the level.
 
 | Commit | Level | Reason |
 |---|---|---|
+| 06de589 Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| 382c0b5 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 40bcb5f Record automated tests 20270101-022644 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | b2939a0 SD-FIN-13: The smoke table's skin row runs STATE-9 too | none | touches only paths .pkgmeta ignores |
 | d2e9c22 docs(test-sim): test and sim re-look, 2026-12-31, third run | none | touches only paths .pkgmeta ignores |
@@ -83,7 +85,6 @@ Drafted by Claude in the version step, not the owner's words. They went through 
 
 - Added **Tool window scale** to the General page's **Window** tab. It sets the size of the debug console, its copy window and the skin picker, from half to double<br>- Fixed the Preview, `/pc test` and the skin picker's sample showing names and sums of money in an item link's green. They now take the color your wording sets<br>- On a first login the skin picker opens a few seconds after you load in, or once the fight is over if you log in during combat<br>- The **Misc** tab on the Categories page is now called **Discoveries**. Commands still use `Misc`<br>- `/pc test` says when General visibility is keeping messages from being rewritten, and `/pc diagnostics` shows the text another addon has put over one of PrettyChat's messages
 
-The second, third and fifth notes describe changes whose smoke checks have no result yet: TEST-17, SKIN-36, TEST-18 and DIAG-38.
-So does the fourth: PANEL-40.
+The changes the notes describe have cleared smoke checks: PANEL-33, TEST-17, SKIN-36, PANEL-40, TEST-18 and DIAG-38.
 
 Perf sentence: none. `perf` ran and passed in the 2.3.0 battery, 19 of 19 frame budgets.
