@@ -137,7 +137,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   seven on 2026-10-30. Amended by PC-23, 2026-12-14: 178 rows and 188 lines before its fifteen strings.
   Amended by FF-2, 2026-12-15: 208 rows and 218 lines before the three window rows. Amended by
   RV-PC, 2026-12-28: 211 rows and 221 lines before `window.toolScale`.)
-  Result: pending (amended 2026-12-15 at FF-2 and 2026-12-28 at RV-PC; passed with 178 rows, owner reported 2026-10-31)
+  Result: pass (the owner's word, 2027-01-01)
 - **SLASH-4. `/pc list <Category>`.** `/pc list loot`, `/pc list LOOT`, `/pc list Loot` → three
   identical Loot listings. `/pc list nope` → `unknown category 'nope'. Valid: General, Loot, Currency, …`.
   Result: pass (owner-marked 2026-10-10)
@@ -424,14 +424,14 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Window → hover **Tool window scale** → "Scales this addon's debug console, copy and skin picker windows.",
   then "Default: 1.". Open each: `/pc debug`, the console's **Copy** and `/pc skin`. **Fail:** an export,
   simulator, performance or icon window named, Master scale named, one of the three missing, or a Lua error.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **PANEL-38. What Test messages and General visibility say (settings review 2026-12-30, D-2).** Both clients.
   General → Master controls: hover **Test messages** → "Write a sample of every message this addon covers to
   the debug console, switched on or not, ...". Turn *Enable Loot* off on the Categories page and click **Test
   messages** → the Loot messages are still in the report; turn it on again. Hover **General visibility** →
   "When this addon's display is shown at all. This addon has no display: here it sets when messages are
   rewritten. Default: Always.". **Fail:** the word *active* in the first, the note missing or after the
-  default, or a Lua error. Result:
+  default, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-39. The category tabs' tooltips, and Enable grayed with the addon (settings review 2026-12-30,
   D-3).** Both clients. Categories → Loot, hover each: **Enable Loot** and **Rewrite this message** each say
   "Default: on." before their "Needs ..." ending; **New** says "Press Enter or click Okay to store it." and "Default:
@@ -442,7 +442,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   gray with the editor under it, on every tab. `/pc set Loot.enabled false` → the box unticks and stays gray; set
   it back to `true`. Turn **Enable PrettyChat** on → the box is live again. With the addon on and only *Enable Loot* off,
   the box stays live. **Fail:** a gray box while the addon is on, a live one while it is off, a tooltip too long
-  to read, or a Lua error. Result:
+  to read, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-40. The Misc tab reads Discoveries (settings review 2026-12-30, D-4).** Both clients. Before you
   update, untick **Enable Misc** and give *Zone Explored* a format of your own. After: Categories → the last
   tab reads **Discoveries**, on one line, with that switch still off, now **Enable Discoveries**, and your
@@ -451,7 +451,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Discoveries.". Click **Test this category** there → the console's header reads *Category: Misc*, and the line
   under it says *Enable Discoveries* is off. `/pc set Misc.enabled true` → the box ticks and the tab is no longer gray.
   `/pc list misc` and `/pc test category Misc` still work. **Fail:** *Misc* on the tab or its switch, a setting
-  lost by the rename, or a Lua error. Result:
+  lost by the rename, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## PROFILE
 
@@ -545,7 +545,7 @@ Find the cause before changing anything; a fix that only makes the check pass is
   Loot History shows the skin picker. Wait fifteen seconds → no Pretty Chat picker, no Lua error, and `/dump PrettyChatDB.global.skinNotice`
   prints `nil`. `/pc enable`. The picker may show once more at a later login; that is expected.
   **Fail:** the dump prints a number; the job the login queued wrote to the settings of an addon that
-  is switched off. Result:
+  is switched off. Result: pass (the owner's word, 2027-01-01)
 
 ## COMBAT
 
@@ -755,14 +755,14 @@ Find the cause before changing anything; a fix that only makes the check pass is
   in play, on each client: gain reputation, loot money, kill a creature for experience (below the level cap),
   and in a group see another player's loot line → each name or sum in chat has the color the Preview gives it
   in Categories, and the item keeps its quality color. **Fail:** a live name or sum in a color of its own, a
-  green `Sample` where the live line has none, or a Lua error. Result:
+  green `Sample` where the live line has none, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **TEST-18. The report names General visibility (TS-2 of `docs/test-sim/2026-12-30/`).** On both clients, set
   General ▸ *General visibility* to **Never**, then `/pc test` → the line under the report's first line reads
   *Messages are not rewritten while General visibility is Never (General > Master controls).*, the words the Categories page
   shows, and every message still previews below it. **Only in combat** and **Only out of combat** → each one's
   own line, once. `/pc disable`, then General ▸ **Test messages** → the disabled line is there instead, with no
   visibility line. `/pc enable`, back to **Always**, `/pc test` → neither. **Fail:** a missing, doubled or stale line,
-  wording that differs from the Categories page, or a Lua error. Result:
+  wording that differs from the Categories page, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## RESET
 
@@ -1053,20 +1053,20 @@ Every reset wipes each dimension it owns (a custom format and the enable flag), 
   On General set **General visibility** to *Never* → `[Apply] applied 0 restored N (visibility 'never')`. `/pc disable`
   → `... (stood down)`; `/pc enable`. Set visibility to *Only in combat*, press **Clear** and fight for a minute → one
   `[Visibility]` line as the fight starts and one as it ends, and nothing in between. Put everything back. **Fail:** a
-  line for each edit, a wrong or missing reason, lines during the fight, or a Lua error. Result:
+  line for each edit, a wrong or missing reason, lines during the fight, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-36. Profiles in the log (DC-5, DC-6).** Both clients. `/pc debug on`. On the Profiles page make a profile
   *Alt* → `[Profile] switched to 'Alt' → applied N restored M`; switch back → the same with the old name. Delete *Alt* →
   `[Set] deleted profile 'Alt'`, once. **Fail:** a line without the name, no line for the deletion, or a Lua error.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **DIAG-37. The login's lines wait for logging (DC-4, DC-9).** Both clients. On a new profile, `/reload` with its skin
   picker left open and wait until it shows. `/pc debug on` → after the `[Init]` line, one `[Skin] picker shown (first
   run)`. `/pc debug off`, then `on` → it does not come again. Close the picker, `/reload` and `/pc debug on` → no `[Skin]`
   line and no `[Migrate]` line. **Fail:** the line missing or repeated, or a `[Migrate]` line on data that is already
-  current. Result:
+  current. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-38. What an overwritten message holds, and the page times (DC-7, DC-8).** Both clients. Open Categories and
   click three tabs. `/run LOOT_ITEM_SELF = "Other: %s"`, then `/pc diagnostics` → `mismatching globals: LOOT_ITEM_SELF
   holds "Other: %s"`, and one `[TIMING] categories:<tab>` line for each tab opened, with real times. `/reload`.
-  **Fail:** the name without the text, no `[TIMING]` lines, or a Lua error. Result:
+  **Fail:** the name without the text, no `[TIMING]` lines, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## DEGRADED
 
@@ -1540,7 +1540,7 @@ skin, unless a check says otherwise.
   shortly after it ends. (d) Close the picker, `/reload` and type `/pc skin` at once → the picker opens
   at once and is still up ten seconds later. (e) Make another new profile on the Profiles page → its
   picker shows at once. **Fail:** a picker or console on screen as the world appears, one that opens in combat
-  or on a disabled addon, one that never opens, one closed on its own in (d), or a Lua error. Result:
+  or on a disabled addon, one that never opens, one closed on its own in (d), or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## WoW Forever
 
@@ -1800,4 +1800,4 @@ Owed from the fixes of the second 2026-12-31 audit (`docs/audits/2026-12-31-2/`,
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)
