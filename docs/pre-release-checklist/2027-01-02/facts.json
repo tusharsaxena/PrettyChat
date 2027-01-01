@@ -1,22 +1,20 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PrettyChat",
   "addon": "PrettyChat",
-  "head": "96c5acf94d15148ee4e2f22e47127a342cd77a8a",
+  "head": "6666f0ebbc5609f856d1259cd764a387f44cb9c3",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
     "slug": "tusharsaxena/PrettyChat"
   },
   "branch": {
-    "current": "feat/2026-12-30-pre-release",
+    "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      " M docs/pre-release-checklist/attempt.json"
-    ],
-    "upstream": null,
-    "ahead": null,
-    "behind": null,
+    "record": [],
+    "upstream": "origin/master",
+    "ahead": 0,
+    "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
   "tag": {
@@ -26,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 70,
+  "commits_since_tag": 72,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 263,
@@ -331,10 +329,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.2.0",
+    "toc": "2.3.0",
     "at_tag": "2.2.0",
-    "readme_top": "2.2.0",
-    "readme_top_date": "2026-12-26"
+    "readme_top": "2.3.0",
+    "readme_top_date": "2027-01-02"
   },
   "proposal": {
     "base": "2.2.0",
@@ -361,6 +359,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "b7f550a50f",
+        "subject": "Release 2.3.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "b97e825e06",
+        "subject": "Record release checklist 2027-01-02",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "96c5acf94d",
         "subject": "Docs: last sync before 2.3.0 (what the New box does on a refusal, where the Test report goes, /pc get pipes, resets, OnEnable order, stale counts)",
@@ -1003,6 +1013,13 @@
         "markers_in_file": []
       },
       {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
         "path": "core/PrettyChat.lua",
         "vendored": false,
         "debug_named": false,
@@ -1308,6 +1325,11 @@
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
       {
+        "sha": "b7f550a50f",
+        "date": "2027-01-02",
+        "subject": "Release 2.3.0"
+      },
+      {
         "sha": "b7c3297cc3",
         "date": "2026-12-31",
         "subject": "PC-120: the login's queued picker job does nothing on a disabled addon"
@@ -1430,8 +1452,10 @@
       "media/logos/*.jpg"
     ],
     "player_files_changed": [
+      "PrettyChat.toc",
       "README.md",
       "core/Database.lua",
+      "core/Namespace.lua",
       "core/PrettyChat.lua",
       "core/SkinSetup.lua",
       "defaults/Profile.lua",

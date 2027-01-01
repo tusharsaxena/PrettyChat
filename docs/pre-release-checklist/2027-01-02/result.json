@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "PrettyChat",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "96c5acf94d15148ee4e2f22e47127a342cd77a8a",
+  "evaluated_head": "6666f0ebbc5609f856d1259cd764a387f44cb9c3",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,9 +25,9 @@
     "B9": "pass",
     "B10": "n/a",
     "B11": "n/a",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
-    "B14": "owed",
+    "B14": "pass",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
@@ -472,12 +472,24 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "96c5acf94d15148ee4e2f22e47127a342cd77a8a",
+      "head": "b7f550a50f11f0b58daa1a31103c75d018e19d05",
       "commits": [
-        "96c5acf94d15148ee4e2f22e47127a342cd77a8a"
+        "b7f550a50f11f0b58daa1a31103c75d018e19d05"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "6666f0ebbc5609f856d1259cd764a387f44cb9c3",
+      "commits": []
+    },
+    {
+      "id": "curseforge",
+      "status": "done",
+      "head": "6666f0ebbc5609f856d1259cd764a387f44cb9c3",
+      "commits": []
     }
   ]
 }
