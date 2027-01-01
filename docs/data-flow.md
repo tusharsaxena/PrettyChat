@@ -47,9 +47,11 @@ end
 
 function PrettyChat:OnEnable()
     self:SnapshotOriginals()
-    self:SyncCombatWatch()          -- arms the combat watcher only for a combat-scoped visibility
-    self:ApplyStrings()
-    -- then NS.Config.RegisterPanels()
+    NS.Lifecycle:Set(NS.HOLD_DISABLED, not self:IsAddonEnabled())
+    if not NS.Lifecycle:IsDown() then
+        self.StandUp()              -- SyncCombatWatch (armed only for a combat-scoped visibility), then ApplyStrings
+    end
+    -- then NS.Config.RegisterPanels(), the launcher and the queued first-run skin picker
 end
 ```
 
@@ -97,7 +99,7 @@ Runs from:
 - `Schema.Set` (every row write from the panel and the slash CLI) — `Schema.Set` calls `ApplyStrings` directly after the row's `set()` writes the DB. Row `set()` closures themselves are pure DB writes; they do not trigger `ApplyStrings`, so the batched entry below can apply once per batch.
 - `Schema.ResetRows(rows, label)`, the write helper's batched entry, reached from `PrettyChat:ResetString(cat, name)` (that string's two rows) and `PrettyChat:ResetCategoriesPage()` (every message category's rows, never `General`'s). It writes each row's default through its `set()`, then calls `ApplyStrings` once and `Schema.NotifyPanelChange` once for the whole batch.
 - `PrettyChat:ResetAll()` — **not** directly. It is a profile reset (`db:ResetProfile()`, options-ui-§12); the re-apply lands on the `OnProfileReset` callback below.
-- The three AceDB profile callbacks registered in `core/PrettyChat.lua`'s `OnInitialize` and answered by its `OnProfileChanged`, `OnProfileCopied` and `OnProfileReset` methods. One shared reload, three lines: re-run the migrations, `SyncCombatWatch`, `ApplyStrings`, `Schema.NotifyPanelChange()` (nil → every category), a redraw of the Profiles page (`NS.Config.RefreshProfilesPage`, [profiles.md](./profiles.md)), then one line worded by the event (debug-logging-§10): `[Profile] switched to '<name>' → applied N restored M`, `[Set] copied profile 'A' → 'B'` or `[Set] reset profile '<name>' to defaults (N rows)`. Switching, copying or resetting a profile replaces every stored value at once, and nothing else would have reacted.
+- The three AceDB profile callbacks registered in `core/PrettyChat.lua`'s `OnInitialize` and answered by its `OnProfileChanged`, `OnProfileCopied` and `OnProfileReset` methods. One shared reload, three lines: re-run the migrations, apply the incoming profile's skin, re-take the latch from its `enabled`, `SyncCombatWatch`, `ApplyStrings`, `Schema.NotifyPanelChange()` (nil → every category), a redraw of the Profiles page (`NS.Config.RefreshProfilesPage`, [profiles.md](./profiles.md)), then one line worded by the event (debug-logging-§10): `[Profile] switched to '<name>' → applied N restored M`, `[Set] copied profile 'A' → 'B'` or `[Set] reset profile '<name>' to defaults (N rows)`. Switching, copying or resetting a profile replaces every stored value at once, and nothing else would have reacted.
 - `PrettyChatCombatWatcher` — one `ApplyStrings` pass per combat **boundary**, and only while `General.visibility` is `inCombat` or `outOfCombat` (see [The three enable layers](#the-three-enable-layers)).
 
 `ApplyStrings` returns `(applied, restored)` counts rather than logging them itself, so a caller that reports them does so in **one** line (debug-logging-§8/§9). The profile switch does, as `[Profile] switched to '<name>' → applied N restored M`, and so does the combat watcher at each boundary, as `[Visibility] combat entered (inCombat) → applied N restored M`. A reset logs instead the one `[Set]` line debug-logging-§10 asks for, counting the rows it changed: `[Set] reset <Cat|Cat.NAME>: N rows`, or `[Set] reset profile '<name>' to defaults (N rows)` for `/pc resetall`. A reset or copy that raises partway still writes that one line, ending ` (stopped by an error)`, and then re-raises. A settings change logs `[Set] <path> = <value>` at the write seam (debug-logging-§10). After a settings change, a reset or a profile copy, `PrettyChat.TraceApply` adds one line saying what the pass did and why some messages are not rewritten, `[Apply] applied 86 restored 8 (off: Money)`, and only when that differs from the last one. `OnEnable` no longer logs a boot line (the session-only debug flag is off at load, so it would never render); the self-identifying `[Init]` summary rides the `DebugLog:SetEnabled` seam instead (debug-logging-§5). (Loot lines themselves never log: the addon hooks no events; it only swaps `_G[GLOBALNAME]`.)
